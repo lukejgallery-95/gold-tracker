@@ -68,14 +68,13 @@
   .heat td.c { border-radius: 4px; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; }
   .heat .stick { position: sticky; left: 0; z-index: 1; background: var(--panel); text-align: left; min-width: 64px; }
   .heat td.stick { font-weight: 600; font-size: 13px; }
-  .heat-tall { display: none; }
   .heat-tall table { border-collapse: separate; border-spacing: 2px; width: 100%; }
   .heat-tall th, .heat-tall td { border: 0; padding: 5px 2px; text-align: center; }
   .heat-tall th { font-size: 11px; }
   .heat-tall td.n { text-align: left; font-size: 13px; padding-left: 4px; }
   .heat-tall td.c { border-radius: 4px; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; width: 17%; }
   .heat-tall tr.grp th { text-align: left; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; padding: 10px 4px 2px; }
-  @media (max-width: 700px) { .heat-wide { display: none; } .heat-tall { display: block; } }
+  .heat-tall tr.sep td { border-top: 1px solid var(--line); padding-top: 7px; }
   @media (max-width: 600px) {
     .card { padding: 10px 6px; }
     td.s, th.s { width: 40px; padding: 10px 1px; } .pill { min-width: 34px; font-size: 12.5px; }
@@ -322,51 +321,38 @@ async function load() {
   drawTabs();
   renderChart(history, current);
 }
-// ---------------------------------------------------------------- input heatmap (EdgeFinder-style)
+// ---------------------------------------------------------------- group heatmap
 const HEAT_GROUPS = [
-  ["Rates", {real_yield: "Real yield", fed_path: "2Y yield", breakevens: "Inflation exp", term_premium: "Term premium"}],
-  ["Dollar", {dollar: "DXY", gold_eur: "Gold in EUR"}],
-  ["Risk", {credit: "HY spreads", vix: "VIX", gpr: "Geo risk", epu: "Policy uncert."}],
-  ["Positioning", {cot: "COT", etf_flows: "ETF flows"}],
-  ["Price", {momentum: "Momentum", trend6m: "6M trend", seasonal: "Seasonality", valuation: "Valuation"}],
-  ["Technical", {ma_stack: "MA stack", breakout: "Range pos.", macd: "MACD", rsi_mom: "RSI mom.", rsi_rev: "RSI rev.", bb_rev: "BB %B"}],
+  ["Rates", ["real_yield", "fed_path", "breakevens", "term_premium"]],
+  ["Dollar", ["dollar", "gold_eur"]],
+  ["Risk", ["credit", "vix", "gpr", "epu"]],
+  ["Positioning", ["cot", "etf_flows"]],
+  ["Price", ["momentum", "trend6m", "seasonal", "valuation"]],
 ];
 function renderHeatmap(data) {
-  const ta = data.ta || {indicators: []};
-  // every input as {name, scores, inUse(tf)}
-  const inputs = {};
-  data.factors.forEach(f => inputs[f.id] = {name: f.name, scores: f.scores,
-    inUse: k => f.weights ? f.weights[k] > 0 : true});
-  ta.indicators.forEach(i => inputs[i.id] = {name: i.name, scores: i.scores, inUse: k => !!i.active[k]});
-  const groups = HEAT_GROUPS.map(([g, m]) => [g, Object.entries(m).filter(([id]) => inputs[id]).map(([id, s]) => [id, s])]);
-  const known = new Set(groups.flatMap(([, c]) => c.map(([id]) => id)));
-  const other = Object.keys(inputs).filter(id => !known.has(id)).map(id => [id, inputs[id].name]);
-  if (other.length) groups.push(["Other", other]);
-  const live = groups.filter(([, c]) => c.length);
+  const byId = Object.fromEntries(data.factors.map(f => [f.id, f]));
+  // weighted average of the inputs in use, same weights as the fundamental score
+  const groupScore = (ids, k) => {
+    let sw = 0, s = 0;
+    ids.forEach(id => {
+      const f = byId[id]; if (!f) return;
+      const w = f.weights ? f.weights[k] : f.weight, v = f.scores[k];
+      if (w > 0 && v != null) { sw += w; s += w * v; }
+    });
+    return sw ? s / sw : null;
+  };
+  const rows = HEAT_GROUPS.map(([g, ids]) => [g, Object.fromEntries(TF.map(([k]) => [k, groupScore(ids, k)]))]);
+  if (data.ta) rows.push(["Technical", data.ta.totals]);
   const comb = data.combined || {};
-  const grp = `<tr class="grp"><th class="stick" style="background:var(--panel)"></th><th colspan="2">Output</th>${live.map(([g, c]) => `<th colspan="${c.length}">${g}</th>`).join("")}</tr>`;
-  const head = `<tr><th class="stick"></th><th>Bias</th><th>Score</th>${live.map(([, c]) => c.map(([, s]) => `<th>${esc(s)}</th>`).join("")).join("")}</tr>`;
-  const body = TF.map(([k, n]) => `<tr><td class="stick">${n}</td>
-    <td style="color:${color(comb[k])};font-size:11.5px;font-weight:600">${esc(label_(comb[k]))}</td>
-    <td class="c" style="background:${pillBg(comb[k])}">${comb[k] == null ? "–" : comb[k].toFixed(1)}</td>
-    ${live.map(([, c]) => c.map(([id]) => {
-      const inp = inputs[id], s = inp.scores[k], on = inp.inUse(k);
-      return `<td class="c" title="${esc(inp.name)}" style="background:${pillBg(s)};${on ? "" : "opacity:.3"}">${s == null ? "–" : s.toFixed(1)}</td>`;
-    }).join("")).join("")}</tr>`).join("");
-  // phone layout: inputs down the side, timeframes across
-  const cell = (s, on) => `<td class="c" style="background:${pillBg(s)};${on === false ? "opacity:.3" : ""}">${s == null ? "–" : s.toFixed(1)}</td>`;
-  const vrows = `<tr class="grp"><th colspan="5">Output</th></tr>
-    <tr><td class="n" style="font-weight:700">Score</td>${TF.map(([k]) => cell(comb[k])).join("")}</tr>
-    <tr><td class="n">Bias</td>${TF.map(([k]) => `<td style="color:${color(comb[k])};font-size:11px;font-weight:600">${esc(label_(comb[k]))}</td>`).join("")}</tr>` +
-    live.map(([g, c]) => `<tr class="grp"><th colspan="5">${g}</th></tr>` + c.map(([id, s]) => {
-      const inp = inputs[id];
-      return `<tr><td class="n">${esc(s)}</td>${TF.map(([k]) => cell(inp.scores[k], inp.inUse(k))).join("")}</tr>`;
-    }).join("")).join("");
-  document.getElementById("heatWrap").innerHTML = `<h2>Inputs heatmap</h2>
+  const cell = s => `<td class="c" style="background:${pillBg(s)}">${s == null ? "–" : s.toFixed(1)}</td>`;
+  document.getElementById("heatWrap").innerHTML = `<h2>Drivers</h2>
     <div class="card" style="padding:6px">
-      <div class="heat heat-wide"><table><thead>${grp}${head}</thead><tbody>${body}</tbody></table></div>
-      <div class="heat-tall"><table><thead><tr><th></th>${TF.map(([, n]) => `<th>${n[0]}</th>`).join("")}</tr></thead><tbody>${vrows}</tbody></table></div>
-      <div class="meta" style="padding:6px 4px 2px">Score = combined fundamental + technical. Faded = not in that timeframe's score.</div>
+      <div class="heat-tall"><table>
+        <thead><tr><th></th>${TF.map(([, n]) => `<th>${n[0]}</th>`).join("")}</tr></thead>
+        <tbody>${rows.map(([g, v]) => `<tr><td class="n">${g}</td>${TF.map(([k]) => cell(v[k])).join("")}</tr>`).join("")}
+          <tr class="sep"><td class="n" style="font-weight:700">Combined</td>${TF.map(([k]) => cell(comb[k])).join("")}</tr>
+        </tbody></table></div>
+      <div class="meta" style="padding:6px 4px 2px">Each group is the weighted average of its inputs in use. Per-input detail is in the Fundamentals and Technicals tabs.</div>
     </div>`;
 }
 
