@@ -119,3 +119,65 @@ def build(raws, specs, gold, tf, opts, weights):
     if opts.get("trend"):
         total = trend_filter(total, gold)
     return total, scores, mults
+
+
+# ---------------------------------------------------------------- technicals
+# All computed from gold's daily closes. Parameters scale with the timeframe.
+TA_PARAMS = {
+    "daily":   {"ma": (5, 10, 20),   "don": 10, "rsi": 5,  "macd": (6, 13, 5),   "bb": 10},
+    "weekly":  {"ma": (10, 20, 50),  "don": 20, "rsi": 14, "macd": (12, 26, 9),  "bb": 20},
+    "monthly": {"ma": (20, 50, 200), "don": 55, "rsi": 30, "macd": (24, 52, 18), "bb": 50},
+}
+TA_INDICATORS = [
+    ("ma_stack", "MA stack", "Price vs three moving averages and how they're stacked. Trend-following."),
+    ("breakout", "Range position (Donchian)", "Where price sits in its recent high-low range. Near the top = breakout."),
+    ("macd", "MACD histogram", "Momentum accelerating or fading."),
+    ("rsi_mom", "RSI as momentum", "High RSI read as strength (trend-following)."),
+    ("rsi_rev", "RSI as mean reversion", "High RSI read as overbought (fade it)."),
+    ("bb_rev", "Bollinger %B reversion", "Stretched above the upper band = due a pullback."),
+]
+
+
+def rsi(p, n):
+    d = p.diff()
+    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
+    return 100 - 100 / (1 + up / dn)
+
+
+def ta_scores(gold, tf):
+    """Return ({indicator: score series 0-10}, {indicator: raw value series})."""
+    p, P = gold, TA_PARAMS[tf]
+    a, b, c = (p.rolling(n, min_periods=n).mean() for n in P["ma"])
+    stack = ((p > a).astype(int) * 2 - 1) + ((p > b).astype(int) * 2 - 1) + ((p > c).astype(int) * 2 - 1) \
+        + ((a > b).astype(int) * 2 - 1) + ((b > c).astype(int) * 2 - 1)
+    stack = (5 + stack).where(c.notna())
+    hi, lo = p.rolling(P["don"]).max(), p.rolling(P["don"]).min()
+    don = (10 * (p - lo) / (hi - lo)).clip(0, 10)
+    f, s, sig = P["macd"]
+    macd = p.ewm(span=f, adjust=False).mean() - p.ewm(span=s, adjust=False).mean()
+    hist = macd - macd.ewm(span=sig, adjust=False).mean()
+    macd_sc = (5 + 2 * hist / hist.rolling(LOOKBACK, min_periods=MIN_HIST).std()).clip(0, 10)
+    r = rsi(p, P["rsi"])
+    m, sd = p.rolling(P["bb"]).mean(), p.rolling(P["bb"]).std()
+    pb = (p - (m - 2 * sd)) / (4 * sd)
+    scores = {"ma_stack": stack, "breakout": don, "macd": macd_sc,
+              "rsi_mom": (r / 10).clip(0, 10), "rsi_rev": (10 - r / 10).clip(0, 10),
+              "bb_rev": (10 * (1 - pb)).clip(0, 10)}
+    raw = {"ma_stack": stack - 5, "breakout": don * 10, "macd": hist, "rsi_mom": r, "rsi_rev": r,
+           "bb_rev": pb * 100}
+    return scores, raw
+
+
+def ta_total(scores, kept):
+    use = {k: 1.0 for k in kept if k in scores}
+    return weighted_total(scores, use) if use else None
+
+
+def vol_info(gold):
+    """Close-based ATR proxy: average daily move in $ and %, plus its 1y percentile."""
+    move = gold.diff().abs().ewm(span=14, adjust=False).mean()
+    pct = move / gold * 100
+    rank = float((pct.iloc[-252:] <= pct.iloc[-1]).mean())
+    return {"atr_usd": round(float(move.iloc[-1]), 1), "atr_pct": round(float(pct.iloc[-1]), 2),
+            "percentile_1y": round(rank * 100)}

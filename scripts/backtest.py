@@ -164,6 +164,46 @@ def main():
             model_out[tf] = {"opts": {}, "weights": dict(tf_defaults, **rejected), "variant": "original"}
         result["timeframes"][tf] = {"variants": res, "chosen": model_out[tf]["variant"],
                                     "candidates": cand_res}
+
+        # ---- technicals: keep an indicator only if it worked in BOTH regimes
+        ta_sc, _ = M.ta_scores(gold, tf)
+        ta_ind = {}
+        for k, sc in ta_sc.items():
+            ta_ind[k] = {"2012-21": ic(sc[per_a], fwd[per_a]), "2022-26": ic(sc[per_b], fwd[per_b]),
+                         "oos": ic(sc[idx >= start], fwd[idx >= start])}
+            ta_ind[k]["kept"] = all((ta_ind[k][p] or -1) > 0 for p in ("2012-21", "2022-26"))
+        kept = [k for k, v in ta_ind.items() if v["kept"]]
+        fa = variants[model_out[tf]["variant"]]["series"] if model_out[tf]["variant"] != "original" \
+            else variants["original"]["series"]
+        fa = fa[fa.index >= start]
+        groups = {
+            "Fundamental": fa,
+            "Technical: trend set (no selection)": M.ta_total(ta_sc, ["ma_stack", "breakout", "macd", "rsi_mom"]),
+            "Technical: reversion set (no selection)": M.ta_total(ta_sc, ["rsi_rev", "bb_rev"]),
+        }
+        if kept:
+            groups["Technical: kept indicators"] = M.ta_total(ta_sc, kept)
+            groups["Combined (fundamental + kept technical)"] = (fa + groups["Technical: kept indicators"]) / 2
+        groups["Combined (fundamental + trend set)"] = (fa + groups["Technical: trend set (no selection)"]) / 2
+        cmp_ = {}
+        for name, ser in groups.items():
+            ser = ser[ser.index >= start].dropna()
+            yearly = [ic(ser[ser.index.year == y], fwd[fwd.index.year == y]) for y in years]
+            valid = [x for x in yearly if x is not None]
+            cmp_[name] = {"ic": ic(ser, fwd), "zones": zone_stats(ser, fwd),
+                          "years_positive": f"{sum(1 for x in valid if x > 0)}/{len(valid)}",
+                          "ic_2012_21": ic(ser[ser.index < SPLIT], fwd[fwd.index < SPLIT]),
+                          "ic_2022_26": ic(ser[ser.index >= SPLIT], fwd[fwd.index >= SPLIT])}
+        result["timeframes"][tf]["ta"] = {"indicators": ta_ind, "kept": kept, "compare": cmp_}
+        model_out[tf]["ta_kept"] = kept
+        print(f"  TA indicators [{tf}]:")
+        for k, v in ta_ind.items():
+            print(f"    {k:10} 2012-21 {v['2012-21']}  2022-26 {v['2022-26']}  oos {v['oos']}  kept={v['kept']}")
+        print(f"  Head to head [{tf}] (2014-26):")
+        for n, r in cmp_.items():
+            z = r["zones"]
+            print(f"    {n:42} IC {r['ic']} ({r['ic_2012_21']} / {r['ic_2022_26']})  hit {z.get('hit_rate_pct')} vs {z['base_up_rate_pct']}"
+                  f"  yrs+ {r['years_positive']}  bull {z['bullish'] and z['bullish']['avg_return_pct']}  bear {z['bearish'] and z['bearish']['avg_return_pct']}")
         print(f"\n== {tf}: chosen {model_out[tf]['variant']}")
         for n, r in sorted(res.items(), key=lambda kv: -(kv[1]["ic"] or -9)):
             z = r["zones"]
