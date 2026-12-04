@@ -46,11 +46,24 @@
   svg text { fill: var(--muted); font-size: 11px; }
   .legend { font-size: 12px; color: var(--muted); }
   footer { margin-top: 32px; font-size: 12px; color: var(--muted); }
+  nav.tabbar { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; gap: 4px;
+    padding: 10px 0; margin-top: 12px; border-bottom: 1px solid var(--line); }
+  nav.tabbar button { flex: 1; background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px;
+    padding: 8px 4px; border-radius: 8px; cursor: pointer; }
+  nav.tabbar button.on { color: var(--text); background: var(--panel); box-shadow: inset 0 -2px 0 var(--gold); }
+  section[data-tab] { display: none; }
+  section[data-tab].on { display: block; }
+  section > :first-child > h2:first-child, section > h2:first-child { margin-top: 18px; }
+  tr.x { cursor: pointer; }
+  tr.x .more { display: none; }
+  tr.x.open .more { display: block; }
+  tr.x .fname::after { content: " ▸"; color: var(--muted); font-size: 11px; font-weight: 400; }
+  tr.x.open .fname::after { content: " ▾"; }
+  .combined td { font-weight: 700; }
   @media (max-width: 600px) {
-    .gauges { gap: 8px; grid-template-columns: repeat(2, 1fr); } .card { padding: 10px 6px; }
-    .gauge .num { font-size: 24px; } .gauge .lbl { font-size: 11.5px; }
+    .card { padding: 10px 6px; }
     td.s, th.s { width: 40px; padding: 10px 1px; } .pill { min-width: 34px; font-size: 12.5px; }
-    .why { display: none; }
+    nav.tabbar button { font-size: 12.5px; padding: 8px 2px; }
   }
 </style>
 </head>
@@ -63,37 +76,40 @@
   <div class="price" id="price"></div>
   <div id="warn"></div>
 
-  <h2>Fundamental score</h2>
-  <div class="gauges" id="gauges" style="margin-top:0"></div>
+  <nav class="tabbar" id="tabbar"></nav>
 
-  <div id="summaryWrap"></div>
+  <section data-tab="overview">
+    <div id="summaryWrap"></div>
+    <div id="swingStatus"></div>
+    <div id="intraWrap"></div>
+  </section>
 
-  <div id="changedWrap"></div>
+  <section data-tab="fund">
+    <div id="changedWrap"></div>
+    <h2>Factor scores <span class="muted" style="text-transform:none;letter-spacing:0">(0 bearish · 5 neutral · 10 bullish · tap for details)</span></h2>
+    <div class="card" style="padding:4px 10px">
+      <table>
+        <thead><tr><th>Factor</th><th class="s">D</th><th class="s">W</th><th class="s">M</th><th class="s">Y</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="sentWrap"></div>
+  </section>
 
-  <h2>Factor scores <span class="muted" style="text-transform:none;letter-spacing:0">(0 = bearish, 5 = neutral, 10 = bullish)</span></h2>
-  <div class="card" style="padding:4px 10px">
-    <table>
-      <thead><tr><th>Factor</th><th class="s">D</th><th class="s">W</th><th class="s">M</th><th class="s">Y</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
+  <section data-tab="tech">
+    <div id="taWrap"></div>
+    <h2>Total score history</h2>
+    <div class="card">
+      <div class="tabs" id="histTabs"></div>
+      <div id="chart"></div>
+      <div class="legend" id="chartLegend"></div>
+    </div>
+  </section>
 
-  <div id="swingWrap"></div>
-
-  <div id="sentWrap"></div>
-
-  <div id="intraWrap"></div>
-
-  <div id="taWrap"></div>
-
-  <h2>Total score history</h2>
-  <div class="card">
-    <div class="tabs" id="histTabs"></div>
-    <div id="chart"></div>
-    <div class="legend" id="chartLegend"></div>
-  </div>
-
-  <div id="btWrap"></div>
+  <section data-tab="bt">
+    <div id="swingWrap"></div>
+    <div id="btWrap"></div>
+  </section>
 
   <footer>
     Scores compare each factor's move over the timeframe with its normal move size over the last ~3 years.
@@ -233,23 +249,6 @@ async function load() {
   if (data.errors && data.errors.length) warns.push("Couldn't fetch: " + data.errors.map(esc).join(", ") + ". Totals use the remaining factors.");
   document.getElementById("warn").innerHTML = warns.map(w => `<div class="warn">${w}</div>`).join("");
 
-  document.getElementById("gauges").innerHTML = TF.map(([k, name]) => {
-    const s = data.totals[k];
-    const prev = data.previous && data.previous.totals ? data.previous.totals[k] : null;
-    let delta = "";
-    if (s != null && prev != null && Math.abs(s - prev) >= 0.1) {
-      const d = s - prev;
-      delta = `<div class="muted">${d > 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(1)} vs ${esc(data.previous.date)}</div>`;
-    }
-    return `<div class="card gauge">
-      <div class="tf">${name}</div><div class="muted" style="font-size:11px">${TF_SUB[k]}</div>
-      ${gaugeSVG(s)}
-      <div class="num" style="color:${color(s)}">${s == null ? "–" : s.toFixed(1)}</div>
-      <div class="lbl" style="color:${color(s)}">${esc(data.labels[k])}</div>
-      ${delta}
-    </div>`;
-  }).join("");
-
   if (data.what_changed && data.what_changed.length) {
     document.getElementById("changedWrap").innerHTML = `<h2>What moved the daily score</h2>
       <div class="card changed"><ul style="margin:0;padding-left:18px">${data.what_changed.map(c =>
@@ -262,9 +261,10 @@ async function load() {
     const unit = f.change_type === "pct" ? "%" : "";
     return `${tf[0].toUpperCase()} ${c > 0 ? "+" : ""}${c.toFixed(f.change_type === "pct" ? 2 : 3)}${unit}`;
   };
-  document.getElementById("rows").innerHTML = data.factors.map(f => `<tr>
+  document.getElementById("rows").innerHTML = data.factors.map(f => `<tr class="x">
     <td>
       <div class="fname">${esc(f.name)} ${f.weights && f.weights.monthly === 0 ? "" : `<span class="muted">×${f.weights ? f.weights.monthly : f.weight}</span>`}</div>
+      <div class="more">
       <div class="why">${esc(f.why)}</div>
       ${f.note ? `<div class="note">${esc(f.note)}</div>` : ""}
       ${(() => { if (!f.weights) return "";
@@ -273,6 +273,7 @@ async function load() {
          return `<div class="note" style="color:var(--muted)">${on.length ? "In the " + on.join(" & ") + " score only" : "Tracked only, not in the scores"}${on.length ? " (helped in both 2011–21 and 2022–26)" : " (didn't help in both 2011–21 and 2022–26)"}</div>`; })()}
       ${f.regime_off && Object.values(f.regime_off).some(Boolean) ? `<div class="note">Down-weighted on ${TF.filter(([k]) => f.regime_off[k]).map(([, n]) => n.toLowerCase()).join(", ")}: its link to gold has flipped over the last year</div>` : ""}
       <div class="meta">${esc(f.value)} · ${esc(f.date)} · ${TF.map(([k]) => fmtChange(f, k)).filter(Boolean).join(" · ")}</div>
+      </div>
     </td>
     ${TF.map(([k]) => {
       const s = f.scores[k];
@@ -309,17 +310,21 @@ function pill(sc, dim) {
 function renderTA(data) {
   const ta = data.ta;
   if (!ta) return;
-  const row = (name, sub, vals) => `<tr><td><div class="fname">${name}</div>${sub ? `<div class="meta">${sub}</div>` : ""}</td>
+  const row = (name, sub, vals, cls) => `<tr class="${cls || ""}"><td><div class="fname">${name}</div>${sub ? `<div class="meta" style="font-weight:400">${sub}</div>` : ""}</td>
     ${TF.map(([k]) => `<td class="s">${pill(vals[k])}</td>`).join("")}</tr>`;
   const modes = TF.map(([k, n]) => `${n[0]}: ${ta.regime[k].mode}`).join(" · ");
-  document.getElementById("summaryWrap").innerHTML = `<h2>Fundamental vs technical</h2>
+  const comb = data.combined || {};
+  const lbls = TF.map(([k]) => `<td class="s" style="border:0;color:${color(comb[k])};font-size:11px;font-weight:600;padding-top:0">${esc(label_(comb[k]))}</td>`).join("");
+  document.getElementById("summaryWrap").innerHTML = `<h2>Bias by timeframe</h2>
     <div class="card" style="padding:4px 10px"><table>
       <thead><tr><th></th><th class="s">D</th><th class="s">W</th><th class="s">M</th><th class="s">Y</th></tr></thead>
       <tbody>
         ${row("Fundamental", "", data.totals)}
         ${row("Technical", esc(modes), ta.totals)}
-        ${row("Combined", "average of the two", data.combined || {})}
-      </tbody></table></div>`;
+        ${row("Combined", "", comb, "combined")}
+        <tr><td style="border:0"></td>${lbls}</tr>
+      </tbody></table>
+      <div class="meta" style="padding:6px 0 8px">Edge: daily &amp; weekly context only · monthly small · yearly few data points</div></div>`;
 
   const fmt = (id, v) => {
     if (v == null) return "–";
@@ -330,15 +335,15 @@ function renderTA(data) {
     if (id === "bb_rev") return `%B ${v.toFixed(0)}`;
     return v;
   };
-  const rows = ta.indicators.map(i => `<tr>
-    <td><div class="fname">${esc(i.name)}</div><div class="why">${esc(i.why)}</div>
-      <div class="meta">${TF.map(([k]) => `${k[0].toUpperCase()} ${fmt(i.id, i.values[k])}`).join(" · ")}</div></td>
+  const rows = ta.indicators.map(i => `<tr class="x">
+    <td><div class="fname">${esc(i.name)}</div><div class="more"><div class="why">${esc(i.why)}</div>
+      <div class="meta">${TF.map(([k]) => `${k[0].toUpperCase()} ${fmt(i.id, i.values[k])}`).join(" · ")}</div></div></td>
     ${TF.map(([k]) => `<td class="s">${pill(i.scores[k], !i.active[k])}</td>`).join("")}</tr>`).join("");
   const v = ta.vol;
-  document.getElementById("taWrap").innerHTML = `<h2>Technical indicators</h2>
+  document.getElementById("taWrap").innerHTML = `<h2>Technical indicators <span class="muted" style="text-transform:none;letter-spacing:0">(tap for details)</span></h2>
     <div class="card" style="padding:4px 10px">
-      <div class="meta" style="padding:8px 0 2px">The Technical score uses trend indicators when gold is trending more than usual, and reversion indicators when it's choppier. Faded pills aren't in use right now.
-      Volatility: average daily move $${v.atr_usd} (${v.atr_pct}%), ${v.percentile_1y}th percentile of the last year.</div>
+      <div class="meta" style="padding:8px 0 2px">Volatility: avg daily move $${v.atr_usd} (${v.atr_pct}%), ${v.percentile_1y}th percentile of the last year.
+      Trend indicators are used when gold is trending, reversion ones when it's choppy. Faded = not in use now.</div>
       <table><thead><tr><th>Indicator</th><th class="s">D</th><th class="s">W</th><th class="s">M</th><th class="s">Y</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
 }
@@ -458,13 +463,15 @@ async function renderIntraday() {
   const rows = ivs.map(([iv, name], i) => {
     const r = res[i];
     if (!r) return `<tr><td class="fname">${name}</td><td colspan="2" class="muted">unavailable</td></tr>`;
-    return `<tr><td><div class="fname">${name} <span class="muted" style="font-weight:400">${r.trending ? "trending" : "ranging"}</span></div>
-        <div class="meta">RSI ${r.rsi.toFixed(0)} · MA stack ${r.stack > 0 ? "+" : ""}${r.stack} · ${r.range.toFixed(0)}% of range · %B ${r.pb.toFixed(0)}</div>${btNote(iv)}</td>
+    return `<tr class="x"><td><div class="fname">${name} <span class="muted" style="font-weight:400">${r.trending ? "trending" : "ranging"}</span></div>
+        <div class="more"><div class="meta">RSI ${r.rsi.toFixed(0)} · MA stack ${r.stack > 0 ? "+" : ""}${r.stack} · ${r.range.toFixed(0)}% of range · %B ${r.pb.toFixed(0)}</div>${btNote(iv)}</div></td>
       <td class="s">${pill(r.score)}</td><td class="s" style="width:90px"><span style="color:${color(r.score)};font-weight:600;font-size:13px">${esc(label_(r.score))}</span></td></tr>`;
   }).join("");
-  el.innerHTML = `<h2>Live intraday technicals <span class="muted" style="text-transform:none;letter-spacing:0">(PAXG, updated ${new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})})</span></h2>
+  const open = new Set([...el.querySelectorAll("tr.x.open .fname")].map(n => n.firstChild.textContent.trim()));
+  el.innerHTML = `<h2>Live intraday <span class="muted" style="text-transform:none;letter-spacing:0">(${new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})})</span></h2>
     <div class="card" style="padding:4px 10px"><table><tbody>${rows}</tbody></table>
-    <div class="meta" style="padding:8px 0">Same indicators and trend/range switch as the daily technical score, on closed candles of PAXG, a gold-backed token that tracks spot. It trades 24/7, so weekend readings can differ from the Sunday-night futures open. Refreshes every minute.</div></div>`;
+    <div class="meta" style="padding:8px 0">Technical score on closed PAXG candles (gold-backed token, trades 24/7, so weekends can differ from futures). Refreshes every minute.</div></div>`;
+  el.querySelectorAll("tr.x").forEach(tr => { if (open.has(tr.querySelector(".fname").firstChild.textContent.trim())) tr.classList.add("open"); });
 }
 function label_(s) {
   if (s == null || isNaN(s)) return "–";
@@ -489,17 +496,36 @@ async function loadSwing() {
   const per = Object.entries(best.periods).map(([k, v]) =>
     `<tr><td>${esc(k)}</td><td class="s">${v.stats.trades}</td><td class="s">${v.stats.win_pct}%</td><td class="s">${v.stats.avg_pct > 0 ? "+" : ""}${v.stats.avg_pct.toFixed(2)}%</td><td class="s">${v.baseline_avg_pct > 0 ? "+" : ""}${v.baseline_avg_pct.toFixed(2)}%</td></tr>`).join("");
   const others = b.robust.slice(1, 4).map(r => `<li>${esc(r.filter)} + ${esc(r.trigger)}, ${esc(r.exit)}: ${r.all.win_pct}% win, avg ${r.all.avg_pct.toFixed(2)}%, ${r.all.trades} trades</li>`).join("");
-  document.getElementById("swingWrap").innerHTML = `<h2>Swing setup: buy the dip in an uptrend</h2>
+  document.getElementById("swingStatus").innerHTML = `<h2>Swing setup</h2>
     <div class="card">
       <div style="font-weight:700;color:${status[1]}">${status[0]}</div>
       <div class="meta" style="margin-top:4px">${tick(fOn)} ${esc(best.filter)} (200MA $${Math.round(t.sma200).toLocaleString()}) &nbsp; ${tick(gOn)} ${esc(best.trigger)} (now ${t.rsi5}) · close ${esc(t.date)}</div>
-      <div style="margin-top:10px;font-size:14px">Best tested rule: <b>${esc(best.filter)}</b> + <b>${esc(best.trigger)}</b> → buy next open, sell on the first close above the 5-day average (max 10 days).</div>
+    </div>`;
+  document.getElementById("swingWrap").innerHTML = `<h2>Swing rule: buy the dip in an uptrend</h2>
+    <div class="card">
+      <div style="font-size:14px">Best tested rule: <b>${esc(best.filter)}</b> + <b>${esc(best.trigger)}</b> → buy next open, sell on the first close above the 5-day average (max 10 days).</div>
       <div class="meta" style="margin-top:4px">Since 2000: ${a.trades} trades · ${a.win_pct}% win · avg ${a.avg_pct.toFixed(2)}% per trade · profit factor ${a.profit_factor} · avg ${a.avg_days} days · typical drawdown during trade ${a.avg_mae_pct}% (worst ${a.worst_mae_pct}%). Includes ${b.cost_pct.toFixed(2)}% costs.</div>
       <table style="margin-top:6px"><thead><tr><th>Period</th><th class="s">Trades</th><th class="s">Win</th><th class="s">Avg</th><th class="s">Any day</th></tr></thead><tbody>${per}</tbody></table>
       <div class="meta" style="margin-top:8px">"Any day" = buying on any day the trend filter was on, held the same way. The rule beat it in all three periods. ${b.robust_count ?? b.robust.length} of ${b.all_tested} rule variants did; about 1 would by luck. Other robust variants:</div>
       <ul class="meta" style="margin:4px 0 0;padding-left:18px">${others}</ul>
     </div>`;
 }
+// ---------------------------------------------------------------- tabs
+const TABS = [["overview", "Overview"], ["fund", "Fundamentals"], ["tech", "Technicals"], ["bt", "Backtests"]];
+function showTab(k) {
+  if (!TABS.some(([t]) => t === k)) k = "overview";
+  document.querySelectorAll("section[data-tab]").forEach(s => s.classList.toggle("on", s.dataset.tab === k));
+  document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  window.history.replaceState(null, "", "#" + k);
+}
+document.getElementById("tabbar").innerHTML = TABS.map(([k, n]) => `<button data-k="${k}">${n}</button>`).join("");
+document.getElementById("tabbar").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) { showTab(b.dataset.k); window.scrollTo(0, 0); }
+});
+document.addEventListener("click", e => { const tr = e.target.closest("tr.x"); if (tr) tr.classList.toggle("open"); });
+showTab(location.hash.slice(1));
+
 loadSwing();
 loadBacktest();
 load().catch(e => {
