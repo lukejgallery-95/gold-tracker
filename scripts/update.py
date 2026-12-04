@@ -180,7 +180,7 @@ def fetch_cot():
     r = requests.get(
         "https://publicreporting.cftc.gov/resource/6dca-aqww.json",
         params={"cftc_contract_market_code": "088691",
-                "$order": "report_date_as_yyyy_mm_dd DESC", "$limit": str(max(300, YEARS * 53))},
+                "$order": "report_date_as_yyyy_mm_dd DESC", "$limit": str(max(420, YEARS * 53))},
         headers=UA, timeout=30)
     r.raise_for_status()
     rows = r.json()
