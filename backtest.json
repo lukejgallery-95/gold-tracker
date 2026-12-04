@@ -1,9 +1,9 @@
 {
  "period": [
-  "2011-01-01",
+  "2010-12-08",
   "2026-12-04"
  ],
- "split": "2022-03-01",
+ "split": "2022-02-17",
  "factors": {
   "real_yield": {
    "name": "10Y real yield (TIPS)",
@@ -11,91 +11,159 @@
    "start": "2010-12-08",
    "ic": {
     "daily": {
-     "train": -0.0758,
-     "test": null,
-     "all": -0.0717
+     "train": 0.0155,
+     "test": -0.0125,
+     "all": 0.0047
     },
     "weekly": {
-     "train": -0.121,
-     "test": null,
-     "all": -0.0932
+     "train": -0.0066,
+     "test": 0.055,
+     "all": 0.0118
     },
     "monthly": {
-     "train": -0.1126,
-     "test": null,
-     "all": -0.1218
+     "train": -0.03,
+     "test": 0.1174,
+     "all": 0.0041
     }
    },
    "zones": {
     "daily": {
-     "bullish": null,
-     "neutral": {
-      "days": 25,
-      "avg_return_pct": 1.64,
-      "up_rate_pct": 72.0
+     "bullish": {
+      "days": 310,
+      "avg_return_pct": 0.008,
+      "up_rate_pct": 51.0
      },
-     "bearish": null,
-     "hit_rate_pct": 45.8,
-     "base_up_rate_pct": 61.2
+     "neutral": {
+      "days": 551,
+      "avg_return_pct": 0.12,
+      "up_rate_pct": 55.2
+     },
+     "bearish": {
+      "days": 345,
+      "avg_return_pct": 0.029,
+      "up_rate_pct": 53.0
+     },
+     "hit_rate_pct": 48.7,
+     "base_up_rate_pct": 53.5
     },
     "weekly": {
-     "bullish": null,
-     "neutral": {
-      "days": 23,
-      "avg_return_pct": 11.192,
-      "up_rate_pct": 78.3
+     "bullish": {
+      "days": 286,
+      "avg_return_pct": 0.512,
+      "up_rate_pct": 60.8
      },
-     "bearish": null,
-     "hit_rate_pct": 54.5,
-     "base_up_rate_pct": 73.3
+     "neutral": {
+      "days": 530,
+      "avg_return_pct": 0.353,
+      "up_rate_pct": 54.7
+     },
+     "bearish": {
+      "days": 386,
+      "avg_return_pct": 0.11,
+      "up_rate_pct": 53.6
+     },
+     "hit_rate_pct": 52.5,
+     "base_up_rate_pct": 55.8
     },
     "monthly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": 100.0
+     "bullish": {
+      "days": 258,
+      "avg_return_pct": 1.0,
+      "up_rate_pct": 64.0
+     },
+     "neutral": {
+      "days": 504,
+      "avg_return_pct": 2.1,
+      "up_rate_pct": 64.7
+     },
+     "bearish": {
+      "days": 424,
+      "avg_return_pct": 0.607,
+      "up_rate_pct": 47.4
+     },
+     "hit_rate_pct": 56.9,
+     "base_up_rate_pct": 58.3
     }
    }
   },
   "dollar": {
    "name": "US dollar index (DXY)",
    "default_weight": 2.0,
-   "start": "1985-01-01",
+   "start": "2010-12-08",
    "ic": {
     "daily": {
-     "train": null,
-     "test": null,
-     "all": null
+     "train": -0.0038,
+     "test": -0.0082,
+     "all": -0.0061
     },
     "weekly": {
-     "train": null,
-     "test": null,
-     "all": null
+     "train": -0.0457,
+     "test": 0.0332,
+     "all": -0.0176
     },
     "monthly": {
-     "train": null,
-     "test": null,
-     "all": null
+     "train": 0.0296,
+     "test": 0.1323,
+     "all": 0.0696
     }
    },
    "zones": {
     "daily": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": NaN
+     "bullish": {
+      "days": 314,
+      "avg_return_pct": 0.059,
+      "up_rate_pct": 51.6
+     },
+     "neutral": {
+      "days": 534,
+      "avg_return_pct": 0.1,
+      "up_rate_pct": 53.9
+     },
+     "bearish": {
+      "days": 358,
+      "avg_return_pct": 0.018,
+      "up_rate_pct": 54.5
+     },
+     "hit_rate_pct": 48.2,
+     "base_up_rate_pct": 53.5
     },
     "weekly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": NaN
+     "bullish": {
+      "days": 328,
+      "avg_return_pct": 0.387,
+      "up_rate_pct": 57.6
+     },
+     "neutral": {
+      "days": 481,
+      "avg_return_pct": 0.365,
+      "up_rate_pct": 57.2
+     },
+     "bearish": {
+      "days": 393,
+      "avg_return_pct": 0.187,
+      "up_rate_pct": 52.7
+     },
+     "hit_rate_pct": 52.0,
+     "base_up_rate_pct": 55.8
     },
     "monthly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": NaN
+     "bullish": {
+      "days": 381,
+      "avg_return_pct": 1.81,
+      "up_rate_pct": 62.7
+     },
+     "neutral": {
+      "days": 368,
+      "avg_return_pct": 1.996,
+      "up_rate_pct": 66.6
+     },
+     "bearish": {
+      "days": 437,
+      "avg_return_pct": 0.342,
+      "up_rate_pct": 47.6
+     },
+     "hit_rate_pct": 57.2,
+     "base_up_rate_pct": 58.3
     }
    }
   },
@@ -105,46 +173,78 @@
    "start": "2010-12-08",
    "ic": {
     "daily": {
-     "train": -0.0267,
-     "test": null,
-     "all": -0.0189
+     "train": 0.0126,
+     "test": 0.0086,
+     "all": 0.0103
     },
     "weekly": {
-     "train": 0.0169,
-     "test": null,
-     "all": 0.0423
+     "train": 0.0492,
+     "test": 0.0789,
+     "all": 0.0585
     },
     "monthly": {
-     "train": -0.1129,
-     "test": null,
-     "all": -0.0779
+     "train": -0.033,
+     "test": 0.2199,
+     "all": 0.0581
     }
    },
    "zones": {
     "daily": {
-     "bullish": null,
-     "neutral": {
-      "days": 23,
-      "avg_return_pct": 1.964,
-      "up_rate_pct": 60.9
+     "bullish": {
+      "days": 314,
+      "avg_return_pct": 0.116,
+      "up_rate_pct": 54.8
      },
-     "bearish": null,
-     "hit_rate_pct": 50.0,
-     "base_up_rate_pct": 61.2
+     "neutral": {
+      "days": 515,
+      "avg_return_pct": 0.063,
+      "up_rate_pct": 54.8
+     },
+     "bearish": {
+      "days": 377,
+      "avg_return_pct": 0.025,
+      "up_rate_pct": 50.7
+     },
+     "hit_rate_pct": 51.5,
+     "base_up_rate_pct": 53.5
     },
     "weekly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "hit_rate_pct": 59.3,
-     "base_up_rate_pct": 73.3
+     "bullish": {
+      "days": 291,
+      "avg_return_pct": 0.468,
+      "up_rate_pct": 56.7
+     },
+     "neutral": {
+      "days": 528,
+      "avg_return_pct": 0.593,
+      "up_rate_pct": 60.4
+     },
+     "bearish": {
+      "days": 383,
+      "avg_return_pct": -0.192,
+      "up_rate_pct": 48.8
+     },
+     "hit_rate_pct": 53.6,
+     "base_up_rate_pct": 55.8
     },
     "monthly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "hit_rate_pct": 40.0,
-     "base_up_rate_pct": 100.0
+     "bullish": {
+      "days": 243,
+      "avg_return_pct": 2.682,
+      "up_rate_pct": 75.3
+     },
+     "neutral": {
+      "days": 528,
+      "avg_return_pct": 1.718,
+      "up_rate_pct": 61.9
+     },
+     "bearish": {
+      "days": 415,
+      "avg_return_pct": 0.035,
+      "up_rate_pct": 43.9
+     },
+     "hit_rate_pct": 63.2,
+     "base_up_rate_pct": 58.3
     }
    }
   },
@@ -154,49 +254,78 @@
    "start": "2010-12-08",
    "ic": {
     "daily": {
-     "train": -0.1567,
-     "test": null,
-     "all": -0.1315
+     "train": 0.0184,
+     "test": -0.0243,
+     "all": 0.0023
     },
     "weekly": {
-     "train": -0.0327,
-     "test": null,
-     "all": -0.1525
+     "train": -0.0171,
+     "test": 0.0157,
+     "all": -0.0064
     },
     "monthly": {
-     "train": -0.0597,
-     "test": null,
-     "all": -0.0838
+     "train": -0.055,
+     "test": -0.0392,
+     "all": -0.0568
     }
    },
    "zones": {
     "daily": {
-     "bullish": null,
-     "neutral": {
-      "days": 27,
-      "avg_return_pct": 1.203,
-      "up_rate_pct": 66.7
+     "bullish": {
+      "days": 293,
+      "avg_return_pct": 0.016,
+      "up_rate_pct": 50.5
      },
-     "bearish": null,
-     "hit_rate_pct": 50.0,
-     "base_up_rate_pct": 61.2
+     "neutral": {
+      "days": 619,
+      "avg_return_pct": 0.084,
+      "up_rate_pct": 53.6
+     },
+     "bearish": {
+      "days": 294,
+      "avg_return_pct": 0.073,
+      "up_rate_pct": 56.1
+     },
+     "hit_rate_pct": 47.2,
+     "base_up_rate_pct": 53.5
     },
     "weekly": {
-     "bullish": null,
-     "neutral": {
-      "days": 25,
-      "avg_return_pct": 10.884,
-      "up_rate_pct": 76.0
+     "bullish": {
+      "days": 295,
+      "avg_return_pct": 0.487,
+      "up_rate_pct": 61.4
      },
-     "bearish": null,
-     "hit_rate_pct": 25.0,
-     "base_up_rate_pct": 73.3
+     "neutral": {
+      "days": 620,
+      "avg_return_pct": 0.183,
+      "up_rate_pct": 52.6
+     },
+     "bearish": {
+      "days": 287,
+      "avg_return_pct": 0.414,
+      "up_rate_pct": 57.1
+     },
+     "hit_rate_pct": 52.2,
+     "base_up_rate_pct": 55.8
     },
     "monthly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": 100.0
+     "bullish": {
+      "days": 299,
+      "avg_return_pct": 0.652,
+      "up_rate_pct": 51.5
+     },
+     "neutral": {
+      "days": 587,
+      "avg_return_pct": 1.9,
+      "up_rate_pct": 61.8
+     },
+     "bearish": {
+      "days": 300,
+      "avg_return_pct": 0.878,
+      "up_rate_pct": 58.3
+     },
+     "hit_rate_pct": 46.6,
+     "base_up_rate_pct": 58.3
     }
    }
   },
@@ -207,38 +336,77 @@
    "ic": {
     "daily": {
      "train": null,
-     "test": null,
-     "all": null
+     "test": 0.0073,
+     "all": 0.0073
     },
     "weekly": {
      "train": null,
-     "test": null,
-     "all": null
+     "test": 0.0644,
+     "all": 0.0644
     },
     "monthly": {
      "train": null,
-     "test": null,
-     "all": null
+     "test": -0.0013,
+     "all": -0.0013
     }
    },
    "zones": {
     "daily": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": 65.0
+     "bullish": {
+      "days": 122,
+      "avg_return_pct": 0.133,
+      "up_rate_pct": 59.0
+     },
+     "neutral": {
+      "days": 271,
+      "avg_return_pct": 0.039,
+      "up_rate_pct": 53.9
+     },
+     "bearish": {
+      "days": 118,
+      "avg_return_pct": 0.123,
+      "up_rate_pct": 52.5
+     },
+     "hit_rate_pct": 52.9,
+     "base_up_rate_pct": 54.8
     },
     "weekly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": 56.2
+     "bullish": {
+      "days": 121,
+      "avg_return_pct": 0.753,
+      "up_rate_pct": 64.5
+     },
+     "neutral": {
+      "days": 277,
+      "avg_return_pct": 0.317,
+      "up_rate_pct": 56.0
+     },
+     "bearish": {
+      "days": 105,
+      "avg_return_pct": 0.152,
+      "up_rate_pct": 56.2
+     },
+     "hit_rate_pct": 54.9,
+     "base_up_rate_pct": 58.1
     },
     "monthly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": NaN
+     "bullish": {
+      "days": 147,
+      "avg_return_pct": 0.955,
+      "up_rate_pct": 55.1
+     },
+     "neutral": {
+      "days": 217,
+      "avg_return_pct": 2.499,
+      "up_rate_pct": 61.8
+     },
+     "bearish": {
+      "days": 109,
+      "avg_return_pct": 1.529,
+      "up_rate_pct": 60.6
+     },
+     "hit_rate_pct": 48.4,
+     "base_up_rate_pct": 59.4
     }
    }
   },
@@ -248,131 +416,240 @@
    "start": "2010-12-08",
    "ic": {
     "daily": {
-     "train": 0.0083,
-     "test": null,
-     "all": 0.0023
+     "train": 0.0056,
+     "test": -0.0127,
+     "all": 0.0002
     },
     "weekly": {
-     "train": -0.0087,
-     "test": null,
-     "all": 0.0408
+     "train": -0.0303,
+     "test": 0.0329,
+     "all": -0.0088
     },
     "monthly": {
-     "train": 0.0034,
-     "test": null,
-     "all": -0.0555
+     "train": 0.0082,
+     "test": 0.0732,
+     "all": 0.0358
     }
    },
    "zones": {
     "daily": {
-     "bullish": null,
-     "neutral": {
-      "days": 32,
-      "avg_return_pct": 1.173,
-      "up_rate_pct": 56.2
+     "bullish": {
+      "days": 214,
+      "avg_return_pct": 0.176,
+      "up_rate_pct": 58.4
      },
-     "bearish": null,
-     "base_up_rate_pct": 61.2
+     "neutral": {
+      "days": 770,
+      "avg_return_pct": 0.034,
+      "up_rate_pct": 51.0
+     },
+     "bearish": {
+      "days": 222,
+      "avg_return_pct": 0.066,
+      "up_rate_pct": 57.2
+     },
+     "hit_rate_pct": 50.5,
+     "base_up_rate_pct": 53.5
     },
     "weekly": {
-     "bullish": null,
-     "neutral": {
-      "days": 30,
-      "avg_return_pct": 9.189,
-      "up_rate_pct": 76.7
+     "bullish": {
+      "days": 228,
+      "avg_return_pct": 0.565,
+      "up_rate_pct": 58.3
      },
-     "bearish": null,
-     "base_up_rate_pct": 73.3
+     "neutral": {
+      "days": 738,
+      "avg_return_pct": 0.319,
+      "up_rate_pct": 56.2
+     },
+     "bearish": {
+      "days": 236,
+      "avg_return_pct": 0.049,
+      "up_rate_pct": 52.1
+     },
+     "hit_rate_pct": 53.0,
+     "base_up_rate_pct": 55.8
     },
     "monthly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": 100.0
+     "bullish": {
+      "days": 257,
+      "avg_return_pct": 1.406,
+      "up_rate_pct": 59.1
+     },
+     "neutral": {
+      "days": 661,
+      "avg_return_pct": 1.512,
+      "up_rate_pct": 60.2
+     },
+     "bearish": {
+      "days": 268,
+      "avg_return_pct": 0.793,
+      "up_rate_pct": 53.0
+     },
+     "hit_rate_pct": 53.0,
+     "base_up_rate_pct": 58.3
     }
    }
   },
   "gold_eur": {
    "name": "Gold in euros",
    "default_weight": 0.75,
-   "start": "2003-12-01",
+   "start": "2010-12-08",
    "ic": {
     "daily": {
-     "train": null,
-     "test": null,
-     "all": null
+     "train": -0.0646,
+     "test": -0.0412,
+     "all": -0.0551
     },
     "weekly": {
-     "train": null,
-     "test": null,
-     "all": null
+     "train": -0.0139,
+     "test": -0.0396,
+     "all": -0.0195
     },
     "monthly": {
-     "train": null,
-     "test": null,
-     "all": null
+     "train": -0.0499,
+     "test": 0.1021,
+     "all": 0.0283
     }
    },
    "zones": {
     "daily": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": NaN
+     "bullish": {
+      "days": 386,
+      "avg_return_pct": -0.003,
+      "up_rate_pct": 51.3
+     },
+     "neutral": {
+      "days": 508,
+      "avg_return_pct": 0.065,
+      "up_rate_pct": 52.2
+     },
+     "bearish": {
+      "days": 312,
+      "avg_return_pct": 0.148,
+      "up_rate_pct": 58.3
+     },
+     "hit_rate_pct": 47.0,
+     "base_up_rate_pct": 53.5
     },
     "weekly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": NaN
+     "bullish": {
+      "days": 429,
+      "avg_return_pct": 0.215,
+      "up_rate_pct": 55.2
+     },
+     "neutral": {
+      "days": 469,
+      "avg_return_pct": 0.244,
+      "up_rate_pct": 55.4
+     },
+     "bearish": {
+      "days": 304,
+      "avg_return_pct": 0.556,
+      "up_rate_pct": 57.2
+     },
+     "hit_rate_pct": 50.1,
+     "base_up_rate_pct": 55.8
     },
     "monthly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": NaN
+     "bullish": {
+      "days": 543,
+      "avg_return_pct": 1.788,
+      "up_rate_pct": 64.1
+     },
+     "neutral": {
+      "days": 393,
+      "avg_return_pct": 1.134,
+      "up_rate_pct": 54.5
+     },
+     "bearish": {
+      "days": 250,
+      "avg_return_pct": 0.629,
+      "up_rate_pct": 52.0
+     },
+     "hit_rate_pct": 59.0,
+     "base_up_rate_pct": 58.3
     }
    }
   },
   "etf_flows": {
    "name": "GLD money flow (OBV, m shares)",
    "default_weight": 1.0,
-   "start": "2004-12-01",
+   "start": "2010-12-08",
    "ic": {
     "daily": {
-     "train": null,
-     "test": null,
-     "all": null
+     "train": 0.052,
+     "test": 0.0591,
+     "all": 0.0534
     },
     "weekly": {
-     "train": null,
-     "test": null,
-     "all": null
+     "train": -0.0,
+     "test": 0.0115,
+     "all": 0.007
     },
     "monthly": {
-     "train": null,
-     "test": null,
-     "all": null
+     "train": 0.0185,
+     "test": 0.0798,
+     "all": 0.0496
     }
    },
    "zones": {
     "daily": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": 40.0
+     "bullish": {
+      "days": 539,
+      "avg_return_pct": 0.143,
+      "up_rate_pct": 55.1
+     },
+     "neutral": {
+      "days": 220,
+      "avg_return_pct": 0.009,
+      "up_rate_pct": 49.1
+     },
+     "bearish": {
+      "days": 447,
+      "avg_return_pct": -0.002,
+      "up_rate_pct": 53.7
+     },
+     "hit_rate_pct": 51.1,
+     "base_up_rate_pct": 53.5
     },
     "weekly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": 0.0
+     "bullish": {
+      "days": 364,
+      "avg_return_pct": 0.345,
+      "up_rate_pct": 58.2
+     },
+     "neutral": {
+      "days": 587,
+      "avg_return_pct": 0.247,
+      "up_rate_pct": 55.9
+     },
+     "bearish": {
+      "days": 251,
+      "avg_return_pct": 0.418,
+      "up_rate_pct": 52.2
+     },
+     "hit_rate_pct": 54.0,
+     "base_up_rate_pct": 55.8
     },
     "monthly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": NaN
+     "bullish": {
+      "days": 447,
+      "avg_return_pct": 1.894,
+      "up_rate_pct": 62.9
+     },
+     "neutral": {
+      "days": 545,
+      "avg_return_pct": 0.808,
+      "up_rate_pct": 52.8
+     },
+     "bearish": {
+      "days": 194,
+      "avg_return_pct": 1.477,
+      "up_rate_pct": 63.4
+     },
+     "hit_rate_pct": 54.9,
+     "base_up_rate_pct": 58.3
     }
    }
   },
@@ -382,91 +659,159 @@
    "start": "2010-08-31",
    "ic": {
     "daily": {
-     "train": null,
-     "test": null,
-     "all": -0.0358
+     "train": -0.0211,
+     "test": -0.0438,
+     "all": -0.029
     },
     "weekly": {
-     "train": null,
-     "test": null,
-     "all": -0.0742
+     "train": 0.0082,
+     "test": -0.028,
+     "all": -0.0079
     },
     "monthly": {
-     "train": null,
-     "test": null,
-     "all": null
+     "train": -0.0069,
+     "test": -0.0166,
+     "all": -0.0056
     }
    },
    "zones": {
     "daily": {
-     "bullish": null,
-     "neutral": {
-      "days": 27,
-      "avg_return_pct": 1.89,
-      "up_rate_pct": 66.7
+     "bullish": {
+      "days": 277,
+      "avg_return_pct": -0.007,
+      "up_rate_pct": 51.6
      },
-     "bearish": null,
-     "hit_rate_pct": 50.0,
-     "base_up_rate_pct": 61.2
+     "neutral": {
+      "days": 615,
+      "avg_return_pct": 0.112,
+      "up_rate_pct": 55.6
+     },
+     "bearish": {
+      "days": 314,
+      "avg_return_pct": 0.035,
+      "up_rate_pct": 51.0
+     },
+     "hit_rate_pct": 50.1,
+     "base_up_rate_pct": 53.5
     },
     "weekly": {
-     "bullish": null,
-     "neutral": {
-      "days": 24,
-      "avg_return_pct": 10.847,
-      "up_rate_pct": 79.2
+     "bullish": {
+      "days": 277,
+      "avg_return_pct": 0.205,
+      "up_rate_pct": 55.6
      },
-     "bearish": null,
-     "hit_rate_pct": 28.6,
-     "base_up_rate_pct": 73.3
+     "neutral": {
+      "days": 611,
+      "avg_return_pct": 0.497,
+      "up_rate_pct": 58.8
+     },
+     "bearish": {
+      "days": 314,
+      "avg_return_pct": 0.049,
+      "up_rate_pct": 50.3
+     },
+     "hit_rate_pct": 52.5,
+     "base_up_rate_pct": 55.8
     },
     "monthly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": 100.0
+     "bullish": {
+      "days": 300,
+      "avg_return_pct": 1.407,
+      "up_rate_pct": 62.3
+     },
+     "neutral": {
+      "days": 575,
+      "avg_return_pct": 1.419,
+      "up_rate_pct": 56.3
+     },
+     "bearish": {
+      "days": 311,
+      "avg_return_pct": 1.08,
+      "up_rate_pct": 58.2
+     },
+     "hit_rate_pct": 51.9,
+     "base_up_rate_pct": 58.3
     }
    }
   },
   "momentum": {
    "name": "Gold price momentum",
    "default_weight": 1.0,
-   "start": "2000-09-01",
+   "start": "2010-12-08",
    "ic": {
     "daily": {
-     "train": null,
-     "test": null,
-     "all": null
+     "train": -0.0675,
+     "test": -0.0444,
+     "all": -0.0578
     },
     "weekly": {
-     "train": null,
-     "test": null,
-     "all": null
+     "train": -0.0286,
+     "test": -0.0045,
+     "all": -0.0149
     },
     "monthly": {
-     "train": null,
-     "test": null,
-     "all": null
+     "train": -0.0364,
+     "test": 0.1194,
+     "all": 0.0402
     }
    },
    "zones": {
     "daily": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": 58.8
+     "bullish": {
+      "days": 383,
+      "avg_return_pct": 0.025,
+      "up_rate_pct": 50.9
+     },
+     "neutral": {
+      "days": 517,
+      "avg_return_pct": 0.039,
+      "up_rate_pct": 52.6
+     },
+     "bearish": {
+      "days": 306,
+      "avg_return_pct": 0.159,
+      "up_rate_pct": 58.2
+     },
+     "hit_rate_pct": 46.7,
+     "base_up_rate_pct": 53.5
     },
     "weekly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": 22.2
+     "bullish": {
+      "days": 447,
+      "avg_return_pct": 0.353,
+      "up_rate_pct": 59.5
+     },
+     "neutral": {
+      "days": 428,
+      "avg_return_pct": 0.261,
+      "up_rate_pct": 52.3
+     },
+     "bearish": {
+      "days": 327,
+      "avg_return_pct": 0.324,
+      "up_rate_pct": 55.4
+     },
+     "hit_rate_pct": 53.2,
+     "base_up_rate_pct": 55.8
     },
     "monthly": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": NaN
+     "bullish": {
+      "days": 534,
+      "avg_return_pct": 2.02,
+      "up_rate_pct": 65.4
+     },
+     "neutral": {
+      "days": 385,
+      "avg_return_pct": 0.933,
+      "up_rate_pct": 54.3
+     },
+     "bearish": {
+      "days": 267,
+      "avg_return_pct": 0.508,
+      "up_rate_pct": 50.2
+     },
+     "hit_rate_pct": 60.2,
+     "base_up_rate_pct": 58.3
     }
    }
   }
@@ -474,80 +819,145 @@
  "totals": {
   "daily": {
    "default": {
-    "ic_test": null,
-    "ic_train": -0.0984,
+    "ic_test": -0.0307,
+    "ic_train": -0.002,
     "zones_test": {
-     "bullish": null,
-     "neutral": {
-      "days": 35,
-      "avg_return_pct": 1.653,
-      "up_rate_pct": 65.7
+     "bullish": {
+      "days": 145,
+      "avg_return_pct": 0.041,
+      "up_rate_pct": 49.7
      },
-     "bearish": null,
-     "base_up_rate_pct": 61.2
+     "neutral": {
+      "days": 902,
+      "avg_return_pct": 0.062,
+      "up_rate_pct": 54.0
+     },
+     "bearish": {
+      "days": 159,
+      "avg_return_pct": 0.105,
+      "up_rate_pct": 54.1
+     },
+     "hit_rate_pct": 47.7,
+     "base_up_rate_pct": 53.5
     }
    },
    "tuned": {
-    "ic_test": null,
-    "ic_train": 0.0083,
+    "ic_test": 0.0366,
+    "ic_train": 0.0511,
     "zones_test": {
-     "bullish": null,
-     "neutral": {
-      "days": 32,
-      "avg_return_pct": 1.173,
-      "up_rate_pct": 56.2
+     "bullish": {
+      "days": 260,
+      "avg_return_pct": 0.176,
+      "up_rate_pct": 55.8
      },
-     "bearish": null,
-     "base_up_rate_pct": 61.2
+     "neutral": {
+      "days": 705,
+      "avg_return_pct": 0.043,
+      "up_rate_pct": 52.2
+     },
+     "bearish": {
+      "days": 241,
+      "avg_return_pct": 0.009,
+      "up_rate_pct": 54.8
+     },
+     "hit_rate_pct": 50.7,
+     "base_up_rate_pct": 53.5
     }
    }
   },
   "weekly": {
    "default": {
-    "ic_test": null,
-    "ic_train": -0.0354,
+    "ic_test": 0.0542,
+    "ic_train": -0.0248,
     "zones_test": {
-     "bullish": null,
-     "neutral": {
-      "days": 31,
-      "avg_return_pct": 11.278,
-      "up_rate_pct": 74.2
+     "bullish": {
+      "days": 190,
+      "avg_return_pct": 0.136,
+      "up_rate_pct": 57.9
      },
-     "bearish": null,
-     "base_up_rate_pct": 73.3
+     "neutral": {
+      "days": 796,
+      "avg_return_pct": 0.488,
+      "up_rate_pct": 58.2
+     },
+     "bearish": {
+      "days": 216,
+      "avg_return_pct": -0.178,
+      "up_rate_pct": 45.4
+     },
+     "hit_rate_pct": 56.2,
+     "base_up_rate_pct": 55.8
     }
    },
    "tuned": {
-    "ic_test": null,
-    "ic_train": 0.0169,
+    "ic_test": 0.0806,
+    "ic_train": 0.0455,
     "zones_test": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "hit_rate_pct": 59.3,
-     "base_up_rate_pct": 73.3
+     "bullish": {
+      "days": 265,
+      "avg_return_pct": 0.296,
+      "up_rate_pct": 55.1
+     },
+     "neutral": {
+      "days": 581,
+      "avg_return_pct": 0.685,
+      "up_rate_pct": 61.8
+     },
+     "bearish": {
+      "days": 356,
+      "avg_return_pct": -0.283,
+      "up_rate_pct": 46.6
+     },
+     "hit_rate_pct": 54.1,
+     "base_up_rate_pct": 55.8
     }
    }
   },
   "monthly": {
    "default": {
-    "ic_test": null,
-    "ic_train": -0.1244,
+    "ic_test": 0.1712,
+    "ic_train": -0.0307,
     "zones_test": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": 100.0
+     "bullish": {
+      "days": 274,
+      "avg_return_pct": 2.538,
+      "up_rate_pct": 71.5
+     },
+     "neutral": {
+      "days": 645,
+      "avg_return_pct": 1.359,
+      "up_rate_pct": 59.5
+     },
+     "bearish": {
+      "days": 267,
+      "avg_return_pct": 0.006,
+      "up_rate_pct": 41.9
+     },
+     "hit_rate_pct": 64.9,
+     "base_up_rate_pct": 58.3
     }
    },
    "tuned": {
-    "ic_test": null,
-    "ic_train": 0.0034,
+    "ic_test": 0.1701,
+    "ic_train": 0.0516,
     "zones_test": {
-     "bullish": null,
-     "neutral": null,
-     "bearish": null,
-     "base_up_rate_pct": 100.0
+     "bullish": {
+      "days": 358,
+      "avg_return_pct": 2.733,
+      "up_rate_pct": 70.1
+     },
+     "neutral": {
+      "days": 559,
+      "avg_return_pct": 0.662,
+      "up_rate_pct": 55.3
+     },
+     "bearish": {
+      "days": 269,
+      "avg_return_pct": 0.837,
+      "up_rate_pct": 49.1
+     },
+     "hit_rate_pct": 61.9,
+     "base_up_rate_pct": 58.3
     }
    }
   }
@@ -555,38 +965,38 @@
  "errors": [],
  "suggested_weights": {
   "daily": {
-   "real_yield": 0.0,
+   "real_yield": 1.68,
    "dollar": 0.0,
-   "fed_path": 0.0,
-   "breakevens": 0.0,
+   "fed_path": 1.36,
+   "breakevens": 1.99,
    "credit": 0.0,
-   "vix": 11.25,
+   "vix": 0.61,
    "gold_eur": 0.0,
-   "etf_flows": 0.0,
+   "etf_flows": 5.62,
    "cot": 0.0,
    "momentum": 0.0
   },
   "weekly": {
    "real_yield": 0.0,
    "dollar": 0.0,
-   "fed_path": 11.25,
+   "fed_path": 9.64,
    "breakevens": 0.0,
    "credit": 0.0,
    "vix": 0.0,
    "gold_eur": 0.0,
-   "etf_flows": 0.0,
-   "cot": 0.0,
+   "etf_flows": -0.0,
+   "cot": 1.61,
    "momentum": 0.0
   },
   "monthly": {
    "real_yield": 0.0,
-   "dollar": 0.0,
+   "dollar": 5.91,
    "fed_path": 0.0,
    "breakevens": 0.0,
    "credit": 0.0,
-   "vix": 11.25,
+   "vix": 1.64,
    "gold_eur": 0.0,
-   "etf_flows": 0.0,
+   "etf_flows": 3.7,
    "cot": 0.0,
    "momentum": 0.0
   }

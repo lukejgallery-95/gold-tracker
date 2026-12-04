@@ -1,37 +1,37 @@
 {
  "daily": {
-  "real_yield": 0.0,
+  "real_yield": 1.68,
   "dollar": 0.0,
-  "fed_path": 0.0,
-  "breakevens": 0.0,
+  "fed_path": 1.36,
+  "breakevens": 1.99,
   "credit": 0.0,
-  "vix": 11.25,
+  "vix": 0.61,
   "gold_eur": 0.0,
-  "etf_flows": 0.0,
+  "etf_flows": 5.62,
   "cot": 0.0,
   "momentum": 0.0
  },
  "weekly": {
   "real_yield": 0.0,
   "dollar": 0.0,
-  "fed_path": 11.25,
+  "fed_path": 9.64,
   "breakevens": 0.0,
   "credit": 0.0,
   "vix": 0.0,
   "gold_eur": 0.0,
-  "etf_flows": 0.0,
-  "cot": 0.0,
+  "etf_flows": -0.0,
+  "cot": 1.61,
   "momentum": 0.0
  },
  "monthly": {
   "real_yield": 0.0,
-  "dollar": 0.0,
+  "dollar": 5.91,
   "fed_path": 0.0,
   "breakevens": 0.0,
   "credit": 0.0,
-  "vix": 11.25,
+  "vix": 1.64,
   "gold_eur": 0.0,
-  "etf_flows": 0.0,
+  "etf_flows": 3.7,
   "cot": 0.0,
   "momentum": 0.0
  }
