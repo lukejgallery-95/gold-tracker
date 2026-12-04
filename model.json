@@ -15,7 +15,9 @@
    "gpr": 0.0,
    "epu": 0.0,
    "term_premium": 0.0,
-   "trend6m": 0.0
+   "trend6m": 0.0,
+   "seasonal": 0.0,
+   "valuation": 0.0
   },
   "variant": "original",
   "ta_kept": []
@@ -36,7 +38,9 @@
    "gpr": 0.0,
    "epu": 0.0,
    "term_premium": 0.0,
-   "trend6m": 0.0
+   "trend6m": 0.0,
+   "seasonal": 0.0,
+   "valuation": 0.0
   },
   "variant": "original",
   "ta_kept": []
@@ -54,10 +58,12 @@
    "etf_flows": 1.0,
    "cot": 1.0,
    "momentum": 1.0,
+   "seasonal": 1.0,
    "gpr": 0.0,
    "epu": 0.0,
    "term_premium": 0.0,
-   "trend6m": 0.0
+   "trend6m": 0.0,
+   "valuation": 0.0
   },
   "variant": "original",
   "ta_kept": []
