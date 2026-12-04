@@ -657,11 +657,11 @@
  "all_tested": 72,
  "today": {
   "date": "2026-12-04",
-  "close": 3808.0,
-  "rsi2": 94.1,
-  "rsi5": 69.3,
-  "ibs": 0.98,
-  "sma200": 4383.9,
+  "close": 3820.1,
+  "rsi2": 94.7,
+  "rsi5": 70.5,
+  "ibs": 0.99,
+  "sma200": 4383.96,
   "filters": {
    "above 200MA": false,
    "above 200MA & 50>200": false,
