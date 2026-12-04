@@ -67,5 +67,36 @@
   },
   "variant": "original",
   "ta_kept": []
+ },
+ "yearly": {
+  "opts": {
+   "level": true,
+   "regime": false,
+   "trend": false
+  },
+  "weights": {
+   "real_yield": 1.0,
+   "dollar": 1.0,
+   "fed_path": 1.267,
+   "breakevens": 0.5,
+   "credit": 0.5,
+   "vix": 0.301,
+   "gold_eur": 2.112,
+   "etf_flows": 1.528,
+   "cot": 1.269,
+   "momentum": 1.757,
+   "epu": 1.016,
+   "gpr": 0.0,
+   "term_premium": 0.0,
+   "trend6m": 0.0,
+   "seasonal": 0.0,
+   "valuation": 0.0
+  },
+  "variant": "level",
+  "ta_kept": [
+   "ma_stack",
+   "breakout",
+   "rsi_mom"
+  ]
  }
 }

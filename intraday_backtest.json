@@ -2,7 +2,7 @@
  "symbol": "PAXGUSDT",
  "intervals": {
   "15m": {
-   "candles": 219677,
+   "candles": 219678,
    "from": "2020-08-28",
    "horizons": {
     "next_1": {
@@ -54,7 +54,7 @@
    }
   },
   "1h": {
-   "candles": 54922,
+   "candles": 54923,
    "from": "2020-08-28",
    "horizons": {
     "next_1": {
@@ -88,10 +88,10 @@
       "hit_rate_pct": 47.0,
       "base_up_rate_pct": 48.0,
       "calls_pct": 72.5,
-      "avg_bull_bp": 0.64,
+      "avg_bull_bp": 0.65,
       "avg_bear_bp": 0.75
      },
-     "trend_set_ic": -0.057,
+     "trend_set_ic": -0.0569,
      "reversion_set_ic": 0.0645,
      "yearly_ic": {
       "2020": 0.0184,
@@ -100,7 +100,7 @@
       "2023": 0.0036,
       "2024": -0.0173,
       "2025": 0.0009,
-      "2026": 0.0195
+      "2026": 0.0196
      }
     }
    }
