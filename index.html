@@ -78,6 +78,8 @@
     </table>
   </div>
 
+  <div id="sentWrap"></div>
+
   <div id="intraWrap"></div>
 
   <div id="taWrap"></div>
@@ -277,6 +279,18 @@ async function load() {
   </tr>`).join("");
 
   renderTA(data);
+  if (data.sentiment) {
+    const st = data.sentiment;
+    const ch = st.prev_long_pct == null ? "" : ` (${st.long_pct - st.prev_long_pct >= 0 ? "+" : ""}${(st.long_pct - st.prev_long_pct).toFixed(0)} pts)`;
+    document.getElementById("sentWrap").innerHTML = `<h2>Retail sentiment (Myfxbook)</h2>
+      <div class="card">
+        <div style="display:flex;height:22px;border-radius:6px;overflow:hidden;font-size:12px;font-weight:700">
+          <div style="width:${st.long_pct}%;background:rgba(47,179,109,.55);padding:3px 6px">${st.long_pct.toFixed(0)}% long${ch}</div>
+          <div style="flex:1;background:rgba(224,86,79,.55);padding:3px 6px;text-align:right">${st.short_pct.toFixed(0)}% short</div>
+        </div>
+        <div class="meta" style="margin-top:8px">Contrarian read: ${st.contrarian_score.toFixed(1)}/10 (crowded retail longs = bearish). Not in the score yet: free sources have no history, so it's being recorded daily (${st.days_recorded} day${st.days_recorded === 1 ? "" : "s"} so far) and will be backtested once there's ~6 months.</div>
+      </div>`;
+  }
 
   const tabs = document.getElementById("histTabs");
   let current = "daily";

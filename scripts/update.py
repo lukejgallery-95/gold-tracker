@@ -58,8 +58,12 @@ FACTORS = [
      "Extra yield demanded for long bonds: a gauge of debt and debasement worries."),
     ("trend6m", "6-month trend (vs 126-day avg)", ("derived", "trend6m"), 1, 1.0, "level",
      "How far gold sits above or below its 6-month average."),
+    ("seasonal", "Seasonality", ("derived", "gold_long"), 1, 1.0, "seasonal",
+     "How gold has done from this time of year over the following day/week/month, in all earlier years since 2000."),
+    ("valuation", "Valuation vs yields & dollar", ("special", "valuation"), -1, 1.0, "zscore",
+     "Gold vs its own 3-year relationship with real yields and the dollar. Cheap = bullish."),
 ]
-CANDIDATES = {"gpr", "epu", "term_premium", "trend6m"}
+CANDIDATES = {"gpr", "epu", "term_premium", "trend6m", "seasonal", "valuation"}
 
 
 # ---------------------------------------------------------------- fetchers
@@ -102,9 +106,9 @@ def _fetch_fred(series_id):
     return s.sort_index()
 
 
-def fetch_yahoo(symbol, field="close"):
+def fetch_yahoo(symbol, field="close", start=None):
     r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
-                     params={"period1": int(pd.Timestamp(START).timestamp()),
+                     params={"period1": int(pd.Timestamp(start or START).timestamp()),
                              "period2": int(datetime.now(timezone.utc).timestamp()), "interval": "1d"}, headers=UA, timeout=30)
     r.raise_for_status()
     res = r.json()["chart"]["result"][0]
@@ -149,6 +153,27 @@ def fetch_gpr():
     s = pd.Series(pd.to_numeric(df[vcol], errors="coerce").values, index=idx)
     s = s[s.index.notna()].dropna()
     return s[~s.index.duplicated(keep="last")].sort_index()
+
+
+def fetch_sentiment():
+    """Myfxbook community outlook for XAUUSD (needs a free Myfxbook account,
+    stored as GitHub secrets MYFXBOOK_EMAIL / MYFXBOOK_PASSWORD)."""
+    email, pw = os.environ.get("MYFXBOOK_EMAIL", ""), os.environ.get("MYFXBOOK_PASSWORD", "")
+    if not email or not pw:
+        return None
+    base = "https://www.myfxbook.com/api"
+    r = requests.get(f"{base}/login.json", params={"email": email, "password": pw}, headers=UA, timeout=30)
+    j = r.json()
+    if j.get("error"):
+        raise RuntimeError("Myfxbook login failed: " + str(j.get("message")))
+    sess = j["session"]
+    try:
+        o = requests.get(f"{base}/get-community-outlook.json", params={"session": sess},
+                         headers=UA, timeout=30).json()
+        sym = next(x for x in o["symbols"] if x["name"].upper() in ("XAUUSD", "GOLD"))
+        return {"long_pct": float(sym["longPercentage"]), "short_pct": float(sym["shortPercentage"])}
+    finally:
+        requests.get(f"{base}/logout.json", params={"session": sess}, headers=UA, timeout=15)
 
 
 def fetch_cot():
@@ -248,6 +273,12 @@ def make_loader(mock=False, cache=None):
             s = fetch_cot()
         elif arg == "gold":
             s = fetch_gold()
+        elif arg == "gold_long":
+            s = fetch_yahoo("GC=F", start="2000-01-01")
+        elif kind == "special" and arg == "valuation":
+            import model as M
+            s = M.valuation_residual(get(("derived", "gold")), get(("fred", "DFII10")),
+                                     get(("yahoo", "DX-Y.NYB"))).dropna()
         elif arg == "trend6m":
             g = get(("derived", "gold"))
             s = (g / g.rolling(126, min_periods=100).mean() - 1).dropna() * 100
@@ -283,6 +314,18 @@ def main():
                     note += " - crowded long, score cut"
                 elif adj > 0:
                     note += " - washed out, score boosted"
+            elif kind in ("seasonal", "zscore"):
+                res = {tf: (5.0, None) for tf in TIMEFRAMES}  # real scores come from the model
+                note = ""
+                if kind == "seasonal":
+                    import model as M
+                    st = M.seasonal_stats(s, 21)
+                    if st:
+                        note = (f"Next month from this date: avg {st['avg_pct']:+.2f}%, "
+                                f"up in {st['years_up']} of {st['years']} years")
+                        s = s.iloc[-1:]  # display value
+                else:
+                    note = f"{s.iloc[-1]:+.2f} standard deviations vs its 3-year fair value"
             else:
                 res = score_series(s, direction, kind, TIMEFRAMES)
                 note = ""
@@ -381,6 +424,31 @@ def main():
     except Exception as e:
         errors.append(f"Gold price: {type(e).__name__}")
 
+    # ---- retail sentiment: recorded daily so it can be backtested once history builds up
+    sentiment = None
+    sent_path = os.path.join(ROOT, "sentiment_history.json")
+    try:
+        with open(sent_path) as fh:
+            sent_hist = json.load(fh)
+    except Exception:
+        sent_hist = []
+    if not mock:
+        try:
+            snap = fetch_sentiment()
+            if snap:
+                day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+                sent_hist = [x for x in sent_hist if x["date"] != day] + [dict(date=day, **snap)]
+                with open(sent_path, "w") as fh:
+                    json.dump(sent_hist, fh, separators=(",", ":"))
+        except Exception as e:
+            print("sentiment failed:", e, file=sys.stderr)
+            errors.append(f"Retail sentiment: {type(e).__name__}")
+    if sent_hist:
+        last = sent_hist[-1]
+        sentiment = {"date": last["date"], "long_pct": last["long_pct"], "short_pct": last["short_pct"],
+                     "contrarian_score": round(10 - last["long_pct"] / 10, 1), "days_recorded": len(sent_hist),
+                     "prev_long_pct": sent_hist[-2]["long_pct"] if len(sent_hist) > 1 else None}
+
     now = datetime.now(timezone.utc)
     data = {
         "updated": now.strftime("%Y-%m-%d %H:%M UTC"),
@@ -390,6 +458,7 @@ def main():
         "labels": {tf: label(v) for tf, v in totals.items()},
         "factors": factors_out,
         "ta": ta_out,
+        "sentiment": sentiment,
         "combined": combined,
         "model": data_weights_source,
         "errors": errors,

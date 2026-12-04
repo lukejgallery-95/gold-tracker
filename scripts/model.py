@@ -23,7 +23,7 @@ COT_H = {"daily": 1, "weekly": 1, "monthly": 4}
 LEVEL_WIN = {"daily": 21, "weekly": 63, "monthly": 126}
 REGIME_WIN = 252
 REGIME_FLOOR = 0.25
-PUB_LAG = {"fred": 1, "fred_smooth": 1, "gpr": 2, "cot": 3, "yahoo": 0, "derived": 0, "gld": 0}
+PUB_LAG = {"special": 1, "fred": 1, "fred_smooth": 1, "gpr": 2, "cot": 3, "yahoo": 0, "derived": 0, "gld": 0}
 
 
 def _align(sc, idx, lag_days):
@@ -61,6 +61,10 @@ def factor_scores(raw, spec, tf, idx, level=False):
         if level:
             lv = level_score(s, 1, {"daily": 4, "weekly": 13, "monthly": 26}[tf])
             sc = (sc + lv) / 2
+    elif kind == "seasonal":
+        sc = seasonal_score(s, TF_H[tf])
+    elif kind == "zscore":   # already a z-score
+        sc = (5 + 2 * direction * s).clip(0, 10)
     elif kind == "level":
         sd = s.rolling(LOOKBACK, min_periods=MIN_HIST).std()
         sc = (5 + 2 * direction * s / sd).clip(0, 10)
@@ -212,3 +216,62 @@ def intraday_score(close):
     sc, raw = ta_scores_p(close, INTRA_PARAMS, z_window=INTRA_Z, z_min=200)
     sw, trending = ta_regime_switch(sc, close, INTRA_ER_N, INTRA_MED, 200)
     return sw, trending, sc
+
+
+# ---------------------------------------------------------------- seasonality & valuation
+def seasonal_score(gold, h, min_years=5, window=3):
+    """For each date: how gold did over the next h trading days from the same
+    time of year (+/- window days) in all EARLIER years. Score = 5 + t-stat."""
+    fwd = (np.log(gold.shift(-h) / gold)).dropna()
+    df = pd.DataFrame({"r": fwd.values, "y": fwd.index.year, "d": np.minimum(fwd.index.dayofyear, 365)})
+    P = df.pivot_table(index="y", columns="d", values="r", aggfunc="mean").reindex(columns=range(1, 366))
+    wrap = pd.concat([P.iloc[:, -window:], P, P.iloc[:, :window]], axis=1)
+    P = wrap.T.rolling(2 * window + 1, center=True, min_periods=1).mean().T.iloc[:, window:-window]
+    P.columns = range(1, 366)
+    n = P.notna().cumsum().shift(1)
+    s1 = P.fillna(0).cumsum().shift(1)
+    s2 = (P.fillna(0) ** 2).cumsum().shift(1)
+    mean = s1 / n
+    sd = np.sqrt((s2 / n - mean ** 2).clip(lower=0) * n / (n - 1))
+    t = (mean / (sd / np.sqrt(n))).where(n >= min_years)
+    stack = t.stack()
+    idx = gold.index
+    keys = list(zip(idx.year, np.minimum(idx.dayofyear, 365)))
+    vals = [stack.get(k, np.nan) for k in keys]
+    return (5 + pd.Series(vals, index=idx, dtype=float)).clip(0, 10)
+
+
+def seasonal_stats(gold, h, window=3):
+    """Today's seasonal history for display: avg % move, years up, years counted."""
+    fwd = (gold.shift(-h) / gold - 1).dropna()
+    d = gold.index[-1].dayofyear
+    rows = []
+    for y in sorted(set(fwd.index.year)):
+        if y >= gold.index[-1].year:
+            continue
+        sel = fwd[(fwd.index.year == y) & (abs(fwd.index.dayofyear - d) <= window)]
+        if len(sel):
+            rows.append(float(sel.mean()))
+    if not rows:
+        return None
+    return {"avg_pct": round(float(np.mean(rows)) * 100, 2), "years_up": int(sum(r > 0 for r in rows)),
+            "years": len(rows)}
+
+
+def valuation_residual(gold, real_yield, dollar, window=756, step=5):
+    """Gold vs its own 3-year relationship with real yields and the dollar.
+    Positive = gold expensive vs that model, negative = cheap."""
+    df = pd.concat([np.log(gold), real_yield, np.log(dollar)], axis=1, join="inner").dropna()
+    df.columns = ["g", "ry", "d"]
+    out = pd.Series(np.nan, index=df.index)
+    X = np.column_stack([np.ones(len(df)), df.ry.values, df.d.values])
+    y = df.g.values
+    for i in range(window, len(df), step):
+        coef, *_ = np.linalg.lstsq(X[i - window:i], y[i - window:i], rcond=None)
+        res = y[i - window:i + 1] - X[i - window:i + 1] @ coef
+        out.iloc[i] = (res[-1] - res[:-1].mean()) / res[:-1].std()
+    if len(df) > window:  # always score the latest day
+        coef, *_ = np.linalg.lstsq(X[-window - 1:-1], y[-window - 1:-1], rcond=None)
+        res = y[-window - 1:] - X[-window - 1:] @ coef
+        out.iloc[-1] = (res[-1] - res[:-1].mean()) / res[:-1].std()
+    return out.ffill(limit=step)
