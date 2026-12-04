@@ -181,3 +181,18 @@ def vol_info(gold):
     rank = float((pct.iloc[-252:] <= pct.iloc[-1]).mean())
     return {"atr_usd": round(float(move.iloc[-1]), 1), "atr_pct": round(float(pct.iloc[-1]), 2),
             "percentile_1y": round(rank * 100)}
+
+
+def efficiency_ratio(gold, n=63):
+    """Kaufman efficiency ratio: 1 = straight-line trend, 0 = pure chop."""
+    return (gold - gold.shift(n)).abs() / gold.diff().abs().rolling(n).sum()
+
+
+def ta_regime_switch(scores, gold, n=63):
+    """Use trend indicators when gold is trending more than usual, reversion when choppier.
+    'Usual' = rolling 3-year median of the efficiency ratio (no fitting)."""
+    er = efficiency_ratio(gold, n)
+    trending = er > er.rolling(756, min_periods=252).median()
+    trend = ta_total(scores, ["ma_stack", "breakout", "macd", "rsi_mom"])
+    rev = ta_total(scores, ["rsi_rev", "bb_rev"])
+    return trend.where(trending, rev).where(er.notna()), trending

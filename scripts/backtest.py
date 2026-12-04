@@ -181,6 +181,9 @@ def main():
             "Technical: trend set (no selection)": M.ta_total(ta_sc, ["ma_stack", "breakout", "macd", "rsi_mom"]),
             "Technical: reversion set (no selection)": M.ta_total(ta_sc, ["rsi_rev", "bb_rev"]),
         }
+        sw, _ = M.ta_regime_switch(ta_sc, gold, {"daily": 21, "weekly": 63, "monthly": 126}[tf])
+        groups["Technical: regime switch (trend vs range)"] = sw
+        groups["Combined (fundamental + regime switch)"] = (fa + sw) / 2
         if kept:
             groups["Technical: kept indicators"] = M.ta_total(ta_sc, kept)
             groups["Combined (fundamental + kept technical)"] = (fa + groups["Technical: kept indicators"]) / 2
