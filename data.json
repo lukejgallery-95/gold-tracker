@@ -1,23 +1,107 @@
 {
- "updated": "2026-12-04 16:24 UTC",
+ "updated": "2026-12-04 16:30 UTC",
  "mock": false,
  "gold": {
-  "price": 3779.5,
+  "price": 3781.4,
   "date": "2026-12-04",
-  "ma50": 3983.63,
-  "ma200": 4383.76
+  "ma50": 3983.67,
+  "ma200": 4383.77
  },
  "totals": {
-  "daily": 5.7,
-  "weekly": 6.8,
-  "monthly": 3.0
+  "daily": 5.9,
+  "weekly": 5.4,
+  "monthly": 2.5
  },
  "labels": {
   "daily": "Neutral",
-  "weekly": "Bullish",
+  "weekly": "Neutral",
   "monthly": "Bearish"
  },
  "factors": [
+  {
+   "id": "dollar",
+   "name": "US dollar (broad index)",
+   "why": "Gold is priced in dollars. A weaker dollar usually lifts gold.",
+   "weight": 2.0,
+   "direction": -1,
+   "change_type": "pct",
+   "note": "",
+   "value": 104.819,
+   "date": "2026-12-04",
+   "scores": {
+    "daily": 6.1,
+    "weekly": 3.2,
+    "monthly": 1.3
+   },
+   "changes": {
+    "daily": -0.21,
+    "weekly": 0.778,
+    "monthly": 3.26
+   }
+  },
+  {
+   "id": "vix",
+   "name": "VIX (equity fear)",
+   "why": "Risk-off moods tend to help gold, until forced selling hits.",
+   "weight": 0.5,
+   "direction": 1,
+   "change_type": "diff",
+   "note": "",
+   "value": 20.66,
+   "date": "2026-12-04",
+   "scores": {
+    "daily": 7.2,
+    "weekly": 3.3,
+    "monthly": 2.0
+   },
+   "changes": {
+    "daily": 2.2,
+    "weekly": -3.15,
+    "monthly": -7.52
+   }
+  },
+  {
+   "id": "gold_eur",
+   "name": "Gold in euros",
+   "why": "Gold rising in euros too means real demand, not just a weak dollar.",
+   "weight": 0.75,
+   "direction": 1,
+   "change_type": "pct",
+   "note": "",
+   "value": 3488.719,
+   "date": "2026-12-04",
+   "scores": {
+    "daily": 5.5,
+    "weekly": 8.6,
+    "monthly": 3.5
+   },
+   "changes": {
+    "daily": 0.326,
+    "weekly": 5.173,
+    "monthly": -4.005
+   }
+  },
+  {
+   "id": "etf_flows",
+   "name": "GLD money flow (OBV, m shares)",
+   "why": "Volume flowing into the largest gold ETF on up days vs down days.",
+   "weight": 1.0,
+   "direction": 1,
+   "change_type": "diff",
+   "note": "",
+   "value": 986.86,
+   "date": "2026-12-04",
+   "scores": {
+    "daily": 5.7,
+    "weekly": 5.6,
+    "monthly": 3.7
+   },
+   "changes": {
+    "daily": 4.252,
+    "weekly": 7.774,
+    "monthly": -35.366
+   }
+  },
   {
    "id": "cot",
    "name": "COT speculator positioning",
@@ -47,29 +131,25 @@
    "direction": 1,
    "change_type": "pct",
    "note": "",
-   "value": 3779.5,
+   "value": 3781.4,
    "date": "2026-12-04",
    "scores": {
-    "daily": 5.3,
+    "daily": 5.4,
     "weekly": 7.6,
     "monthly": 2.5
    },
    "changes": {
-    "daily": 0.228,
-    "weekly": 3.844,
-    "monthly": -7.206
+    "daily": 0.278,
+    "weekly": 3.896,
+    "monthly": -7.159
    }
   }
  ],
  "errors": [
   "10Y real yield (TIPS): ReadTimeout",
-  "US dollar (broad index): ReadTimeout",
   "2Y Treasury yield (Fed path): ReadTimeout",
   "10Y inflation expectations: ReadTimeout",
-  "High-yield credit spreads: ReadTimeout",
-  "VIX (equity fear): ReadTimeout",
-  "Gold in euros: ReadTimeout",
-  "GLD ETF holdings (tonnes): StopIteration"
+  "High-yield credit spreads: ReadTimeout"
  ],
  "what_changed": []
 }
