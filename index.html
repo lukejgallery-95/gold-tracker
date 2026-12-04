@@ -82,6 +82,8 @@
     <div class="legend" id="chartLegend"></div>
   </div>
 
+  <div id="btWrap"></div>
+
   <footer>
     Scores compare each factor's move over the timeframe with its normal move size over the last ~3 years.
     Data: FRED (St. Louis Fed), Yahoo Finance, CFTC. Updates once a day after the US close.
@@ -221,6 +223,26 @@ async function load() {
   drawTabs();
   renderChart(history, current);
 }
+async function loadBacktest() {
+  const b = await fetch("backtest.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!b) return;
+  const verdict = {daily: "No edge: treat as noise", weekly: "Weak edge", monthly: "Useful edge"};
+  const pct = v => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+  const rows = TF.map(([k, n]) => {
+    const t = b.totals[k].default, z = t.zones_test;
+    return `<tr><td><div class="fname">${n}</div><div class="meta">${verdict[k]}</div></td>
+      <td class="s">${z.hit_rate_pct ?? "–"}%<div class="meta">vs ${z.base_up_rate_pct}%</div></td>
+      <td class="s" style="color:var(--bull)">${pct(z.bullish && z.bullish.avg_return_pct)}</td>
+      <td class="s" style="color:var(--bear)">${pct(z.bearish && z.bearish.avg_return_pct)}</td></tr>`;
+  }).join("");
+  document.getElementById("btWrap").innerHTML = `<h2>Backtest (out-of-sample ${esc(b.split.slice(0,4))}–${esc(b.period[1].slice(0,4))})</h2>
+    <div class="card" style="padding:4px 10px"><table>
+      <thead><tr><th>Score</th><th class="s">Hit rate</th><th class="s">Avg after bullish</th><th class="s">Avg after bearish</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+      <div class="meta" style="padding:8px 0">Hit rate = bullish readings followed by a rise plus bearish readings followed by a fall, compared with how often gold simply went up. Returns are gold's move over the next day, week or month. Past results, and 2022–26 was mostly a gold bull run.</div>
+    </div>`;
+}
+loadBacktest();
 load().catch(e => {
   document.getElementById("updated").textContent = "Couldn't load data.json";
   console.error(e);
