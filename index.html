@@ -93,7 +93,7 @@
 
 <script>
 const TF = [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"]];
-const TF_SUB = {daily: "bias only", weekly: "weak edge", monthly: "best edge"};
+const TF_SUB = {daily: "context only", weekly: "context only", monthly: "small edge"};
 
 function color(s) {
   if (s == null) return "var(--neutral)";
@@ -280,7 +280,7 @@ async function loadBacktest() {
     const t = b.timeframes[k], v = t.variants[t.chosen], o = t.variants.original, z = v.zones;
     const model = t.chosen === "original" ? "original" : t.chosen;
     return `<tr><td><div class="fname">${n}</div><div class="meta">${esc(model)} · won ${esc(v.years_positive)} yrs</div>
-        <div class="meta">IC ${v.ic ?? "–"} (original ${o.ic ?? "–"})</div></td>
+        <div class="meta">IC ${v.ic ?? "–"}${t.chosen === "original" ? "" : ` (original ${o.ic ?? "–"})`}</div></td>
       <td class="s">${z.hit_rate_pct ?? "–"}%<div class="meta">vs ${z.base_up_rate_pct}%</div></td>
       <td class="s" style="color:var(--bull)">${pct(z.bullish && z.bullish.avg_return_pct)}</td>
       <td class="s" style="color:var(--bear)">${pct(z.bearish && z.bearish.avg_return_pct)}</td></tr>`;
