@@ -14,7 +14,7 @@ Scores 10 gold drivers from 0 (bearish) to 10 (bullish) on daily, weekly and mon
 | Factor | Bullish when | Weight |
 |---|---|---|
 | 10Y real yield (DFII10) | falling | 2 |
-| US dollar broad index (DTWEXBGS) | falling | 2 |
+| US dollar index (DXY) | falling | 2 |
 | 2Y Treasury yield (DGS2) | falling | 1.5 |
 | 10Y breakevens (T10YIE) | rising | 1 |
 | HY credit spreads | widening | 0.5 |

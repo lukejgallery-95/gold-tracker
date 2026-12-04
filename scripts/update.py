@@ -29,7 +29,7 @@ TIMEFRAMES = {"daily": 1, "weekly": 5, "monthly": 21}   # trading days
 FACTORS = [
     ("real_yield", "10Y real yield (TIPS)", ("fred", "DFII10"), -1, 2.0, "diff",
      "Gold pays no interest. Falling real yields cut the cost of holding it."),
-    ("dollar", "US dollar (broad index)", ("fred", "DTWEXBGS"), -1, 2.0, "pct",
+    ("dollar", "US dollar index (DXY)", ("yahoo", "DX-Y.NYB"), -1, 2.0, "pct",
      "Gold is priced in dollars. A weaker dollar usually lifts gold."),
     ("fed_path", "2Y Treasury yield (Fed path)", ("fred", "DGS2"), -1, 1.5, "diff",
      "Falling 2Y yields mean markets expect Fed cuts."),
@@ -202,6 +202,12 @@ def main():
                 s = s.clip(-20, 60)
         elif kind == "fred":
             s = fetch_fred(arg)
+        elif kind == "yahoo":
+            try:
+                s = fetch_yahoo(arg)
+            except Exception as e:
+                print(f"Yahoo {arg} failed ({e}), trying FRED")
+                s = fetch_fred({"DX-Y.NYB": "DTWEXBGS", "EURUSD=X": "DEXUSEU"}[arg])
         elif kind == "gld":
             s = fetch_gld()
         elif kind == "cot":
@@ -210,7 +216,7 @@ def main():
             s = fetch_gold()
         elif arg == "gold_eur":
             gold = get(("derived", "gold"))
-            eur = get(("fred", "DEXUSEU"))  # USD per EUR
+            eur = get(("yahoo", "EURUSD=X"))  # USD per EUR
             df = pd.concat([gold, eur], axis=1, join="inner").dropna()
             s = df.iloc[:, 0] / df.iloc[:, 1]
         cache[keyname] = s
