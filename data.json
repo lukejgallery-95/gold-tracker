@@ -1,191 +1,23 @@
 {
- "updated": "2026-12-04 15:56 UTC",
- "mock": true,
+ "updated": "2026-12-04 16:12 UTC",
+ "mock": false,
  "gold": {
-  "price": 2055.7,
+  "price": 3764.1,
   "date": "2026-12-04",
-  "ma50": 1998.15,
-  "ma200": 1973.09
+  "ma50": 3983.33,
+  "ma200": 4383.68
  },
  "totals": {
-  "daily": 4.9,
-  "weekly": 5.6,
-  "monthly": 5.5
+  "daily": 5.3,
+  "weekly": 6.7,
+  "monthly": 2.8
  },
  "labels": {
   "daily": "Neutral",
-  "weekly": "Neutral",
-  "monthly": "Neutral"
+  "weekly": "Bullish",
+  "monthly": "Bearish"
  },
  "factors": [
-  {
-   "id": "real_yield",
-   "name": "10Y real yield (TIPS)",
-   "why": "Gold pays no interest. Falling real yields cut the cost of holding it.",
-   "weight": 2.0,
-   "direction": -1,
-   "change_type": "diff",
-   "note": "",
-   "value": 38.462,
-   "date": "2026-12-04",
-   "scores": {
-    "daily": 6.5,
-    "weekly": 4.9,
-    "monthly": 2.1
-   },
-   "changes": {
-    "daily": -0.376,
-    "weekly": 0.069,
-    "monthly": 3.295
-   }
-  },
-  {
-   "id": "dollar",
-   "name": "US dollar (broad index)",
-   "why": "Gold is priced in dollars. A weaker dollar usually lifts gold.",
-   "weight": 2.0,
-   "direction": -1,
-   "change_type": "pct",
-   "note": "",
-   "value": 49.298,
-   "date": "2026-12-04",
-   "scores": {
-    "daily": 5.7,
-    "weekly": 10.0,
-    "monthly": 8.3
-   },
-   "changes": {
-    "daily": -0.373,
-    "weekly": -6.57,
-    "monthly": -7.439
-   }
-  },
-  {
-   "id": "fed_path",
-   "name": "2Y Treasury yield (Fed path)",
-   "why": "Falling 2Y yields mean markets expect Fed cuts.",
-   "weight": 1.5,
-   "direction": -1,
-   "change_type": "diff",
-   "note": "",
-   "value": 42.005,
-   "date": "2026-12-04",
-   "scores": {
-    "daily": 3.3,
-    "weekly": 3.0,
-    "monthly": 3.3
-   },
-   "changes": {
-    "daily": 0.438,
-    "weekly": 1.115,
-    "monthly": 1.863
-   }
-  },
-  {
-   "id": "breakevens",
-   "name": "10Y inflation expectations",
-   "why": "Rising expected inflation boosts demand for a hedge.",
-   "weight": 1.0,
-   "direction": 1,
-   "change_type": "diff",
-   "note": "",
-   "value": 39.552,
-   "date": "2026-12-04",
-   "scores": {
-    "daily": 8.1,
-    "weekly": 7.4,
-    "monthly": 8.8
-   },
-   "changes": {
-    "daily": 0.776,
-    "weekly": 1.295,
-    "monthly": 4.331
-   }
-  },
-  {
-   "id": "credit",
-   "name": "High-yield credit spreads",
-   "why": "Widening spreads signal stress and safe-haven demand.",
-   "weight": 0.5,
-   "direction": 1,
-   "change_type": "diff",
-   "note": "",
-   "value": 84.018,
-   "date": "2026-12-04",
-   "scores": {
-    "daily": 4.0,
-    "weekly": 3.5,
-    "monthly": 5.7
-   },
-   "changes": {
-    "daily": -0.259,
-    "weekly": -0.797,
-    "monthly": 0.671
-   }
-  },
-  {
-   "id": "vix",
-   "name": "VIX (equity fear)",
-   "why": "Risk-off moods tend to help gold, until forced selling hits.",
-   "weight": 0.5,
-   "direction": 1,
-   "change_type": "diff",
-   "note": "",
-   "value": 54.731,
-   "date": "2026-12-04",
-   "scores": {
-    "daily": 6.4,
-    "weekly": 8.9,
-    "monthly": 9.7
-   },
-   "changes": {
-    "daily": 0.371,
-    "weekly": 2.345,
-    "monthly": 5.845
-   }
-  },
-  {
-   "id": "gold_eur",
-   "name": "Gold in euros",
-   "why": "Gold rising in euros too means real demand, not just a weak dollar.",
-   "weight": 0.75,
-   "direction": 1,
-   "change_type": "pct",
-   "note": "",
-   "value": 2617.611,
-   "date": "2026-12-04",
-   "scores": {
-    "daily": 3.9,
-    "weekly": 5.9,
-    "monthly": 4.3
-   },
-   "changes": {
-    "daily": -0.347,
-    "weekly": 0.675,
-    "monthly": -0.907
-   }
-  },
-  {
-   "id": "etf_flows",
-   "name": "GLD ETF holdings (tonnes)",
-   "why": "Western investor flows into the largest gold ETF.",
-   "weight": 1.0,
-   "direction": 1,
-   "change_type": "pct",
-   "note": "",
-   "value": 79.418,
-   "date": "2026-12-04",
-   "scores": {
-    "daily": 3.2,
-    "weekly": 2.0,
-    "monthly": 0.3
-   },
-   "changes": {
-    "daily": -0.579,
-    "weekly": -2.299,
-    "monthly": -6.953
-   }
-  },
   {
    "id": "cot",
    "name": "COT speculator positioning",
@@ -193,18 +25,18 @@
    "weight": 1.0,
    "direction": 1,
    "change_type": "diff",
-   "note": "Net long 54.2% of OI, 7th percentile (3y) - washed out, score boosted",
-   "value": 54.152,
-   "date": "2026-12-01",
+   "note": "Net long 42.1% of OI, 27th percentile (3y)",
+   "value": 42.121,
+   "date": "2026-11-24",
    "scores": {
-    "daily": 3.2,
-    "weekly": 3.2,
-    "monthly": 8.2
+    "daily": 6.0,
+    "weekly": 6.0,
+    "monthly": 3.4
    },
    "changes": {
-    "daily": -0.792,
-    "weekly": -0.792,
-    "monthly": 0.798
+    "daily": 1.386,
+    "weekly": 1.386,
+    "monthly": -4.866
    }
   },
   {
@@ -215,20 +47,29 @@
    "direction": 1,
    "change_type": "pct",
    "note": "",
-   "value": 2055.701,
+   "value": 3764.1,
    "date": "2026-12-04",
    "scores": {
-    "daily": 3.6,
-    "weekly": 5.2,
-    "monthly": 7.4
+    "daily": 4.7,
+    "weekly": 7.3,
+    "monthly": 2.3
    },
    "changes": {
-    "daily": -0.588,
-    "weekly": 0.203,
-    "monthly": 5.356
+    "daily": -0.18,
+    "weekly": 3.421,
+    "monthly": -7.584
    }
   }
  ],
- "errors": [],
+ "errors": [
+  "10Y real yield (TIPS): ReadTimeout",
+  "US dollar (broad index): ReadTimeout",
+  "2Y Treasury yield (Fed path): ReadTimeout",
+  "10Y inflation expectations: ReadTimeout",
+  "High-yield credit spreads: ReadTimeout",
+  "VIX (equity fear): ReadTimeout",
+  "Gold in euros: ReadTimeout",
+  "GLD ETF holdings (tonnes): StopIteration"
+ ],
  "what_changed": []
 }
