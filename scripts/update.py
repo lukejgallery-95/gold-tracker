@@ -262,20 +262,41 @@ def main():
             print(f"[{fid}] failed: {e}", file=sys.stderr)
             errors.append(f"{name}: {type(e).__name__}")
 
+    # ---- scores and totals from the shared model (same code as the backtest)
+    import model as M
     try:
-        with open(os.path.join(ROOT, "weights.json")) as fh:
-            tuned = json.load(fh)
+        with open(os.path.join(ROOT, "model.json")) as fh:
+            cfg = json.load(fh)
     except Exception:
-        tuned = {}
-    for f in factors_out:
-        f["weights"] = {tf: tuned.get(tf, {}).get(f["id"], f["weight"]) for tf in TIMEFRAMES}
-    data_weights_source = "backtest" if tuned else "default"
-
-    totals = {}
-    for tf in TIMEFRAMES:
-        num = sum(f["scores"][tf] * f["weights"][tf] for f in factors_out if tf in f["scores"])
-        den = sum(f["weights"][tf] for f in factors_out if tf in f["scores"])
-        totals[tf] = round(num / den, 1) if den else None
+        cfg = {}
+    totals, model_info = {}, {}
+    try:
+        gold = get(("derived", "gold"))
+        specs = [{"id": fid, "src": src, "direction": d, "kind": k, "weight": w}
+                 for fid, name, src, d, w, k, why in FACTORS
+                 if any(f["id"] == fid for f in factors_out)]
+        raws = {sp["id"]: get(sp["src"]) for sp in specs}
+        for tf in TIMEFRAMES:
+            c = cfg.get(tf, {})
+            opts = c.get("opts", {})
+            weights = {sp["id"]: c.get("weights", {}).get(sp["id"], sp["weight"]) for sp in specs}
+            total, scores, mults = M.build(raws, specs, gold, tf, opts, weights)
+            totals[tf] = None if pd.isna(total.iloc[-1]) else round(float(total.iloc[-1]), 1)
+            model_info[tf] = {"variant": c.get("variant", "original"), "opts": opts}
+            for f in factors_out:
+                v = scores[f["id"]].iloc[-1]
+                f["scores"][tf] = None if pd.isna(v) else round(float(v), 1)
+                m = float(mults[f["id"]].iloc[-1]) if f["id"] in mults else 1.0
+                f.setdefault("weights", {})[tf] = round(weights[f["id"]] * m, 2)
+                f.setdefault("regime_off", {})[tf] = m < 1
+    except Exception as e:
+        print("model scoring failed, falling back to simple scores:", e, file=sys.stderr)
+        errors.append(f"Model: {type(e).__name__}")
+        for tf in TIMEFRAMES:
+            num = sum(f["scores"][tf] * f["weight"] for f in factors_out if f["scores"].get(tf) is not None)
+            den = sum(f["weight"] for f in factors_out if f["scores"].get(tf) is not None)
+            totals[tf] = round(num / den, 1) if den else None
+    data_weights_source = model_info
 
     gold_info = None
     try:
@@ -296,7 +317,7 @@ def main():
         "totals": totals,
         "labels": {tf: label(v) for tf, v in totals.items()},
         "factors": factors_out,
-        "weights_source": data_weights_source,
+        "model": data_weights_source,
         "errors": errors,
     }
 

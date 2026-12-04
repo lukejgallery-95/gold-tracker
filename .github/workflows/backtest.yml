@@ -23,7 +23,7 @@ jobs:
         run: |
           git config user.name "gold-bot"
           git config user.email "gold-bot@users.noreply.github.com"
-          git add backtest.json weights_suggested.json
+          git add backtest.json model.json
           git diff --cached --quiet || git commit -m "Backtest results $(date -u +%F)"
           git pull --rebase
           git push

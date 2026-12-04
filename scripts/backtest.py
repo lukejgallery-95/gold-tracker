@@ -1,13 +1,16 @@
-"""Backtest: how well has each factor's score predicted gold's next move?
+"""Walk-forward backtest of the gold fundamentals model.
 
-For every trading day in the history, rebuild each factor's 0-10 score using
-only data that would have been published by then, then compare it with gold's
-return over the following day (daily), 5 days (weekly) or 21 days (monthly).
+For each test year from 2014 on, weights are fitted only on data before that
+year (with a one-month gap), then scored on that year. Joining the test years
+gives ~13 years of genuinely out-of-sample results instead of one split.
 
-Weights are fitted on the first 70% of the history and tested on the last 30%
-so the result isn't just curve-fitting. Writes backtest.json and
-weights_suggested.json (copy to weights.json to use them on the site).
+Each timeframe is tested with every combination of the three upgrades in
+model.py (level, regime, trend) and compared with the original model
+(default weights, change-only scores). The best combination per timeframe is
+adopted only if it beats the original out-of-sample; it is written to
+model.json, which the daily update reads.
 """
+import itertools
 import json
 import os
 import sys
@@ -15,35 +18,18 @@ import sys
 os.environ.setdefault("HISTORY_YEARS", "16")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import numpy as np
 import pandas as pd
 
+import model as M
 import update as U
 
-TRAIN_FRAC = 0.7
-MIN_HIST = 252                      # need ~1y of changes before scoring
-FWD = {"daily": 1, "weekly": 5, "monthly": 21}
-# days after the data's own date before it is actually published
-PUB_LAG = {"fred": 1, "cot": 3, "yahoo": 0, "derived": 0, "gld": 0}
-
-
-def score_history(s, direction, kind, h):
-    ch = s.pct_change(h, fill_method=None) * 100 if kind == "pct" else s.diff(h)
-    sd = ch.rolling(U.LOOKBACK, min_periods=MIN_HIST).std()
-    z = ch / sd
-    return (5 + 2 * z * direction).clip(0, 10)
-
-
-def cot_scores(s, h):
-    sc = score_history(s, 1, "diff", h)
-    pct = s.rolling(156, min_periods=52).apply(lambda x: (x <= x[-1]).mean(), raw=True)
-    adj = np.where(pct >= 0.9, -1.5, np.where(pct <= 0.1, 1.5, 0.0))
-    return (sc + adj).clip(0, 10)
+FIRST_TEST_YEAR = 2014
+SHRINK = 0.5      # 50% fitted weights, 50% default weights
 
 
 def ic(a, b):
     df = pd.concat([a, b], axis=1).dropna()
-    if len(df) < 100:
+    if len(df) < 60:
         return None
     rk = df.rank()
     return float(round(rk.iloc[:, 0].corr(rk.iloc[:, 1]), 4))
@@ -52,32 +38,34 @@ def ic(a, b):
 def zone_stats(score, fwd):
     df = pd.concat([score, fwd], axis=1).dropna()
     df.columns = ["s", "r"]
-    out = {}
+    out = {"base_up_rate_pct": round(float((df.r > 0).mean() * 100), 1)}
     for name, mask in [("bullish", df.s >= 6), ("neutral", (df.s > 4) & (df.s < 6)),
                        ("bearish", df.s <= 4)]:
         sub = df[mask]
-        if len(sub) < 20:
-            out[name] = None
-            continue
-        out[name] = {
+        out[name] = None if len(sub) < 20 else {
             "days": int(len(sub)),
             "avg_return_pct": round(float(sub.r.mean() * 100), 3),
-            "up_rate_pct": round(float((sub.r > 0).mean() * 100), 1),
-        }
-    # hit rate = bullish calls that went up + bearish calls that went down
+            "up_rate_pct": round(float((sub.r > 0).mean() * 100), 1)}
     calls = df[(df.s >= 6) | (df.s <= 4)]
     if len(calls) >= 20:
         hits = ((calls.s >= 6) & (calls.r > 0)) | ((calls.s <= 4) & (calls.r < 0))
         out["hit_rate_pct"] = round(float(hits.mean() * 100), 1)
-    out["base_up_rate_pct"] = round(float((df.r > 0).mean() * 100), 1)
+        out["calls_pct_of_days"] = round(len(calls) / len(df) * 100, 1)
     return out
 
 
-def weighted_total(scores, weights):
-    fs = [f for f in weights if f in scores]
-    num = sum(scores[f].fillna(0) * weights[f] for f in fs)
-    den = sum(scores[f].notna() * weights[f] for f in fs)
-    return num / den.replace(0, np.nan)
+def fit_weights(scores, fwd, mask, defaults):
+    ics = {f: ic(s[mask], fwd[mask]) for f, s in scores.items()}
+    pos = {f: max(v, 0.0) for f, v in ics.items() if v is not None}
+    total_def = sum(defaults[f] for f in pos)
+    s = sum(pos.values())
+    w = {}
+    for f in scores:
+        if f not in pos or s <= 0:      # can't judge yet: keep default
+            w[f] = defaults[f]
+        else:
+            w[f] = round(SHRINK * defaults[f] + (1 - SHRINK) * pos[f] / s * total_def, 3)
+    return w
 
 
 def main():
@@ -86,75 +74,84 @@ def main():
     gold = gold[gold.index >= pd.Timestamp(U.START)]
     idx = gold.index
     print(f"gold: {len(gold)} obs {idx[0].date()} -> {idx[-1].date()}")
-    fwd = {tf: gold.shift(-h) / gold - 1 for tf, h in FWD.items()}
 
-    scores = {tf: {} for tf in FWD}
-    meta, errors = {}, []
+    specs, raws, errors = [], {}, []
     for fid, name, src, direction, weight, kind, why in U.FACTORS:
+        sp = {"id": fid, "name": name, "src": src, "direction": direction,
+              "kind": kind, "weight": weight}
         try:
-            s = get(src).dropna()
-            lag = PUB_LAG.get(src[0], 0)
-            print(f"{fid}: {len(s)} obs {s.index[0].date()} -> {s.index[-1].date()}, median gap {s.index.to_series().diff().median()}")
-            meta[fid] = {"name": name, "default_weight": weight,
-                         "start": s.index[0].strftime("%Y-%m-%d")}
-            for tf in FWD:
-                if fid == "cot":
-                    sc = cot_scores(s, {"daily": 1, "weekly": 1, "monthly": 4}[tf])
-                else:
-                    sc = score_history(s, direction, kind, U.TIMEFRAMES[tf])
-                sc.index = sc.index + pd.Timedelta(days=lag)
-                sc = sc[~sc.index.duplicated(keep="last")]
-                scores[tf][fid] = sc.reindex(sc.index.union(idx)).ffill(limit=7).reindex(idx)
+            raws[fid] = get(src)
+            specs.append(sp)
+            print(f"{fid}: {len(raws[fid])} obs from {raws[fid].index[0].date()}")
         except Exception as e:
+            errors.append(f"{name}: {type(e).__name__}")
             print(f"[{fid}] failed: {e}", file=sys.stderr)
-            errors.append(f"{name}: {type(e).__name__}: {e}")
+    defaults = {sp["id"]: sp["weight"] for sp in specs}
+    mults = {sp["id"]: M.regime_mult(raws[sp["id"]], sp, idx, gold) for sp in specs}
 
-    split = idx[int(len(idx) * TRAIN_FRAC)]
+    start = pd.Timestamp(f"{FIRST_TEST_YEAR}-01-01")
+    years = sorted({d.year for d in idx if d.year >= FIRST_TEST_YEAR})
+    combos = [dict(zip(("level", "regime", "trend"), c))
+              for c in itertools.product([False, True], repeat=3)]
     result = {"period": [idx[0].strftime("%Y-%m-%d"), idx[-1].strftime("%Y-%m-%d")],
-              "split": split.strftime("%Y-%m-%d"), "factors": {}, "totals": {},
-              "errors": errors}
-    suggested = {}
+              "oos_from": start.strftime("%Y-%m-%d"), "timeframes": {}, "errors": errors}
+    model_out = {}
 
-    for tf in FWD:
-        r = fwd[tf]
-        train, test = idx < split, idx >= split
-        tf_w = {}
-        for fid, sc in scores[tf].items():
-            m = result["factors"].setdefault(fid, dict(meta[fid], **{"ic": {}}))
-            m["ic"][tf] = {"train": ic(sc[train], r[train]), "test": ic(sc[test], r[test]),
-                           "all": ic(sc, r)}
-            m.setdefault("zones", {})[tf] = zone_stats(sc[test], r[test])
-            tr = m["ic"][tf]["train"]
-            tf_w[fid] = max(tr, 0.0) if tr is not None else 0.0
-        tot = sum(tf_w.values())
-        if tot > 0:
-            # scale so weights sum to the same total as the defaults
-            scale = sum(meta[f]["default_weight"] for f in tf_w) / tot
-            tf_w = {f: round(w * scale, 2) for f, w in tf_w.items()}
+    for tf, h in M.TF_H.items():
+        fwd = gold.shift(-h) / gold - 1
+        sc_cache = {lv: {sp["id"]: M.factor_scores(raws[sp["id"]], sp, tf, idx, lv) for sp in specs}
+                    for lv in (False, True)}
+        variants = {"original": {"opts": {}, "series": M.weighted_total(sc_cache[False], defaults)}}
+
+        for opts in combos:
+            scores = sc_cache[opts["level"]]
+            parts = []
+            for y in years:
+                train = idx < pd.Timestamp(f"{y}-01-01") - pd.Timedelta(days=35)
+                test = (idx >= pd.Timestamp(f"{y}-01-01")) & (idx < pd.Timestamp(f"{y + 1}-01-01"))
+                w = fit_weights(scores, fwd, train, defaults)
+                tot = M.weighted_total(scores, w, mults if opts["regime"] else None)
+                if opts["trend"]:
+                    tot = M.trend_filter(tot, gold)
+                parts.append(tot[test])
+            name = "+".join(k for k, v in opts.items() if v) or "walk-forward weights"
+            variants[name] = {"opts": opts, "series": pd.concat(parts)}
+
+        res = {}
+        for name, v in variants.items():
+            s = v["series"][v["series"].index >= start]
+            yearly = {str(y): ic(s[s.index.year == y], fwd[fwd.index.year == y]) for y in years}
+            valid = [x for x in yearly.values() if x is not None]
+            res[name] = {"opts": v["opts"], "ic": ic(s, fwd), "zones": zone_stats(s, fwd),
+                         "years_positive": f"{sum(1 for x in valid if x > 0)}/{len(valid)}",
+                         "yearly_ic": yearly}
+        best = max((n for n in res if n != "original"), key=lambda n: res[n]["ic"] or -9)
+        # must beat the original by a clear margin and win in at least as many years,
+        # since picking the best of 8 variants flatters the winner
+        yrs = lambda n: int(res[n]["years_positive"].split("/")[0])
+        adopt = ((res[best]["ic"] or -9) >= (res["original"]["ic"] or -9) + 0.01
+                 and yrs(best) >= yrs("original"))
+        if adopt:
+            opts = res[best]["opts"]
+            final_w = fit_weights(sc_cache[opts["level"]], fwd, idx < idx[-1] - pd.Timedelta(days=35), defaults)
+            model_out[tf] = {"opts": opts, "weights": final_w, "variant": best}
         else:
-            tf_w = {f: meta[f]["default_weight"] for f in tf_w}
-        suggested[tf] = tf_w
+            model_out[tf] = {"opts": {}, "weights": defaults, "variant": "original"}
+        result["timeframes"][tf] = {"variants": res, "chosen": model_out[tf]["variant"]}
+        print(f"\n== {tf}: chosen {model_out[tf]['variant']}")
+        for n, r in sorted(res.items(), key=lambda kv: -(kv[1]["ic"] or -9)):
+            z = r["zones"]
+            print(f"  {n:28} IC {r['ic']}  hit {z.get('hit_rate_pct')} vs {z['base_up_rate_pct']}"
+                  f"  calls {z.get('calls_pct_of_days')}%  yrs+ {r['years_positive']}"
+                  f"  bull {z['bullish'] and z['bullish']['avg_return_pct']}"
+                  f"  bear {z['bearish'] and z['bearish']['avg_return_pct']}")
 
-        default_w = {f: meta[f]["default_weight"] for f in scores[tf]}
-        old_tot = weighted_total(scores[tf], default_w)
-        new_tot = weighted_total(scores[tf], tf_w)
-        result["totals"][tf] = {
-            "default": {"ic_test": ic(old_tot[test], r[test]), "ic_train": ic(old_tot[train], r[train]),
-                        "zones_test": zone_stats(old_tot[test], r[test])},
-            "tuned": {"ic_test": ic(new_tot[test], r[test]), "ic_train": ic(new_tot[train], r[train]),
-                      "zones_test": zone_stats(new_tot[test], r[test])},
-        }
-
-    result["suggested_weights"] = suggested
-    root = U.ROOT
-    with open(os.path.join(root, "backtest.json"), "w") as fh:
+    result["model"] = model_out
+    with open(os.path.join(U.ROOT, "backtest.json"), "w") as fh:
         json.dump(result, fh, indent=1)
-    with open(os.path.join(root, "weights_suggested.json"), "w") as fh:
-        json.dump(suggested, fh, indent=1)
-    print(json.dumps({k: result[k] for k in ("period", "split", "totals", "errors")}, indent=1))
-    for fid, m in result["factors"].items():
-        print(fid, m["start"], {tf: m["ic"][tf] for tf in FWD})
-    print("suggested:", json.dumps(suggested))
+    with open(os.path.join(U.ROOT, "model.json"), "w") as fh:
+        json.dump(model_out, fh, indent=1)
+    print(json.dumps(model_out, indent=1))
 
 
 if __name__ == "__main__":

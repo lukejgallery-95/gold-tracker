@@ -93,6 +93,7 @@
 
 <script>
 const TF = [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"]];
+const TF_SUB = {daily: "bias only", weekly: "weak edge", monthly: "best edge"};
 
 function color(s) {
   if (s == null) return "var(--neutral)";
@@ -153,6 +154,54 @@ function renderChart(history, tf) {
     `<span style="color:var(--text)">━</span> Total score &nbsp; <span style="color:var(--gold)">━</span> Gold price (scaled)`;
 }
 
+let GOLD = null;
+function renderPrice(price, live) {
+  const g = GOLD;
+  const vs = (p, ma) => p >= ma ? `<span style="color:var(--bull)">above</span>` : `<span style="color:var(--bear)">below</span>`;
+  let tag = `<span class="muted">close ${esc(g.date)}</span>`;
+  if (live) {
+    const ch = (price / g.price - 1) * 100;
+    tag = `<span style="color:var(--bull)">●</span> <span class="muted">live ${live.time} · ${esc(live.src)}</span>
+      <span style="color:${ch >= 0 ? "var(--bull)" : "var(--bear)"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</span>`;
+  }
+  document.getElementById("price").innerHTML =
+    `Gold <b>$${price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</b> ${tag}<br>` +
+    `${vs(price, g.ma50)} 50D MA ($${Math.round(g.ma50).toLocaleString()}) · ${vs(price, g.ma200)} 200D MA ($${Math.round(g.ma200).toLocaleString()})`;
+}
+
+// free, no-key feeds tried in order; the first that answers is reused
+const LIVE_SOURCES = [
+  ["gold-api.com", "https://api.gold-api.com/price/XAU", j => j.price],
+  ["xaus.com", "https://xaus.com/api/v1/spot", j => j.spot_usd_oz],
+  ["Binance PAXG", "https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT", j => j.price],
+];
+let liveIdx = 0;
+async function fetchLive() {
+  for (let n = 0; n < LIVE_SOURCES.length; n++) {
+    const [src, url, pick] = LIVE_SOURCES[(liveIdx + n) % LIVE_SOURCES.length];
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 6000);
+      const j = await fetch(url, {signal: ctl.signal, cache: "no-store"}).then(r => r.json());
+      clearTimeout(t);
+      const p = parseFloat(pick(j));
+      if (p > 500 && p < 50000) {
+        liveIdx = (liveIdx + n) % LIVE_SOURCES.length;
+        return {price: p, src};
+      }
+    } catch (e) { /* try next source */ }
+  }
+  return null;
+}
+function startLive() {
+  const tick = async () => {
+    const r = await fetchLive();
+    if (r) renderPrice(r.price, {src: r.src, time: new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", second: "2-digit"})});
+  };
+  tick();
+  setInterval(() => { if (!document.hidden) tick(); }, 30000);
+}
+
 async function load() {
   const bust = "?t=" + Date.now();
   const [data, history] = await Promise.all([
@@ -162,10 +211,9 @@ async function load() {
 
   document.getElementById("updated").textContent = "Updated " + data.updated;
   if (data.gold) {
-    const g = data.gold;
-    const vs = (p, ma) => p >= ma ? `<span style="color:var(--bull)">above</span>` : `<span style="color:var(--bear)">below</span>`;
-    document.getElementById("price").innerHTML =
-      `Gold <b>$${g.price.toLocaleString(undefined, {minimumFractionDigits: 2})}</b> · ${vs(g.price, g.ma50)} 50D MA · ${vs(g.price, g.ma200)} 200D MA`;
+    GOLD = data.gold;
+    renderPrice(GOLD.price, null);
+    startLive();
   }
   const warns = [];
   if (data.mock) warns.push("Showing test data. Real data appears after the first scheduled update runs.");
@@ -181,7 +229,7 @@ async function load() {
       delta = `<div class="muted">${d > 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(1)} vs ${esc(data.previous.date)}</div>`;
     }
     return `<div class="card gauge">
-      <div class="tf">${name}</div>
+      <div class="tf">${name}</div><div class="muted" style="font-size:11px">${TF_SUB[k]}</div>
       ${gaugeSVG(s)}
       <div class="num" style="color:${color(s)}">${s == null ? "–" : s.toFixed(1)}</div>
       <div class="lbl" style="color:${color(s)}">${esc(data.labels[k])}</div>
@@ -203,9 +251,10 @@ async function load() {
   };
   document.getElementById("rows").innerHTML = data.factors.map(f => `<tr>
     <td>
-      <div class="fname">${esc(f.name)} <span class="muted">×${f.weight}</span></div>
+      <div class="fname">${esc(f.name)} <span class="muted">×${f.weights ? f.weights.monthly : f.weight}</span></div>
       <div class="why">${esc(f.why)}</div>
       ${f.note ? `<div class="note">${esc(f.note)}</div>` : ""}
+      ${f.regime_off && Object.values(f.regime_off).some(Boolean) ? `<div class="note">Down-weighted on ${TF.filter(([k]) => f.regime_off[k]).map(([, n]) => n.toLowerCase()).join(", ")}: its link to gold has flipped over the last year</div>` : ""}
       <div class="meta">${esc(f.value)} · ${esc(f.date)} · ${TF.map(([k]) => fmtChange(f, k)).filter(Boolean).join(" · ")}</div>
     </td>
     ${TF.map(([k]) => {
@@ -225,21 +274,22 @@ async function load() {
 }
 async function loadBacktest() {
   const b = await fetch("backtest.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
-  if (!b) return;
-  const verdict = {daily: "No edge: treat as noise", weekly: "Weak edge", monthly: "Useful edge"};
+  if (!b || !b.timeframes) return;
   const pct = v => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(2) + "%";
   const rows = TF.map(([k, n]) => {
-    const t = b.totals[k].default, z = t.zones_test;
-    return `<tr><td><div class="fname">${n}</div><div class="meta">${verdict[k]}</div></td>
+    const t = b.timeframes[k], v = t.variants[t.chosen], o = t.variants.original, z = v.zones;
+    const model = t.chosen === "original" ? "original" : t.chosen;
+    return `<tr><td><div class="fname">${n}</div><div class="meta">${esc(model)} · won ${esc(v.years_positive)} yrs</div>
+        <div class="meta">IC ${v.ic ?? "–"} (original ${o.ic ?? "–"})</div></td>
       <td class="s">${z.hit_rate_pct ?? "–"}%<div class="meta">vs ${z.base_up_rate_pct}%</div></td>
       <td class="s" style="color:var(--bull)">${pct(z.bullish && z.bullish.avg_return_pct)}</td>
       <td class="s" style="color:var(--bear)">${pct(z.bearish && z.bearish.avg_return_pct)}</td></tr>`;
   }).join("");
-  document.getElementById("btWrap").innerHTML = `<h2>Backtest (out-of-sample ${esc(b.split.slice(0,4))}–${esc(b.period[1].slice(0,4))})</h2>
+  document.getElementById("btWrap").innerHTML = `<h2>Backtest (walk-forward ${esc(b.oos_from.slice(0,4))}–${esc(b.period[1].slice(0,4))})</h2>
     <div class="card" style="padding:4px 10px"><table>
       <thead><tr><th>Score</th><th class="s">Hit rate</th><th class="s">Avg after bullish</th><th class="s">Avg after bearish</th></tr></thead>
       <tbody>${rows}</tbody></table>
-      <div class="meta" style="padding:8px 0">Hit rate = bullish readings followed by a rise plus bearish readings followed by a fall, compared with how often gold simply went up. Returns are gold's move over the next day, week or month. Past results, and 2022–26 was mostly a gold bull run.</div>
+      <div class="meta" style="padding:8px 0">Each year is tested with weights fitted only on earlier years. Hit rate = bullish readings followed by a rise plus bearish readings followed by a fall, vs how often gold simply rose. IC = rank correlation between score and the next move (0 = none). Past performance only.</div>
     </div>`;
 }
 loadBacktest();

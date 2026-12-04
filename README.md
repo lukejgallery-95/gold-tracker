@@ -27,4 +27,9 @@ Scores 10 gold drivers from 0 (bearish) to 10 (bullish) on daily, weekly and mon
 To change weights, edit the `FACTORS` list in `scripts/update.py`.
 
 ## Backtest
-Run the **Backtest** workflow from the Actions tab. It rebuilds every factor's score back to 2011, fits weights on 2011–early 2022 and tests them on 2022–now. Results go to `backtest.json` (shown on the site). Suggested weights go to `weights_suggested.json`. To use them, copy that file to `weights.json`. As of Dec 2026 they're not in use, because they didn't beat the default weights out-of-sample.
+Run the **Backtest** workflow from the Actions tab. It's walk-forward: each year from 2014 on is scored with weights fitted only on earlier years. It tests the original model against every combination of three upgrades:
+- **level**: blend each factor's change score with its level vs its own recent average
+- **regime**: down-weight a factor while its last-year link to gold has the wrong sign
+- **trend**: pull bullish readings toward neutral when gold is below its 200-day MA, and bearish readings when above
+
+An upgrade is only adopted for a timeframe if it beats the original by a clear margin. The result goes to `model.json`, which the daily update uses. Rerun it every few months.
