@@ -496,7 +496,7 @@ async function loadSwing() {
       <div style="margin-top:10px;font-size:14px">Best tested rule: <b>${esc(best.filter)}</b> + <b>${esc(best.trigger)}</b> → buy next open, sell on the first close above the 5-day average (max 10 days).</div>
       <div class="meta" style="margin-top:4px">Since 2000: ${a.trades} trades · ${a.win_pct}% win · avg ${a.avg_pct.toFixed(2)}% per trade · profit factor ${a.profit_factor} · avg ${a.avg_days} days · typical drawdown during trade ${a.avg_mae_pct}% (worst ${a.worst_mae_pct}%). Includes ${b.cost_pct.toFixed(2)}% costs.</div>
       <table style="margin-top:6px"><thead><tr><th>Period</th><th class="s">Trades</th><th class="s">Win</th><th class="s">Avg</th><th class="s">Any day</th></tr></thead><tbody>${per}</tbody></table>
-      <div class="meta" style="margin-top:8px">"Any day" = buying on any day the trend filter was on, held the same way. The rule beat it in all three periods. ${b.robust.length} of ${b.all_tested} rule variants did; about 1 would by luck. Other robust variants:</div>
+      <div class="meta" style="margin-top:8px">"Any day" = buying on any day the trend filter was on, held the same way. The rule beat it in all three periods. ${b.robust_count ?? b.robust.length} of ${b.all_tested} rule variants did; about 1 would by luck. Other robust variants:</div>
       <ul class="meta" style="margin:4px 0 0;padding-left:18px">${others}</ul>
     </div>`;
 }

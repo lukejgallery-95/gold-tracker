@@ -155,7 +155,7 @@ def main():
              "ibs": round(float(info["ibs"].iloc[-1]), 2), "sma200": round(float(info["sma200"].iloc[-1]), 2),
              "filters": {k: bool(v.iloc[-1]) for k, v in filters.items()},
              "triggers": {k: bool(v.iloc[-1]) for k, v in triggers.items()}}
-    out = {"generated": pd.Timestamp.now("UTC").strftime("%Y-%m-%d"), "cost_pct": COST * 100,
+    out = {"generated": pd.Timestamp.now("UTC").strftime("%Y-%m-%d"), "cost_pct": COST * 100, "robust_count": len(robust),
            "robust": robust[:10], "all_tested": len(results), "today": today, "results": results}
     with open(os.path.join(U.ROOT, "swing_backtest.json"), "w") as fh:
         json.dump(out, fh, indent=1)
