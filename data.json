@@ -1,16 +1,16 @@
 {
- "updated": "2026-12-04 16:12 UTC",
+ "updated": "2026-12-04 16:24 UTC",
  "mock": false,
  "gold": {
-  "price": 3764.1,
+  "price": 3779.5,
   "date": "2026-12-04",
-  "ma50": 3983.33,
-  "ma200": 4383.68
+  "ma50": 3983.63,
+  "ma200": 4383.76
  },
  "totals": {
-  "daily": 5.3,
-  "weekly": 6.7,
-  "monthly": 2.8
+  "daily": 5.7,
+  "weekly": 6.8,
+  "monthly": 3.0
  },
  "labels": {
   "daily": "Neutral",
@@ -47,17 +47,17 @@
    "direction": 1,
    "change_type": "pct",
    "note": "",
-   "value": 3764.1,
+   "value": 3779.5,
    "date": "2026-12-04",
    "scores": {
-    "daily": 4.7,
-    "weekly": 7.3,
-    "monthly": 2.3
+    "daily": 5.3,
+    "weekly": 7.6,
+    "monthly": 2.5
    },
    "changes": {
-    "daily": -0.18,
-    "weekly": 3.421,
-    "monthly": -7.584
+    "daily": 0.228,
+    "weekly": 3.844,
+    "monthly": -7.206
    }
   }
  ],
