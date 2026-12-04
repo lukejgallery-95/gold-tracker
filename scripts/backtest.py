@@ -85,6 +85,7 @@ def main():
     gold = get(("derived", "gold"))
     gold = gold[gold.index >= pd.Timestamp(U.START)]
     idx = gold.index
+    print(f"gold: {len(gold)} obs {idx[0].date()} -> {idx[-1].date()}")
     fwd = {tf: gold.shift(-h) / gold - 1 for tf, h in FWD.items()}
 
     scores = {tf: {} for tf in FWD}
@@ -93,6 +94,7 @@ def main():
         try:
             s = get(src).dropna()
             lag = PUB_LAG.get(src[0], 0)
+            print(f"{fid}: {len(s)} obs {s.index[0].date()} -> {s.index[-1].date()}, median gap {s.index.to_series().diff().median()}")
             meta[fid] = {"name": name, "default_weight": weight,
                          "start": s.index[0].strftime("%Y-%m-%d")}
             for tf in FWD:

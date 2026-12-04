@@ -93,7 +93,8 @@ def _fetch_fred(series_id):
 
 def fetch_yahoo(symbol, field="close"):
     r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
-                     params={"range": "max" if YEARS > 5 else "5y", "interval": "1d"}, headers=UA, timeout=30)
+                     params={"period1": int(pd.Timestamp(START).timestamp()),
+                             "period2": int(datetime.now(timezone.utc).timestamp()), "interval": "1d"}, headers=UA, timeout=30)
     r.raise_for_status()
     res = r.json()["chart"]["result"][0]
     closes = res["indicators"]["quote"][0][field]
