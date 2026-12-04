@@ -60,6 +60,14 @@
   tr.x .fname::after { content: " ▸"; color: var(--muted); font-size: 11px; font-weight: 400; }
   tr.x.open .fname::after { content: " ▾"; }
   .combined td { font-weight: 700; }
+  .heat { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .heat table { border-collapse: separate; border-spacing: 2px; width: max-content; }
+  .heat th, .heat td { padding: 7px 4px; text-align: center; border: 0; min-width: 46px; }
+  .heat th { font-size: 10.5px; line-height: 1.2; max-width: 58px; vertical-align: bottom; text-transform: none; letter-spacing: 0; }
+  .heat tr.grp th { font-size: 11px; color: var(--text); background: #222733; border-radius: 4px; padding: 4px; }
+  .heat td.c { border-radius: 4px; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .heat .stick { position: sticky; left: 0; z-index: 1; background: var(--panel); text-align: left; min-width: 64px; }
+  .heat td.stick { font-weight: 600; font-size: 13px; }
   @media (max-width: 600px) {
     .card { padding: 10px 6px; }
     td.s, th.s { width: 40px; padding: 10px 1px; } .pill { min-width: 34px; font-size: 12.5px; }
@@ -80,6 +88,7 @@
 
   <section data-tab="overview">
     <div id="summaryWrap"></div>
+    <div id="heatWrap"></div>
     <div id="swingStatus"></div>
     <div id="intraWrap"></div>
   </section>
@@ -282,6 +291,7 @@ async function load() {
   </tr>`).join("");
 
   renderTA(data);
+  renderHeatmap(data);
   if (data.sentiment) {
     const st = data.sentiment;
     const ch = st.prev_long_pct == null ? "" : ` (${st.long_pct - st.prev_long_pct >= 0 ? "+" : ""}${(st.long_pct - st.prev_long_pct).toFixed(0)} pts)`;
@@ -304,6 +314,44 @@ async function load() {
   drawTabs();
   renderChart(history, current);
 }
+// ---------------------------------------------------------------- input heatmap (EdgeFinder-style)
+const HEAT_GROUPS = [
+  ["Rates", {real_yield: "Real yield", fed_path: "2Y yield", breakevens: "Inflation exp", term_premium: "Term premium"}],
+  ["Dollar", {dollar: "DXY", gold_eur: "Gold in EUR"}],
+  ["Risk", {credit: "HY spreads", vix: "VIX", gpr: "Geo risk", epu: "Policy uncert."}],
+  ["Positioning", {cot: "COT", etf_flows: "ETF flows"}],
+  ["Price", {momentum: "Momentum", trend6m: "6M trend", seasonal: "Seasonality", valuation: "Valuation"}],
+  ["Technical", {ma_stack: "MA stack", breakout: "Range pos.", macd: "MACD", rsi_mom: "RSI mom.", rsi_rev: "RSI rev.", bb_rev: "BB %B"}],
+];
+function renderHeatmap(data) {
+  const ta = data.ta || {indicators: []};
+  // every input as {name, scores, inUse(tf)}
+  const inputs = {};
+  data.factors.forEach(f => inputs[f.id] = {name: f.name, scores: f.scores,
+    inUse: k => f.weights ? f.weights[k] > 0 : true});
+  ta.indicators.forEach(i => inputs[i.id] = {name: i.name, scores: i.scores, inUse: k => !!i.active[k]});
+  const groups = HEAT_GROUPS.map(([g, m]) => [g, Object.entries(m).filter(([id]) => inputs[id]).map(([id, s]) => [id, s])]);
+  const known = new Set(groups.flatMap(([, c]) => c.map(([id]) => id)));
+  const other = Object.keys(inputs).filter(id => !known.has(id)).map(id => [id, inputs[id].name]);
+  if (other.length) groups.push(["Other", other]);
+  const live = groups.filter(([, c]) => c.length);
+  const comb = data.combined || {};
+  const grp = `<tr class="grp"><th class="stick" style="background:var(--panel)"></th><th colspan="2">Output</th>${live.map(([g, c]) => `<th colspan="${c.length}">${g}</th>`).join("")}</tr>`;
+  const head = `<tr><th class="stick"></th><th>Bias</th><th>Score</th>${live.map(([, c]) => c.map(([, s]) => `<th>${esc(s)}</th>`).join("")).join("")}</tr>`;
+  const body = TF.map(([k, n]) => `<tr><td class="stick">${n}</td>
+    <td style="color:${color(comb[k])};font-size:11.5px;font-weight:600">${esc(label_(comb[k]))}</td>
+    <td class="c" style="background:${pillBg(comb[k])}">${comb[k] == null ? "–" : comb[k].toFixed(1)}</td>
+    ${live.map(([, c]) => c.map(([id]) => {
+      const inp = inputs[id], s = inp.scores[k], on = inp.inUse(k);
+      return `<td class="c" title="${esc(inp.name)}" style="background:${pillBg(s)};${on ? "" : "opacity:.3"}">${s == null ? "–" : s.toFixed(1)}</td>`;
+    }).join("")).join("")}</tr>`).join("");
+  document.getElementById("heatWrap").innerHTML = `<h2>Inputs heatmap</h2>
+    <div class="card" style="padding:6px">
+      <div class="heat"><table><thead>${grp}${head}</thead><tbody>${body}</tbody></table></div>
+      <div class="meta" style="padding:6px 4px 2px">Swipe sideways for all inputs. Score = combined fundamental + technical. Faded = not in that timeframe's score.</div>
+    </div>`;
+}
+
 function pill(sc, dim) {
   return `<span class="pill" style="background:${pillBg(sc)};${dim ? "opacity:.35" : ""}">${sc == null ? "–" : sc.toFixed(1)}</span>`;
 }
