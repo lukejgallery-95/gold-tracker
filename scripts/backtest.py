@@ -45,7 +45,8 @@ def ic(a, b):
     df = pd.concat([a, b], axis=1).dropna()
     if len(df) < 100:
         return None
-    return float(round(df.iloc[:, 0].corr(df.iloc[:, 1], method="spearman"), 4))
+    rk = df.rank()
+    return float(round(rk.iloc[:, 0].corr(rk.iloc[:, 1]), 4))
 
 
 def zone_stats(score, fwd):
