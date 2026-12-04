@@ -21,7 +21,8 @@ import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = {"User-Agent": "Mozilla/5.0 (gold-fundamentals-tracker)"}
-START = (datetime.now(timezone.utc) - timedelta(days=365 * 5)).strftime("%Y-%m-%d")
+YEARS = int(os.environ.get("HISTORY_YEARS", "5"))
+START = (datetime.now(timezone.utc) - timedelta(days=365 * YEARS)).strftime("%Y-%m-%d")
 LOOKBACK = 756          # ~3 years of daily observations for "normal" move size
 TIMEFRAMES = {"daily": 1, "weekly": 5, "monthly": 21}   # trading days
 
@@ -92,7 +93,7 @@ def _fetch_fred(series_id):
 
 def fetch_yahoo(symbol, field="close"):
     r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
-                     params={"range": "5y", "interval": "1d"}, headers=UA, timeout=30)
+                     params={"range": "max" if YEARS > 5 else "5y", "interval": "1d"}, headers=UA, timeout=30)
     r.raise_for_status()
     res = r.json()["chart"]["result"][0]
     closes = res["indicators"]["quote"][0][field]
@@ -127,7 +128,7 @@ def fetch_cot():
     r = requests.get(
         "https://publicreporting.cftc.gov/resource/6dca-aqww.json",
         params={"cftc_contract_market_code": "088691",
-                "$order": "report_date_as_yyyy_mm_dd DESC", "$limit": "300"},
+                "$order": "report_date_as_yyyy_mm_dd DESC", "$limit": str(max(300, YEARS * 53))},
         headers=UA, timeout=30)
     r.raise_for_status()
     rows = r.json()
@@ -184,9 +185,8 @@ def mock_series(seed, start=100.0, vol=1.0, freq="B"):
 
 
 # ---------------------------------------------------------------- main
-def main():
-    mock = os.environ.get("MOCK") == "1"
-    errors, cache = [], {}
+def make_loader(mock=False, cache=None):
+    cache = {} if cache is None else cache
 
     def get(src):
         kind, arg = src
@@ -222,6 +222,15 @@ def main():
         cache[keyname] = s
         return s
 
+    return get
+
+
+def main():
+    mock = os.environ.get("MOCK") == "1"
+    errors, cache = [], {}
+
+    get = make_loader(mock, cache)
+
     factors_out = []
     for fid, name, src, direction, weight, kind, why in FACTORS:
         try:
@@ -252,10 +261,19 @@ def main():
             print(f"[{fid}] failed: {e}", file=sys.stderr)
             errors.append(f"{name}: {type(e).__name__}")
 
+    try:
+        with open(os.path.join(ROOT, "weights.json")) as fh:
+            tuned = json.load(fh)
+    except Exception:
+        tuned = {}
+    for f in factors_out:
+        f["weights"] = {tf: tuned.get(tf, {}).get(f["id"], f["weight"]) for tf in TIMEFRAMES}
+    data_weights_source = "backtest" if tuned else "default"
+
     totals = {}
     for tf in TIMEFRAMES:
-        num = sum(f["scores"][tf] * f["weight"] for f in factors_out if tf in f["scores"])
-        den = sum(f["weight"] for f in factors_out if tf in f["scores"])
+        num = sum(f["scores"][tf] * f["weights"][tf] for f in factors_out if tf in f["scores"])
+        den = sum(f["weights"][tf] for f in factors_out if tf in f["scores"])
         totals[tf] = round(num / den, 1) if den else None
 
     gold_info = None
@@ -277,6 +295,7 @@ def main():
         "totals": totals,
         "labels": {tf: label(v) for tf, v in totals.items()},
         "factors": factors_out,
+        "weights_source": data_weights_source,
         "errors": errors,
     }
 
