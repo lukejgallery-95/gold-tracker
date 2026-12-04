@@ -147,7 +147,11 @@ def rsi(p, n):
 
 def ta_scores(gold, tf):
     """Return ({indicator: score series 0-10}, {indicator: raw value series})."""
-    p, P = gold, TA_PARAMS[tf]
+    return ta_scores_p(gold, TA_PARAMS[tf])
+
+
+def ta_scores_p(gold, P, z_window=LOOKBACK, z_min=MIN_HIST):
+    p = gold
     a, b, c = (p.rolling(n, min_periods=n).mean() for n in P["ma"])
     stack = ((p > a).astype(int) * 2 - 1) + ((p > b).astype(int) * 2 - 1) + ((p > c).astype(int) * 2 - 1) \
         + ((a > b).astype(int) * 2 - 1) + ((b > c).astype(int) * 2 - 1)
@@ -157,7 +161,7 @@ def ta_scores(gold, tf):
     f, s, sig = P["macd"]
     macd = p.ewm(span=f, adjust=False).mean() - p.ewm(span=s, adjust=False).mean()
     hist = macd - macd.ewm(span=sig, adjust=False).mean()
-    macd_sc = (5 + 2 * hist / hist.rolling(LOOKBACK, min_periods=MIN_HIST).std()).clip(0, 10)
+    macd_sc = (5 + 2 * hist / hist.rolling(z_window, min_periods=z_min).std()).clip(0, 10)
     r = rsi(p, P["rsi"])
     m, sd = p.rolling(P["bb"]).mean(), p.rolling(P["bb"]).std()
     pb = (p - (m - 2 * sd)) / (4 * sd)
@@ -188,11 +192,23 @@ def efficiency_ratio(gold, n=63):
     return (gold - gold.shift(n)).abs() / gold.diff().abs().rolling(n).sum()
 
 
-def ta_regime_switch(scores, gold, n=63):
+def ta_regime_switch(scores, gold, n=63, med_window=756, med_min=252):
     """Use trend indicators when gold is trending more than usual, reversion when choppier.
     'Usual' = rolling 3-year median of the efficiency ratio (no fitting)."""
     er = efficiency_ratio(gold, n)
-    trending = er > er.rolling(756, min_periods=252).median()
+    trending = er > er.rolling(med_window, min_periods=med_min).median()
     trend = ta_total(scores, ["ma_stack", "breakout", "macd", "rsi_mom"])
     rev = ta_total(scores, ["rsi_rev", "bb_rev"])
     return trend.where(trending, rev).where(er.notna()), trending
+
+
+# ---------------------------------------------------------------- intraday
+# Same indicators on PAXG candles. Must match the JavaScript in index.html.
+INTRA_PARAMS = {"ma": (10, 20, 50), "don": 20, "rsi": 14, "macd": (12, 26, 9), "bb": 20}
+INTRA_ER_N, INTRA_MED, INTRA_Z = 63, 500, 500
+
+
+def intraday_score(close):
+    sc, raw = ta_scores_p(close, INTRA_PARAMS, z_window=INTRA_Z, z_min=200)
+    sw, trending = ta_regime_switch(sc, close, INTRA_ER_N, INTRA_MED, 200)
+    return sw, trending, sc

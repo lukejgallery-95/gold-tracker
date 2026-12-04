@@ -19,11 +19,14 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python scripts/backtest.py
+      - name: Intraday backtest (PAXG)
+        run: python scripts/intraday_backtest.py
+        continue-on-error: true
       - name: Commit results
         run: |
           git config user.name "gold-bot"
           git config user.email "gold-bot@users.noreply.github.com"
-          git add backtest.json model.json
+          git add backtest.json model.json intraday_backtest.json || git add backtest.json model.json
           git diff --cached --quiet || git commit -m "Backtest results $(date -u +%F)"
           git pull --rebase
           git push
