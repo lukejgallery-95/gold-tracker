@@ -52,13 +52,24 @@ FACTORS = [
 
 # ---------------------------------------------------------------- fetchers
 def fetch_fred(series_id):
+    last = None
+    for attempt in range(3):
+        try:
+            return _fetch_fred(series_id)
+        except Exception as e:
+            last = e
+            print(f"FRED {series_id} attempt {attempt + 1} failed: {e}")
+    raise last
+
+
+def _fetch_fred(series_id):
     key = os.environ.get("FRED_API_KEY", "").strip()
     if key:
         r = requests.get(
             "https://api.stlouisfed.org/fred/series/observations",
             params={"series_id": series_id, "api_key": key, "file_type": "json",
                     "observation_start": START},
-            headers=UA, timeout=30)
+            headers=UA, timeout=45)
         r.raise_for_status()
         obs = r.json()["observations"]
         s = pd.Series({o["date"]: o["value"] for o in obs})
@@ -103,7 +114,11 @@ def fetch_gld():
         headers=UA, timeout=60)
     r.raise_for_status()
     lines = r.text.splitlines()
-    head = next(i for i, l in enumerate(lines) if l.lower().startswith("date"))
+    try:
+        head = next(i for i, l in enumerate(lines) if "date" in l.lower() and "," in l)
+    except StopIteration:
+        print("GLD file head:", repr(r.text[:600]), "status", r.status_code, r.headers.get("content-type"))
+        raise
     df = pd.read_csv(io.StringIO("\n".join(lines[head:])), skipinitialspace=True)
     df.columns = [c.strip() for c in df.columns]
     col = next(c for c in df.columns if "tonnes" in c.lower())
