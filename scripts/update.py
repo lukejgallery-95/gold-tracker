@@ -41,8 +41,8 @@ FACTORS = [
      "Risk-off moods tend to help gold, until forced selling hits."),
     ("gold_eur", "Gold in euros", ("derived", "gold_eur"), 1, 0.75, "pct",
      "Gold rising in euros too means real demand, not just a weak dollar."),
-    ("etf_flows", "GLD ETF holdings (tonnes)", ("gld", None), 1, 1.0, "pct",
-     "Western investor flows into the largest gold ETF."),
+    ("etf_flows", "GLD money flow (OBV, m shares)", ("gld", None), 1, 1.0, "diff",
+     "Volume flowing into the largest gold ETF on up days vs down days."),
     ("cot", "COT speculator positioning", ("cot", None), 1, 1.0, "diff",
      "Speculators adding longs is bullish, but extreme crowding is a warning."),
     ("momentum", "Gold price momentum", ("derived", "gold"), 1, 1.0, "pct",
@@ -51,14 +51,20 @@ FACTORS = [
 
 
 # ---------------------------------------------------------------- fetchers
+YAHOO_BACKUP = {"DTWEXBGS": "DX-Y.NYB", "VIXCLS": "^VIX", "DEXUSEU": "EURUSD=X"}
+
+
 def fetch_fred(series_id):
     last = None
-    for attempt in range(3):
+    for attempt in range(2):
         try:
             return _fetch_fred(series_id)
         except Exception as e:
             last = e
             print(f"FRED {series_id} attempt {attempt + 1} failed: {e}")
+    if series_id in YAHOO_BACKUP:
+        print(f"FRED {series_id} -> using Yahoo {YAHOO_BACKUP[series_id]}")
+        return fetch_yahoo(YAHOO_BACKUP[series_id])
     raise last
 
 
@@ -75,7 +81,7 @@ def _fetch_fred(series_id):
         s = pd.Series({o["date"]: o["value"] for o in obs})
     else:
         r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv",
-                         params={"id": series_id, "cosd": START}, headers=UA, timeout=30)
+                         params={"id": series_id, "cosd": START}, headers=UA, timeout=20)
         r.raise_for_status()
         df = pd.read_csv(io.StringIO(r.text))
         s = pd.Series(df.iloc[:, 1].values, index=df.iloc[:, 0].values)
@@ -84,12 +90,12 @@ def _fetch_fred(series_id):
     return s.sort_index()
 
 
-def fetch_yahoo(symbol):
+def fetch_yahoo(symbol, field="close"):
     r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
                      params={"range": "5y", "interval": "1d"}, headers=UA, timeout=30)
     r.raise_for_status()
     res = r.json()["chart"]["result"][0]
-    closes = res["indicators"]["quote"][0]["close"]
+    closes = res["indicators"]["quote"][0][field]
     idx = pd.to_datetime(res["timestamp"], unit="s").normalize()
     s = pd.Series(closes, index=idx, dtype="float64").dropna()
     return s[~s.index.duplicated(keep="last")].sort_index()
@@ -109,24 +115,12 @@ def fetch_gold():
 
 
 def fetch_gld():
-    r = requests.get(
-        "https://www.spdrgoldshares.com/assets/dynamic/GLD/GLD_US_archive_EN.csv",
-        headers=UA, timeout=60)
-    r.raise_for_status()
-    lines = r.text.splitlines()
-    try:
-        head = next(i for i, l in enumerate(lines) if "date" in l.lower() and "," in l)
-    except StopIteration:
-        print("GLD file head:", repr(r.text[:600]), "status", r.status_code, r.headers.get("content-type"))
-        raise
-    df = pd.read_csv(io.StringIO("\n".join(lines[head:])), skipinitialspace=True)
-    df.columns = [c.strip() for c in df.columns]
-    col = next(c for c in df.columns if "tonnes" in c.lower())
-    s = pd.Series(pd.to_numeric(df[col], errors="coerce").values,
-                  index=pd.to_datetime(df["Date"], errors="coerce", format="mixed"))
-    s = s[s.index.notna()].dropna()
-    s = s[s > 0]
-    return s[~s.index.duplicated(keep="last")].sort_index()
+    """On-balance volume for GLD in millions of shares (flow proxy)."""
+    close = fetch_yahoo("GLD")
+    vol = fetch_yahoo("GLD", "volume")
+    df = pd.concat([close, vol], axis=1, join="inner").dropna()
+    sign = np.sign(df.iloc[:, 0].diff()).fillna(0)
+    return (sign * df.iloc[:, 1]).cumsum() / 1e6
 
 
 def fetch_cot():

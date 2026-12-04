@@ -20,7 +20,7 @@ Scores 10 gold drivers from 0 (bearish) to 10 (bullish) on daily, weekly and mon
 | HY credit spreads | widening | 0.5 |
 | VIX | rising | 0.5 |
 | Gold in euros | rising | 0.75 |
-| GLD holdings | rising | 1 |
+| GLD money flow (on-balance volume) | rising | 1 |
 | COT net speculator longs | rising (score cut if crowded >90th pct, boosted if <10th) | 1 |
 | Gold price momentum | rising | 1 |
 
