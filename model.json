@@ -17,7 +17,8 @@
    "term_premium": 0.0,
    "trend6m": 0.0
   },
-  "variant": "original"
+  "variant": "original",
+  "ta_kept": []
  },
  "weekly": {
   "opts": {},
@@ -37,7 +38,8 @@
    "term_premium": 0.0,
    "trend6m": 0.0
   },
-  "variant": "original"
+  "variant": "original",
+  "ta_kept": []
  },
  "monthly": {
   "opts": {},
@@ -57,6 +59,7 @@
    "term_premium": 0.0,
    "trend6m": 0.0
   },
-  "variant": "original"
+  "variant": "original",
+  "ta_kept": []
  }
 }

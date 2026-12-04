@@ -44,7 +44,7 @@
       "2023": -0.0847,
       "2024": -0.0394,
       "2025": -0.0133,
-      "2026": 0.0094
+      "2026": 0.0092
      }
     },
     "walk-forward weights": {
@@ -88,7 +88,7 @@
       "2023": -0.0523,
       "2024": 0.0096,
       "2025": 0.0086,
-      "2026": 0.0551
+      "2026": 0.0545
      }
     },
     "trend": {
@@ -107,7 +107,7 @@
       },
       "neutral": {
        "days": 2553,
-       "avg_return_pct": 0.027,
+       "avg_return_pct": 0.026,
        "up_rate_pct": 51.6
       },
       "bearish": {
@@ -132,7 +132,7 @@
       "2023": -0.0551,
       "2024": 0.0096,
       "2025": 0.0086,
-      "2026": 0.0582
+      "2026": 0.0578
      }
     },
     "regime": {
@@ -141,7 +141,7 @@
       "regime": true,
       "trend": false
      },
-     "ic": 0.0145,
+     "ic": 0.0144,
      "zones": {
       "base_up_rate_pct": 52.2,
       "bullish": {
@@ -176,7 +176,7 @@
       "2023": -0.0391,
       "2024": -0.0087,
       "2025": 0.0105,
-      "2026": 0.0469
+      "2026": 0.0465
      }
     },
     "regime+trend": {
@@ -220,7 +220,7 @@
       "2023": -0.0418,
       "2024": -0.0087,
       "2025": 0.0105,
-      "2026": 0.0553
+      "2026": 0.0549
      }
     },
     "level": {
@@ -264,7 +264,7 @@
       "2023": -0.0705,
       "2024": -0.0312,
       "2025": 0.0155,
-      "2026": 0.0946
+      "2026": 0.0953
      }
     },
     "level+trend": {
@@ -273,7 +273,7 @@
       "regime": false,
       "trend": true
      },
-     "ic": 0.0242,
+     "ic": 0.0243,
      "zones": {
       "base_up_rate_pct": 52.2,
       "bullish": {
@@ -308,7 +308,7 @@
       "2023": -0.0761,
       "2024": -0.0312,
       "2025": 0.0155,
-      "2026": 0.1094
+      "2026": 0.1103
      }
     },
     "level+regime": {
@@ -317,7 +317,7 @@
       "regime": true,
       "trend": false
      },
-     "ic": 0.0136,
+     "ic": 0.0137,
      "zones": {
       "base_up_rate_pct": 52.2,
       "bullish": {
@@ -352,7 +352,7 @@
       "2023": -0.0563,
       "2024": -0.0811,
       "2025": 0.0131,
-      "2026": 0.0739
+      "2026": 0.0744
      }
     },
     "level+regime+trend": {
@@ -361,7 +361,7 @@
       "regime": true,
       "trend": true
      },
-     "ic": 0.0166,
+     "ic": 0.0167,
      "zones": {
       "base_up_rate_pct": 52.2,
       "bullish": {
@@ -396,7 +396,7 @@
       "2023": -0.0634,
       "2024": -0.0811,
       "2025": 0.0131,
-      "2026": 0.0757
+      "2026": 0.0766
      }
     }
    },
@@ -405,62 +405,209 @@
     "gpr": {
      "own_ic": {
       "2012-21": -0.0026,
-      "2022-26": 0.0093
+      "2022-26": 0.0092
      },
      "total_ic_without": {
       "2012-21": -0.0002,
-      "2022-26": -0.0342
+      "2022-26": -0.0343
      },
      "total_ic_with": {
       "2012-21": -0.0043,
-      "2022-26": -0.0278
+      "2022-26": -0.0279
      },
      "kept": false
     },
     "epu": {
      "own_ic": {
       "2012-21": -0.0184,
-      "2022-26": -0.0479
+      "2022-26": -0.0478
      },
      "total_ic_without": {
       "2012-21": -0.0002,
-      "2022-26": -0.0342
+      "2022-26": -0.0343
      },
      "total_ic_with": {
       "2012-21": -0.0026,
-      "2022-26": -0.0465
+      "2022-26": -0.0466
      },
      "kept": false
     },
     "term_premium": {
      "own_ic": {
       "2012-21": -0.0021,
-      "2022-26": -0.0057
+      "2022-26": -0.0059
      },
      "total_ic_without": {
       "2012-21": -0.0002,
-      "2022-26": -0.0342
+      "2022-26": -0.0343
      },
      "total_ic_with": {
       "2012-21": 0.0029,
-      "2022-26": -0.0345
+      "2022-26": -0.0346
      },
      "kept": false
     },
     "trend6m": {
      "own_ic": {
       "2012-21": -0.0064,
-      "2022-26": 0.0484
+      "2022-26": 0.0486
      },
      "total_ic_without": {
       "2012-21": -0.0002,
-      "2022-26": -0.0342
+      "2022-26": -0.0343
      },
      "total_ic_with": {
       "2012-21": -0.0044,
       "2022-26": -0.0185
      },
      "kept": false
+    }
+   },
+   "ta": {
+    "indicators": {
+     "ma_stack": {
+      "2012-21": -0.0152,
+      "2022-26": 0.0373,
+      "oos": 0.013,
+      "kept": false
+     },
+     "breakout": {
+      "2012-21": -0.0272,
+      "2022-26": 0.0078,
+      "oos": -0.004,
+      "kept": false
+     },
+     "macd": {
+      "2012-21": -0.0087,
+      "2022-26": 0.0251,
+      "oos": 0.0086,
+      "kept": false
+     },
+     "rsi_mom": {
+      "2012-21": -0.0296,
+      "2022-26": 0.0176,
+      "oos": -0.0004,
+      "kept": false
+     },
+     "rsi_rev": {
+      "2012-21": 0.0296,
+      "2022-26": -0.0176,
+      "oos": 0.0004,
+      "kept": false
+     },
+     "bb_rev": {
+      "2012-21": 0.0292,
+      "2022-26": -0.0151,
+      "oos": 0.0035,
+      "kept": false
+     }
+    },
+    "kept": [],
+    "compare": {
+     "Fundamental": {
+      "ic": -0.0011,
+      "zones": {
+       "base_up_rate_pct": 52.2,
+       "bullish": {
+        "days": 406,
+        "avg_return_pct": 0.08,
+        "up_rate_pct": 52.5
+       },
+       "neutral": {
+        "days": 2417,
+        "avg_return_pct": 0.029,
+        "up_rate_pct": 51.7
+       },
+       "bearish": {
+        "days": 427,
+        "avg_return_pct": 0.069,
+        "up_rate_pct": 54.6
+       },
+       "hit_rate_pct": 48.9,
+       "calls_pct_of_days": 25.6
+      },
+      "years_positive": "5/13",
+      "ic_2012_21": 0.0241,
+      "ic_2022_26": -0.0343
+     },
+     "Technical: trend set (no selection)": {
+      "ic": 0.0022,
+      "zones": {
+       "base_up_rate_pct": 52.2,
+       "bullish": {
+        "days": 1469,
+        "avg_return_pct": 0.029,
+        "up_rate_pct": 51.7
+       },
+       "neutral": {
+        "days": 546,
+        "avg_return_pct": 0.072,
+        "up_rate_pct": 52.2
+       },
+       "bearish": {
+        "days": 1235,
+        "avg_return_pct": 0.039,
+        "up_rate_pct": 52.6
+       },
+       "hit_rate_pct": 49.6,
+       "calls_pct_of_days": 83.2
+      },
+      "years_positive": "5/13",
+      "ic_2012_21": -0.0114,
+      "ic_2022_26": 0.0177
+     },
+     "Technical: reversion set (no selection)": {
+      "ic": 0.0021,
+      "zones": {
+       "base_up_rate_pct": 52.2,
+       "bullish": {
+        "days": 1102,
+        "avg_return_pct": 0.038,
+        "up_rate_pct": 52.5
+       },
+       "neutral": {
+        "days": 768,
+        "avg_return_pct": 0.077,
+        "up_rate_pct": 53.6
+       },
+       "bearish": {
+        "days": 1380,
+        "avg_return_pct": 0.021,
+        "up_rate_pct": 51.1
+       },
+       "hit_rate_pct": 50.1,
+       "calls_pct_of_days": 76.4
+      },
+      "years_positive": "9/13",
+      "ic_2012_21": 0.0162,
+      "ic_2022_26": -0.0157
+     },
+     "Combined (fundamental + trend set)": {
+      "ic": 0.003,
+      "zones": {
+       "base_up_rate_pct": 52.2,
+       "bullish": {
+        "days": 1153,
+        "avg_return_pct": 0.033,
+        "up_rate_pct": 51.4
+       },
+       "neutral": {
+        "days": 1129,
+        "avg_return_pct": 0.063,
+        "up_rate_pct": 52.6
+       },
+       "bearish": {
+        "days": 968,
+        "avg_return_pct": 0.023,
+        "up_rate_pct": 52.5
+       },
+       "hit_rate_pct": 49.5,
+       "calls_pct_of_days": 65.3
+      },
+      "years_positive": "5/13",
+      "ic_2012_21": -0.0044,
+      "ic_2022_26": 0.0121
+     }
     }
    }
   },
@@ -478,7 +625,7 @@
       },
       "neutral": {
        "days": 2179,
-       "avg_return_pct": 0.315,
+       "avg_return_pct": 0.314,
        "up_rate_pct": 56.9
       },
       "bearish": {
@@ -503,7 +650,7 @@
       "2023": 0.1326,
       "2024": 0.0448,
       "2025": -0.2391,
-      "2026": 0.0496
+      "2026": 0.0494
      }
     },
     "walk-forward weights": {
@@ -547,7 +694,7 @@
       "2023": 0.0956,
       "2024": 0.0624,
       "2025": -0.1841,
-      "2026": 0.0696
+      "2026": 0.0693
      }
     },
     "trend": {
@@ -591,7 +738,7 @@
       "2023": 0.0623,
       "2024": 0.0624,
       "2025": -0.1841,
-      "2026": 0.0744
+      "2026": 0.0742
      }
     },
     "regime": {
@@ -600,7 +747,7 @@
       "regime": true,
       "trend": false
      },
-     "ic": 0.0018,
+     "ic": 0.0017,
      "zones": {
       "base_up_rate_pct": 54.8,
       "bullish": {
@@ -635,7 +782,7 @@
       "2023": 0.1218,
       "2024": 0.0297,
       "2025": -0.2361,
-      "2026": 0.1027
+      "2026": 0.1023
      }
     },
     "regime+trend": {
@@ -679,7 +826,7 @@
       "2023": 0.0851,
       "2024": 0.0297,
       "2025": -0.2361,
-      "2026": 0.1118
+      "2026": 0.1116
      }
     },
     "level": {
@@ -693,7 +840,7 @@
       "base_up_rate_pct": 54.8,
       "bullish": {
        "days": 436,
-       "avg_return_pct": 0.106,
+       "avg_return_pct": 0.105,
        "up_rate_pct": 53.4
       },
       "neutral": {
@@ -723,7 +870,7 @@
       "2023": 0.0416,
       "2024": 0.042,
       "2025": -0.119,
-      "2026": 0.0736
+      "2026": 0.0734
      }
     },
     "level+trend": {
@@ -767,7 +914,7 @@
       "2023": 0.0259,
       "2024": 0.042,
       "2025": -0.119,
-      "2026": 0.0927
+      "2026": 0.0926
      }
     },
     "level+regime": {
@@ -811,7 +958,7 @@
       "2023": 0.0513,
       "2024": -0.0032,
       "2025": -0.2401,
-      "2026": 0.1438
+      "2026": 0.1436
      }
     },
     "level+regime+trend": {
@@ -855,7 +1002,7 @@
       "2023": 0.0361,
       "2024": -0.0032,
       "2025": -0.2401,
-      "2026": 0.1584
+      "2026": 0.1583
      }
     }
    },
@@ -864,7 +1011,7 @@
     "gpr": {
      "own_ic": {
       "2012-21": -0.0529,
-      "2022-26": -0.0174
+      "2022-26": -0.0173
      },
      "total_ic_without": {
       "2012-21": -0.0186,
@@ -872,7 +1019,7 @@
      },
      "total_ic_with": {
       "2012-21": -0.0271,
-      "2022-26": 0.0488
+      "2022-26": 0.0487
      },
      "kept": false
     },
@@ -887,7 +1034,7 @@
      },
      "total_ic_with": {
       "2012-21": -0.0159,
-      "2022-26": 0.0581
+      "2022-26": 0.058
      },
      "kept": false
     },
@@ -920,6 +1067,153 @@
       "2022-26": 0.064
      },
      "kept": false
+    }
+   },
+   "ta": {
+    "indicators": {
+     "ma_stack": {
+      "2012-21": -0.0041,
+      "2022-26": 0.04,
+      "oos": 0.0202,
+      "kept": false
+     },
+     "breakout": {
+      "2012-21": -0.0167,
+      "2022-26": -0.002,
+      "oos": -0.0045,
+      "kept": false
+     },
+     "macd": {
+      "2012-21": -0.0083,
+      "2022-26": -0.0631,
+      "oos": -0.0297,
+      "kept": false
+     },
+     "rsi_mom": {
+      "2012-21": -0.0337,
+      "2022-26": 0.0266,
+      "oos": 0.0002,
+      "kept": false
+     },
+     "rsi_rev": {
+      "2012-21": 0.0337,
+      "2022-26": -0.0266,
+      "oos": -0.0002,
+      "kept": false
+     },
+     "bb_rev": {
+      "2012-21": 0.0342,
+      "2022-26": -0.014,
+      "oos": 0.0117,
+      "kept": false
+     }
+    },
+    "kept": [],
+    "compare": {
+     "Fundamental": {
+      "ic": 0.0113,
+      "zones": {
+       "base_up_rate_pct": 54.8,
+       "bullish": {
+        "days": 519,
+        "avg_return_pct": -0.051,
+        "up_rate_pct": 51.4
+       },
+       "neutral": {
+        "days": 2179,
+        "avg_return_pct": 0.314,
+        "up_rate_pct": 56.9
+       },
+       "bearish": {
+        "days": 548,
+        "avg_return_pct": -0.038,
+        "up_rate_pct": 49.6
+       },
+       "hit_rate_pct": 50.8,
+       "calls_pct_of_days": 32.9
+      },
+      "years_positive": "9/13",
+      "ic_2012_21": -0.0175,
+      "ic_2022_26": 0.0507
+     },
+     "Technical: trend set (no selection)": {
+      "ic": -0.0039,
+      "zones": {
+       "base_up_rate_pct": 54.8,
+       "bullish": {
+        "days": 1438,
+        "avg_return_pct": 0.242,
+        "up_rate_pct": 55.5
+       },
+       "neutral": {
+        "days": 617,
+        "avg_return_pct": 0.088,
+        "up_rate_pct": 52.4
+       },
+       "bearish": {
+        "days": 1191,
+        "avg_return_pct": 0.197,
+        "up_rate_pct": 55.2
+       },
+       "hit_rate_pct": 50.6,
+       "calls_pct_of_days": 81.0
+      },
+      "years_positive": "4/13",
+      "ic_2012_21": -0.0131,
+      "ic_2022_26": -0.0003
+     },
+     "Technical: reversion set (no selection)": {
+      "ic": 0.0102,
+      "zones": {
+       "base_up_rate_pct": 54.8,
+       "bullish": {
+        "days": 990,
+        "avg_return_pct": 0.235,
+        "up_rate_pct": 56.6
+       },
+       "neutral": {
+        "days": 926,
+        "avg_return_pct": 0.119,
+        "up_rate_pct": 52.5
+       },
+       "bearish": {
+        "days": 1330,
+        "avg_return_pct": 0.222,
+        "up_rate_pct": 55.1
+       },
+       "hit_rate_pct": 49.9,
+       "calls_pct_of_days": 71.5
+      },
+      "years_positive": "11/13",
+      "ic_2012_21": 0.0324,
+      "ic_2022_26": -0.0119
+     },
+     "Combined (fundamental + trend set)": {
+      "ic": 0.003,
+      "zones": {
+       "base_up_rate_pct": 54.8,
+       "bullish": {
+        "days": 1152,
+        "avg_return_pct": 0.232,
+        "up_rate_pct": 55.4
+       },
+       "neutral": {
+        "days": 1157,
+        "avg_return_pct": 0.159,
+        "up_rate_pct": 53.3
+       },
+       "bearish": {
+        "days": 937,
+        "avg_return_pct": 0.2,
+        "up_rate_pct": 55.9
+       },
+       "hit_rate_pct": 50.3,
+       "calls_pct_of_days": 64.4
+      },
+      "years_positive": "7/13",
+      "ic_2012_21": -0.0136,
+      "ic_2022_26": 0.0184
+     }
     }
    }
   },
@@ -962,7 +1256,7 @@
       "2023": -0.1937,
       "2024": 0.2896,
       "2025": -0.0203,
-      "2026": -0.0134
+      "2026": -0.0135
      }
     },
     "walk-forward weights": {
@@ -1006,7 +1300,7 @@
       "2023": -0.187,
       "2024": 0.3289,
       "2025": -0.0262,
-      "2026": -0.0593
+      "2026": -0.0594
      }
     },
     "trend": {
@@ -1182,7 +1476,7 @@
       "2023": -0.201,
       "2024": 0.2258,
       "2025": -0.1402,
-      "2026": -0.0447
+      "2026": -0.0448
      }
     },
     "level+trend": {
@@ -1226,7 +1520,7 @@
       "2023": -0.244,
       "2024": 0.2258,
       "2025": -0.1402,
-      "2026": -0.0372
+      "2026": -0.0373
      }
     },
     "level+regime": {
@@ -1346,7 +1640,7 @@
      },
      "total_ic_with": {
       "2012-21": -0.0005,
-      "2022-26": 0.1434
+      "2022-26": 0.1433
      },
      "kept": false
     },
@@ -1380,6 +1674,153 @@
      },
      "kept": false
     }
+   },
+   "ta": {
+    "indicators": {
+     "ma_stack": {
+      "2012-21": -0.0265,
+      "2022-26": 0.144,
+      "oos": 0.0523,
+      "kept": false
+     },
+     "breakout": {
+      "2012-21": -0.0164,
+      "2022-26": 0.1047,
+      "oos": 0.0293,
+      "kept": false
+     },
+     "macd": {
+      "2012-21": -0.0006,
+      "2022-26": 0.1041,
+      "oos": 0.0622,
+      "kept": false
+     },
+     "rsi_mom": {
+      "2012-21": -0.0663,
+      "2022-26": 0.1328,
+      "oos": 0.0193,
+      "kept": false
+     },
+     "rsi_rev": {
+      "2012-21": 0.0663,
+      "2022-26": -0.1328,
+      "oos": -0.0193,
+      "kept": false
+     },
+     "bb_rev": {
+      "2012-21": 0.0094,
+      "2022-26": -0.1344,
+      "oos": -0.0507,
+      "kept": false
+     }
+    },
+    "kept": [],
+    "compare": {
+     "Fundamental": {
+      "ic": 0.0494,
+      "zones": {
+       "base_up_rate_pct": 54.6,
+       "bullish": {
+        "days": 685,
+        "avg_return_pct": 1.48,
+        "up_rate_pct": 61.0
+       },
+       "neutral": {
+        "days": 1909,
+        "avg_return_pct": 0.621,
+        "up_rate_pct": 52.7
+       },
+       "bearish": {
+        "days": 636,
+        "avg_return_pct": 0.74,
+        "up_rate_pct": 53.3
+       },
+       "hit_rate_pct": 54.0,
+       "calls_pct_of_days": 40.9
+      },
+      "years_positive": "6/13",
+      "ic_2012_21": -0.0326,
+      "ic_2022_26": 0.1458
+     },
+     "Technical: trend set (no selection)": {
+      "ic": 0.043,
+      "zones": {
+       "base_up_rate_pct": 54.6,
+       "bullish": {
+        "days": 1441,
+        "avg_return_pct": 1.051,
+        "up_rate_pct": 56.0
+       },
+       "neutral": {
+        "days": 769,
+        "avg_return_pct": 0.628,
+        "up_rate_pct": 51.6
+       },
+       "bearish": {
+        "days": 1020,
+        "avg_return_pct": 0.659,
+        "up_rate_pct": 54.8
+       },
+       "hit_rate_pct": 51.4,
+       "calls_pct_of_days": 76.2
+      },
+      "years_positive": "6/13",
+      "ic_2012_21": -0.0455,
+      "ic_2022_26": 0.1275
+     },
+     "Technical: reversion set (no selection)": {
+      "ic": -0.0427,
+      "zones": {
+       "base_up_rate_pct": 54.6,
+       "bullish": {
+        "days": 907,
+        "avg_return_pct": 0.583,
+        "up_rate_pct": 54.9
+       },
+       "neutral": {
+        "days": 958,
+        "avg_return_pct": 0.622,
+        "up_rate_pct": 51.4
+       },
+       "bearish": {
+        "days": 1365,
+        "avg_return_pct": 1.131,
+        "up_rate_pct": 56.6
+       },
+       "hit_rate_pct": 47.9,
+       "calls_pct_of_days": 70.3
+      },
+      "years_positive": "7/13",
+      "ic_2012_21": 0.0442,
+      "ic_2022_26": -0.1307
+     },
+     "Combined (fundamental + trend set)": {
+      "ic": 0.0515,
+      "zones": {
+       "base_up_rate_pct": 54.6,
+       "bullish": {
+        "days": 1153,
+        "avg_return_pct": 1.28,
+        "up_rate_pct": 58.3
+       },
+       "neutral": {
+        "days": 1250,
+        "avg_return_pct": 0.521,
+        "up_rate_pct": 51.3
+       },
+       "bearish": {
+        "days": 827,
+        "avg_return_pct": 0.656,
+        "up_rate_pct": 54.4
+       },
+       "hit_rate_pct": 52.9,
+       "calls_pct_of_days": 61.3
+      },
+      "years_positive": "6/13",
+      "ic_2012_21": -0.0415,
+      "ic_2022_26": 0.1459
+     }
+    }
    }
   }
  },
@@ -1403,7 +1844,8 @@
     "term_premium": 0.0,
     "trend6m": 0.0
    },
-   "variant": "original"
+   "variant": "original",
+   "ta_kept": []
   },
   "weekly": {
    "opts": {},
@@ -1423,7 +1865,8 @@
     "term_premium": 0.0,
     "trend6m": 0.0
    },
-   "variant": "original"
+   "variant": "original",
+   "ta_kept": []
   },
   "monthly": {
    "opts": {},
@@ -1443,7 +1886,8 @@
     "term_premium": 0.0,
     "trend6m": 0.0
    },
-   "variant": "original"
+   "variant": "original",
+   "ta_kept": []
   }
  }
 }
