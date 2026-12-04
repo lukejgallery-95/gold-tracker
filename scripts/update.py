@@ -334,6 +334,37 @@ def main():
             totals[tf] = round(num / den, 1) if den else None
     data_weights_source = model_info
 
+    # ---- technicals (regime switch: trend indicators when trending, reversion when choppy)
+    ta_out, combined = None, {}
+    try:
+        gold = get(("derived", "gold"))
+        ER_N = {"daily": 21, "weekly": 63, "monthly": 126}
+        inds = {k: {"id": k, "name": n, "why": w, "scores": {}, "values": {}, "active": {}}
+                for k, n, w in M.TA_INDICATORS}
+        ta_tot, regime = {}, {}
+        for tf in TIMEFRAMES:
+            sc, raw = M.ta_scores(gold, tf)
+            sw, trending = M.ta_regime_switch(sc, gold, ER_N[tf])
+            er = M.efficiency_ratio(gold, ER_N[tf])
+            is_tr = bool(trending.iloc[-1])
+            regime[tf] = {"mode": "trending" if is_tr else "ranging", "er": round(float(er.iloc[-1]), 2)}
+            ta_tot[tf] = None if pd.isna(sw.iloc[-1]) else round(float(sw.iloc[-1]), 1)
+            active = ["ma_stack", "breakout", "macd", "rsi_mom"] if is_tr else ["rsi_rev", "bb_rev"]
+            for k in inds:
+                v = sc[k].iloc[-1]
+                inds[k]["scores"][tf] = None if pd.isna(v) else round(float(v), 1)
+                rv = raw[k].iloc[-1]
+                inds[k]["values"][tf] = None if pd.isna(rv) else round(float(rv), 2)
+                inds[k]["active"][tf] = k in active
+            if totals.get(tf) is not None and ta_tot[tf] is not None:
+                combined[tf] = round((totals[tf] + ta_tot[tf]) / 2, 1)
+        ta_out = {"totals": ta_tot, "labels": {tf: label(v) for tf, v in ta_tot.items()},
+                  "regime": regime, "indicators": list(inds.values()), "vol": M.vol_info(gold),
+                  "params": M.TA_PARAMS}
+    except Exception as e:
+        print("technicals failed:", e, file=sys.stderr)
+        errors.append(f"Technicals: {type(e).__name__}")
+
     gold_info = None
     try:
         g = get(("derived", "gold"))
@@ -358,6 +389,8 @@ def main():
         "totals": totals,
         "labels": {tf: label(v) for tf, v in totals.items()},
         "factors": factors_out,
+        "ta": ta_out,
+        "combined": combined,
         "model": data_weights_source,
         "errors": errors,
     }
@@ -373,6 +406,7 @@ def main():
     history = [h for h in history if h.get("date") != today]
     history.append({
         "date": today, "totals": totals,
+        "ta_totals": ta_out["totals"] if ta_out else None, "combined": combined,
         "gold": gold_info["price"] if gold_info else None,
         "factors": {f["id"]: f["scores"] for f in factors_out},
     })

@@ -63,7 +63,10 @@
   <div class="price" id="price"></div>
   <div id="warn"></div>
 
-  <div class="gauges" id="gauges"></div>
+  <h2>Fundamental score</h2>
+  <div class="gauges" id="gauges" style="margin-top:0"></div>
+
+  <div id="summaryWrap"></div>
 
   <div id="changedWrap"></div>
 
@@ -74,6 +77,8 @@
       <tbody id="rows"></tbody>
     </table>
   </div>
+
+  <div id="taWrap"></div>
 
   <h2>Total score history</h2>
   <div class="card">
@@ -269,6 +274,8 @@ async function load() {
     }).join("")}
   </tr>`).join("");
 
+  renderTA(data);
+
   const tabs = document.getElementById("histTabs");
   let current = "daily";
   const drawTabs = () => {
@@ -278,6 +285,46 @@ async function load() {
   drawTabs();
   renderChart(history, current);
 }
+function pill(sc, dim) {
+  return `<span class="pill" style="background:${pillBg(sc)};${dim ? "opacity:.35" : ""}">${sc == null ? "–" : sc.toFixed(1)}</span>`;
+}
+function renderTA(data) {
+  const ta = data.ta;
+  if (!ta) return;
+  const row = (name, sub, vals) => `<tr><td><div class="fname">${name}</div>${sub ? `<div class="meta">${sub}</div>` : ""}</td>
+    ${TF.map(([k]) => `<td class="s">${pill(vals[k])}</td>`).join("")}</tr>`;
+  const modes = TF.map(([k, n]) => `${n[0]}: ${ta.regime[k].mode}`).join(" · ");
+  document.getElementById("summaryWrap").innerHTML = `<h2>Fundamental vs technical</h2>
+    <div class="card" style="padding:4px 10px"><table>
+      <thead><tr><th></th><th class="s">D</th><th class="s">W</th><th class="s">M</th></tr></thead>
+      <tbody>
+        ${row("Fundamental", "", data.totals)}
+        ${row("Technical", esc(modes), ta.totals)}
+        ${row("Combined", "average of the two", data.combined || {})}
+      </tbody></table></div>`;
+
+  const fmt = (id, v) => {
+    if (v == null) return "–";
+    if (id === "ma_stack") return `${v > 0 ? "+" : ""}${v} of 5`;
+    if (id === "breakout") return `${v.toFixed(0)}% of range`;
+    if (id === "macd") return `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
+    if (id === "rsi_mom" || id === "rsi_rev") return `RSI ${v.toFixed(0)}`;
+    if (id === "bb_rev") return `%B ${v.toFixed(0)}`;
+    return v;
+  };
+  const rows = ta.indicators.map(i => `<tr>
+    <td><div class="fname">${esc(i.name)}</div><div class="why">${esc(i.why)}</div>
+      <div class="meta">${TF.map(([k]) => `${k[0].toUpperCase()} ${fmt(i.id, i.values[k])}`).join(" · ")}</div></td>
+    ${TF.map(([k]) => `<td class="s">${pill(i.scores[k], !i.active[k])}</td>`).join("")}</tr>`).join("");
+  const v = ta.vol;
+  document.getElementById("taWrap").innerHTML = `<h2>Technical indicators</h2>
+    <div class="card" style="padding:4px 10px">
+      <div class="meta" style="padding:8px 0 2px">The Technical score uses trend indicators when gold is trending more than usual, and reversion indicators when it's choppier. Faded pills aren't in use right now.
+      Volatility: average daily move $${v.atr_usd} (${v.atr_pct}%), ${v.percentile_1y}th percentile of the last year.</div>
+      <table><thead><tr><th>Indicator</th><th class="s">D</th><th class="s">W</th><th class="s">M</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+}
+
 async function loadBacktest() {
   const b = await fetch("backtest.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
   if (!b || !b.timeframes) return;
@@ -291,7 +338,26 @@ async function loadBacktest() {
       <td class="s" style="color:var(--bull)">${pct(z.bullish && z.bullish.avg_return_pct)}</td>
       <td class="s" style="color:var(--bear)">${pct(z.bearish && z.bearish.avg_return_pct)}</td></tr>`;
   }).join("");
-  document.getElementById("btWrap").innerHTML = `<h2>Backtest (walk-forward ${esc(b.oos_from.slice(0,4))}–${esc(b.period[1].slice(0,4))})</h2>
+  const H = [["Fundamental", "Fundamental"], ["Technical: regime switch (trend vs range)", "Technical"],
+             ["Combined (fundamental + regime switch)", "Combined"]];
+  const h2h = TF.map(([k, n]) => {
+    const c = b.timeframes[k].ta && b.timeframes[k].ta.compare;
+    if (!c) return "";
+    return `<tr><td colspan="4" class="fname" style="padding-top:12px">${n}</td></tr>` + H.map(([key, lab]) => {
+      const r = c[key]; if (!r) return "";
+      const z = r.zones;
+      return `<tr><td><div>${lab}</div><div class="meta">IC ${r.ic ?? "–"} · 2012–21 ${r.ic_2012_21 ?? "–"} · 2022–26 ${r.ic_2022_26 ?? "–"}</div></td>
+        <td class="s">${z.hit_rate_pct ?? "–"}%</td>
+        <td class="s" style="color:var(--bull)">${pct(z.bullish && z.bullish.avg_return_pct)}</td>
+        <td class="s" style="color:var(--bear)">${pct(z.bearish && z.bearish.avg_return_pct)}</td></tr>`;
+    }).join("");
+  }).join("");
+  const h2hHtml = h2h ? `<h2>Fundamental vs technical: backtest 2014–26</h2>
+    <div class="card" style="padding:4px 10px"><table>
+      <thead><tr><th></th><th class="s">Hit rate</th><th class="s">Avg after bullish</th><th class="s">Avg after bearish</th></tr></thead>
+      <tbody>${h2h}</tbody></table>
+      <div class="meta" style="padding:8px 0">IC above 0 in both 2012–21 and 2022–26 means a signal held up in both the rangebound and the trending regime. Only the daily technical score managed that, and only weakly.</div></div>` : "";
+  document.getElementById("btWrap").innerHTML = h2hHtml + `<h2>Backtest (walk-forward ${esc(b.oos_from.slice(0,4))}–${esc(b.period[1].slice(0,4))})</h2>
     <div class="card" style="padding:4px 10px"><table>
       <thead><tr><th>Score</th><th class="s">Hit rate</th><th class="s">Avg after bullish</th><th class="s">Avg after bearish</th></tr></thead>
       <tbody>${rows}</tbody></table>
