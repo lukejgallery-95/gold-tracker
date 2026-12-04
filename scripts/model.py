@@ -23,7 +23,7 @@ COT_H = {"daily": 1, "weekly": 1, "monthly": 4}
 LEVEL_WIN = {"daily": 21, "weekly": 63, "monthly": 126}
 REGIME_WIN = 252
 REGIME_FLOOR = 0.25
-PUB_LAG = {"fred": 1, "cot": 3, "yahoo": 0, "derived": 0, "gld": 0}
+PUB_LAG = {"fred": 1, "fred_smooth": 1, "gpr": 2, "cot": 3, "yahoo": 0, "derived": 0, "gld": 0}
 
 
 def _align(sc, idx, lag_days):
@@ -61,9 +61,12 @@ def factor_scores(raw, spec, tf, idx, level=False):
         if level:
             lv = level_score(s, 1, {"daily": 4, "weekly": 13, "monthly": 26}[tf])
             sc = (sc + lv) / 2
+    elif kind == "level":
+        sd = s.rolling(LOOKBACK, min_periods=MIN_HIST).std()
+        sc = (5 + 2 * direction * s / sd).clip(0, 10)
     else:
         sc = change_score(s, direction, kind, TF_H[tf])
-        if level and fid != "momentum":
+        if level and fid not in ("momentum", "trend6m"):
             sc = (sc + level_score(s, direction, LEVEL_WIN[tf])) / 2
     return _align(sc, idx, PUB_LAG.get(src[0], 0))
 

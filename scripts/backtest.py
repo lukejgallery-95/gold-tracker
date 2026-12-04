@@ -24,7 +24,8 @@ import model as M
 import update as U
 
 FIRST_TEST_YEAR = 2014
-SHRINK = 0.5      # 50% fitted weights, 50% default weights
+SHRINK = 0.5
+SPLIT = pd.Timestamp("2022-01-01")   # old regime vs new regime      # 50% fitted weights, 50% default weights
 
 
 def ic(a, b):
@@ -101,7 +102,31 @@ def main():
         fwd = gold.shift(-h) / gold - 1
         sc_cache = {lv: {sp["id"]: M.factor_scores(raws[sp["id"]], sp, tf, idx, lv) for sp in specs}
                     for lv in (False, True)}
-        variants = {"original": {"opts": {}, "series": M.weighted_total(sc_cache[False], defaults)}}
+
+        # ---- candidate factors: keep only if they help in BOTH regimes
+        core_w = {f: w for f, w in defaults.items() if f not in U.CANDIDATES}
+        per_a = (idx < SPLIT) & (idx >= pd.Timestamp("2012-01-01"))
+        per_b = idx >= SPLIT
+        base = M.weighted_total(sc_cache[False], core_w)
+        cand_res, tf_defaults = {}, dict(core_w)
+        for c in [f for f in defaults if f in U.CANDIDATES]:
+            sc = sc_cache[False][c]
+            with_c = M.weighted_total(sc_cache[False], dict(core_w, **{c: defaults[c]}))
+            r = {"own_ic": {"2012-21": ic(sc[per_a], fwd[per_a]), "2022-26": ic(sc[per_b], fwd[per_b])},
+                 "total_ic_without": {"2012-21": ic(base[per_a], fwd[per_a]), "2022-26": ic(base[per_b], fwd[per_b])},
+                 "total_ic_with": {"2012-21": ic(with_c[per_a], fwd[per_a]), "2022-26": ic(with_c[per_b], fwd[per_b])}}
+            ok = all((r["own_ic"][p] or -1) > 0 and
+                     (r["total_ic_with"][p] or -1) > (r["total_ic_without"][p] or -1) for p in r["own_ic"])
+            r["kept"] = ok
+            cand_res[c] = r
+            if ok:
+                tf_defaults[c] = defaults[c]
+            print(f"  [{tf}] candidate {c}: kept={ok} own {r['own_ic']} total {r['total_ic_without']} -> {r['total_ic_with']}")
+        used = set(tf_defaults)
+        sc_cache = {lv: {f: v for f, v in d.items() if f in used} for lv, d in sc_cache.items()}
+        rejected = {f: 0.0 for f in defaults if f not in used}
+
+        variants = {"original": {"opts": {}, "series": M.weighted_total(sc_cache[False], tf_defaults)}}
 
         for opts in combos:
             scores = sc_cache[opts["level"]]
@@ -109,7 +134,7 @@ def main():
             for y in years:
                 train = idx < pd.Timestamp(f"{y}-01-01") - pd.Timedelta(days=35)
                 test = (idx >= pd.Timestamp(f"{y}-01-01")) & (idx < pd.Timestamp(f"{y + 1}-01-01"))
-                w = fit_weights(scores, fwd, train, defaults)
+                w = fit_weights(scores, fwd, train, tf_defaults)
                 tot = M.weighted_total(scores, w, mults if opts["regime"] else None)
                 if opts["trend"]:
                     tot = M.trend_filter(tot, gold)
@@ -133,11 +158,12 @@ def main():
                  and yrs(best) >= yrs("original"))
         if adopt:
             opts = res[best]["opts"]
-            final_w = fit_weights(sc_cache[opts["level"]], fwd, idx < idx[-1] - pd.Timedelta(days=35), defaults)
-            model_out[tf] = {"opts": opts, "weights": final_w, "variant": best}
+            final_w = fit_weights(sc_cache[opts["level"]], fwd, idx < idx[-1] - pd.Timedelta(days=35), tf_defaults)
+            model_out[tf] = {"opts": opts, "weights": dict(final_w, **rejected), "variant": best}
         else:
-            model_out[tf] = {"opts": {}, "weights": defaults, "variant": "original"}
-        result["timeframes"][tf] = {"variants": res, "chosen": model_out[tf]["variant"]}
+            model_out[tf] = {"opts": {}, "weights": dict(tf_defaults, **rejected), "variant": "original"}
+        result["timeframes"][tf] = {"variants": res, "chosen": model_out[tf]["variant"],
+                                    "candidates": cand_res}
         print(f"\n== {tf}: chosen {model_out[tf]['variant']}")
         for n, r in sorted(res.items(), key=lambda kv: -(kv[1]["ic"] or -9)):
             z = r["zones"]

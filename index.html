@@ -253,9 +253,13 @@ async function load() {
   };
   document.getElementById("rows").innerHTML = data.factors.map(f => `<tr>
     <td>
-      <div class="fname">${esc(f.name)} <span class="muted">×${f.weights ? f.weights.monthly : f.weight}</span></div>
+      <div class="fname">${esc(f.name)} ${f.weights && f.weights.monthly === 0 ? "" : `<span class="muted">×${f.weights ? f.weights.monthly : f.weight}</span>`}</div>
       <div class="why">${esc(f.why)}</div>
       ${f.note ? `<div class="note">${esc(f.note)}</div>` : ""}
+      ${(() => { if (!f.weights) return "";
+         const on = TF.filter(([k]) => f.weights[k] > 0).map(([, n]) => n.toLowerCase());
+         if (on.length === 3) return "";
+         return `<div class="note" style="color:var(--muted)">${on.length ? "In the " + on.join(" & ") + " score only" : "Tracked only, not in the scores"}${on.length ? " (helped in both 2011–21 and 2022–26)" : " (didn't help in both 2011–21 and 2022–26)"}</div>`; })()}
       ${f.regime_off && Object.values(f.regime_off).some(Boolean) ? `<div class="note">Down-weighted on ${TF.filter(([k]) => f.regime_off[k]).map(([, n]) => n.toLowerCase()).join(", ")}: its link to gold has flipped over the last year</div>` : ""}
       <div class="meta">${esc(f.value)} · ${esc(f.date)} · ${TF.map(([k]) => fmtChange(f, k)).filter(Boolean).join(" · ")}</div>
     </td>

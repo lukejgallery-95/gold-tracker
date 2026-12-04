@@ -48,7 +48,18 @@ FACTORS = [
      "Speculators adding longs is bullish, but extreme crowding is a warning."),
     ("momentum", "Gold price momentum", ("derived", "gold"), 1, 1.0, "pct",
      "Price confirmation: are fundamentals and price agreeing?"),
+    # candidates added Dec 2026: kept per timeframe only if the backtest shows
+    # they help in BOTH 2011-21 and 2022-26 (see model.json)
+    ("gpr", "Geopolitical risk (7-day avg)", ("gpr", None), 1, 1.0, "diff",
+     "Conflict and fragmentation risk from news coverage (Caldara-Iacoviello)."),
+    ("epu", "US policy uncertainty (7-day avg)", ("fred_smooth", "USEPUINDXD"), 1, 1.0, "diff",
+     "Tariff, fiscal and policy chaos (Baker-Bloom-Davis index)."),
+    ("term_premium", "10Y term premium", ("fred", "THREEFYTP10"), 1, 1.0, "diff",
+     "Extra yield demanded for long bonds: a gauge of debt and debasement worries."),
+    ("trend6m", "6-month trend (vs 126-day avg)", ("derived", "trend6m"), 1, 1.0, "level",
+     "How far gold sits above or below its 6-month average."),
 ]
+CANDIDATES = {"gpr", "epu", "term_premium", "trend6m"}
 
 
 # ---------------------------------------------------------------- fetchers
@@ -125,6 +136,21 @@ def fetch_gld():
     return (sign * df.iloc[:, 1]).cumsum() / 1e6
 
 
+def fetch_gpr():
+    r = requests.get("https://www.matteoiacoviello.com/gpr_files/data_gpr_daily_recent.xls",
+                     headers=UA, timeout=60)
+    r.raise_for_status()
+    df = pd.read_excel(io.BytesIO(r.content))
+    cols = {c.lower(): c for c in df.columns}
+    dcol = next(cols[c] for c in cols if c in ("date", "day"))
+    vcol = cols.get("gprd_ma7") or cols.get("gprd")
+    d = df[dcol]
+    idx = pd.to_datetime(d.astype(str), format="%Y%m%d", errors="coerce") if d.dtype != "datetime64[ns]" else d
+    s = pd.Series(pd.to_numeric(df[vcol], errors="coerce").values, index=idx)
+    s = s[s.index.notna()].dropna()
+    return s[~s.index.duplicated(keep="last")].sort_index()
+
+
 def fetch_cot():
     r = requests.get(
         "https://publicreporting.cftc.gov/resource/6dca-aqww.json",
@@ -154,7 +180,10 @@ def score_series(s, direction, kind, horizons):
     for tf, h in horizons.items():
         if len(s) <= h + 20:
             continue
-        ch = s.pct_change(h, fill_method=None) * 100 if kind == "pct" else s.diff(h)
+        if kind == "level":
+            ch = s.copy()
+        else:
+            ch = s.pct_change(h, fill_method=None) * 100 if kind == "pct" else s.diff(h)
         ch = ch.dropna()
         hist = ch.iloc[-LOOKBACK:]
         sd = hist.std()
@@ -211,10 +240,17 @@ def make_loader(mock=False, cache=None):
                 s = fetch_fred({"DX-Y.NYB": "DTWEXBGS", "EURUSD=X": "DEXUSEU"}[arg])
         elif kind == "gld":
             s = fetch_gld()
+        elif kind == "gpr":
+            s = fetch_gpr()
+        elif kind == "fred_smooth":
+            s = fetch_fred(arg).rolling(7, min_periods=5).mean().dropna()
         elif kind == "cot":
             s = fetch_cot()
         elif arg == "gold":
             s = fetch_gold()
+        elif arg == "trend6m":
+            g = get(("derived", "gold"))
+            s = (g / g.rolling(126, min_periods=100).mean() - 1).dropna() * 100
         elif arg == "gold_eur":
             gold = get(("derived", "gold"))
             eur = get(("yahoo", "EURUSD=X"))  # USD per EUR
