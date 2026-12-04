@@ -78,6 +78,8 @@
     </table>
   </div>
 
+  <div id="swingWrap"></div>
+
   <div id="sentWrap"></div>
 
   <div id="intraWrap"></div>
@@ -475,6 +477,30 @@ async function startIntraday() {
 }
 startIntraday();
 
+async function loadSwing() {
+  const b = await fetch("swing_backtest.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!b || !b.robust || !b.robust.length) return;
+  const best = b.robust[0], t = b.today, a = best.all;
+  const fOn = t.filters[best.filter], gOn = t.triggers[best.trigger];
+  const status = fOn && gOn ? ["SETUP ACTIVE: long at next open", "var(--bull)"]
+    : fOn ? ["Uptrend on, waiting for a dip", "var(--gold)"]
+    : ["No setup: gold isn't in an uptrend", "var(--muted)"];
+  const tick = ok => ok ? `<span style="color:var(--bull)">✓</span>` : `<span style="color:var(--bear)">✗</span>`;
+  const per = Object.entries(best.periods).map(([k, v]) =>
+    `<tr><td>${esc(k)}</td><td class="s">${v.stats.trades}</td><td class="s">${v.stats.win_pct}%</td><td class="s">${v.stats.avg_pct > 0 ? "+" : ""}${v.stats.avg_pct.toFixed(2)}%</td><td class="s">${v.baseline_avg_pct > 0 ? "+" : ""}${v.baseline_avg_pct.toFixed(2)}%</td></tr>`).join("");
+  const others = b.robust.slice(1, 4).map(r => `<li>${esc(r.filter)} + ${esc(r.trigger)}, ${esc(r.exit)}: ${r.all.win_pct}% win, avg ${r.all.avg_pct.toFixed(2)}%, ${r.all.trades} trades</li>`).join("");
+  document.getElementById("swingWrap").innerHTML = `<h2>Swing setup: buy the dip in an uptrend</h2>
+    <div class="card">
+      <div style="font-weight:700;color:${status[1]}">${status[0]}</div>
+      <div class="meta" style="margin-top:4px">${tick(fOn)} ${esc(best.filter)} (200MA $${Math.round(t.sma200).toLocaleString()}) &nbsp; ${tick(gOn)} ${esc(best.trigger)} (now ${t.rsi5}) · close ${esc(t.date)}</div>
+      <div style="margin-top:10px;font-size:14px">Best tested rule: <b>${esc(best.filter)}</b> + <b>${esc(best.trigger)}</b> → buy next open, sell on the first close above the 5-day average (max 10 days).</div>
+      <div class="meta" style="margin-top:4px">Since 2000: ${a.trades} trades · ${a.win_pct}% win · avg ${a.avg_pct.toFixed(2)}% per trade · profit factor ${a.profit_factor} · avg ${a.avg_days} days · typical drawdown during trade ${a.avg_mae_pct}% (worst ${a.worst_mae_pct}%). Includes ${b.cost_pct.toFixed(2)}% costs.</div>
+      <table style="margin-top:6px"><thead><tr><th>Period</th><th class="s">Trades</th><th class="s">Win</th><th class="s">Avg</th><th class="s">Any day</th></tr></thead><tbody>${per}</tbody></table>
+      <div class="meta" style="margin-top:8px">"Any day" = buying on any day the trend filter was on, held the same way. The rule beat it in all three periods. ${b.robust.length} of ${b.all_tested} rule variants did; about 1 would by luck. Other robust variants:</div>
+      <ul class="meta" style="margin:4px 0 0;padding-left:18px">${others}</ul>
+    </div>`;
+}
+loadSwing();
 loadBacktest();
 load().catch(e => {
   document.getElementById("updated").textContent = "Couldn't load data.json";
