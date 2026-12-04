@@ -78,6 +78,8 @@
     </table>
   </div>
 
+  <div id="intraWrap"></div>
+
   <div id="taWrap"></div>
 
   <h2>Total score history</h2>
@@ -364,6 +366,101 @@ async function loadBacktest() {
       <div class="meta" style="padding:8px 0">Each year is tested with weights fitted only on earlier years. Hit rate = bullish readings followed by a rise plus bearish readings followed by a fall, vs how often gold simply rose. IC = rank correlation between score and the next move (0 = none). Past performance only.</div>
     </div>`;
 }
+
+// ---------------------------------------------------------------- live intraday TA
+// Mirrors scripts/model.py intraday_score() on Binance PAXG/USDT candles.
+const IP = {ma: [10, 20, 50], don: 20, rsi: 14, macd: [12, 26, 9], bb: 20, er: 63, med: 500, z: 500};
+const rollMean = (a, n) => a.map((_, i) => i + 1 < n ? NaN : a.slice(i + 1 - n, i + 1).reduce((x, y) => x + y, 0) / n);
+const rollStd = (a, n, minp) => a.map((_, i) => {
+  const w = a.slice(Math.max(0, i + 1 - n), i + 1).filter(v => !isNaN(v));
+  if (w.length < (minp || n)) return NaN;
+  const m = w.reduce((x, y) => x + y, 0) / w.length;
+  return Math.sqrt(w.reduce((x, y) => x + (y - m) ** 2, 0) / (w.length - 1));
+});
+const ewm = (a, alpha) => { let prev = NaN; return a.map(v => { if (isNaN(v)) return prev; prev = isNaN(prev) ? v : alpha * v + (1 - alpha) * prev; return prev; }); };
+const clip = v => Math.max(0, Math.min(10, v));
+const median = w => { const s = w.filter(v => !isNaN(v)).sort((x, y) => x - y); if (!s.length) return NaN; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+function intradayScore(p) {
+  const n = p.length, L = n - 1;
+  const [a, b, c] = IP.ma.map(k => rollMean(p, k));
+  const sg = x => x ? 1 : -1;
+  const stack = isNaN(c[L]) ? NaN : 5 + sg(p[L] > a[L]) + sg(p[L] > b[L]) + sg(p[L] > c[L]) + sg(a[L] > b[L]) + sg(b[L] > c[L]);
+  const w = p.slice(n - IP.don), hi = Math.max(...w), lo = Math.min(...w);
+  const don = clip(10 * (p[L] - lo) / (hi - lo));
+  const [f, sl, sig] = IP.macd;
+  const ef = ewm(p, 2 / (f + 1)), es = ewm(p, 2 / (sl + 1));
+  const macd = ef.map((v, i) => v - es[i]);
+  const signal = ewm(macd, 2 / (sig + 1));
+  const hist = macd.map((v, i) => v - signal[i]);
+  const hsd = rollStd(hist.slice(n - IP.z), IP.z, 200);
+  const macdSc = clip(5 + 2 * hist[L] / hsd[hsd.length - 1]);
+  const d = p.map((v, i) => i ? v - p[i - 1] : NaN);
+  const up = ewm(d.map(v => isNaN(v) ? NaN : Math.max(v, 0)), 1 / IP.rsi);
+  const dn = ewm(d.map(v => isNaN(v) ? NaN : Math.max(-v, 0)), 1 / IP.rsi);
+  const rsi = 100 - 100 / (1 + up[L] / dn[L]);
+  const bm = rollMean(p, IP.bb)[L], bsd = rollStd(p.slice(n - IP.bb), IP.bb)[IP.bb - 1];
+  const pb = (p[L] - (bm - 2 * bsd)) / (4 * bsd);
+  // efficiency ratio and its rolling median
+  const absd = d.map(Math.abs);
+  const er = p.map((v, i) => {
+    if (i < IP.er) return NaN;
+    let s = 0; for (let j = i - IP.er + 1; j <= i; j++) s += absd[j];
+    return Math.abs(v - p[i - IP.er]) / s;
+  });
+  const erMed = median(er.slice(Math.max(0, n - IP.med)));
+  const trending = er[L] > erMed;
+  const avg = xs => { const v = xs.filter(x => !isNaN(x)); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : NaN; };
+  const score = trending ? avg([stack, don, macdSc, rsi / 10]) : avg([10 - rsi / 10, clip(10 * (1 - pb))]);
+  return {score, trending, rsi, stack: stack - 5, range: don * 10, pb: pb * 100, er: er[L], price: p[L]};
+}
+
+const BINANCE = ["https://data-api.binance.vision", "https://api.binance.com"];
+async function candles(interval) {
+  for (const h of BINANCE) {
+    try {
+      const r = await fetch(`${h}/api/v3/klines?symbol=PAXGUSDT&interval=${interval}&limit=1000`, {cache: "no-store"});
+      if (!r.ok) continue;
+      const rows = await r.json();
+      return rows.slice(0, -1).map(x => parseFloat(x[4]));  // closed candles only, like the backtest
+    } catch (e) { /* next host */ }
+  }
+  return null;
+}
+let INTRA_BT = null;
+async function renderIntraday() {
+  const ivs = [["15m", "15 min"], ["1h", "1 hour"], ["4h", "4 hour"], ["1d", "Daily"]];
+  const res = await Promise.all(ivs.map(([iv]) => candles(iv).then(c => c && c.length > 300 ? intradayScore(c) : null).catch(() => null)));
+  const el = document.getElementById("intraWrap");
+  if (res.every(r => !r)) { el.innerHTML = ""; return; }
+  const btNote = iv => {
+    const h = INTRA_BT && INTRA_BT.intervals[iv] && INTRA_BT.intervals[iv].horizons;
+    if (!h) return "";
+    const r = h.next_4;
+    return `<div class="meta">Backtest, next 4 candles: IC ${r.ic_all ?? "–"} · hit ${r.zones.hit_rate_pct ?? "–"}% vs ${r.zones.base_up_rate_pct}%</div>`;
+  };
+  const rows = ivs.map(([iv, name], i) => {
+    const r = res[i];
+    if (!r) return `<tr><td class="fname">${name}</td><td colspan="2" class="muted">unavailable</td></tr>`;
+    return `<tr><td><div class="fname">${name} <span class="muted" style="font-weight:400">${r.trending ? "trending" : "ranging"}</span></div>
+        <div class="meta">RSI ${r.rsi.toFixed(0)} · MA stack ${r.stack > 0 ? "+" : ""}${r.stack} · ${r.range.toFixed(0)}% of range · %B ${r.pb.toFixed(0)}</div>${btNote(iv)}</td>
+      <td class="s">${pill(r.score)}</td><td class="s" style="width:90px"><span style="color:${color(r.score)};font-weight:600;font-size:13px">${esc(label_(r.score))}</span></td></tr>`;
+  }).join("");
+  el.innerHTML = `<h2>Live intraday technicals <span class="muted" style="text-transform:none;letter-spacing:0">(PAXG, updated ${new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})})</span></h2>
+    <div class="card" style="padding:4px 10px"><table><tbody>${rows}</tbody></table>
+    <div class="meta" style="padding:8px 0">Same indicators and trend/range switch as the daily technical score, on closed candles of PAXG, a gold-backed token that tracks spot. It trades 24/7, so weekend readings can differ from the Sunday-night futures open. Refreshes every minute.</div></div>`;
+}
+function label_(s) {
+  if (s == null || isNaN(s)) return "–";
+  return s >= 8 ? "Strong bull" : s >= 6 ? "Bullish" : s > 4 ? "Neutral" : s > 2 ? "Bearish" : "Strong bear";
+}
+async function startIntraday() {
+  INTRA_BT = await fetch("intraday_backtest.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  renderIntraday();
+  setInterval(() => { if (!document.hidden) renderIntraday(); }, 60000);
+}
+startIntraday();
+
 loadBacktest();
 load().catch(e => {
   document.getElementById("updated").textContent = "Couldn't load data.json";
