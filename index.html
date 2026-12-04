@@ -160,9 +160,11 @@ function renderPrice(price, live) {
   const vs = (p, ma) => p >= ma ? `<span style="color:var(--bull)">above</span>` : `<span style="color:var(--bear)">below</span>`;
   let tag = `<span class="muted">close ${esc(g.date)}</span>`;
   if (live) {
-    const ch = (price / g.price - 1) * 100;
-    tag = `<span style="color:var(--bull)">●</span> <span class="muted">live ${live.time} · ${esc(live.src)}</span>
-      <span style="color:${ch >= 0 ? "var(--bull)" : "var(--bear)"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</span>`;
+    tag = `<span style="color:var(--bull)">●</span> <span class="muted">live ${live.time} · ${esc(live.src)}</span>`;
+    if (g.spot_close) {
+      const ch = (price / g.spot_close - 1) * 100;
+      tag += ` <span style="color:${ch >= 0 ? "var(--bull)" : "var(--bear)"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</span> <span class="muted">since last update</span>`;
+    }
   }
   document.getElementById("price").innerHTML =
     `Gold <b>$${price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</b> ${tag}<br>` +

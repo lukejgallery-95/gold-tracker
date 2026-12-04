@@ -306,6 +306,11 @@ def main():
             "ma50": round(float(g.iloc[-50:].mean()), 2),
             "ma200": round(float(g.iloc[-200:].mean()), 2),
         }
+        try:  # spot price at update time, so the page compares spot with spot
+            r = requests.get("https://api.gold-api.com/price/XAU", headers=UA, timeout=15)
+            gold_info["spot_close"] = round(float(r.json()["price"]), 2)
+        except Exception as e:
+            print("spot close failed:", e)
     except Exception as e:
         errors.append(f"Gold price: {type(e).__name__}")
 
