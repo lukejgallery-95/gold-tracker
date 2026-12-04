@@ -68,6 +68,16 @@
   .heat td.c { border-radius: 4px; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; }
   .heat .stick { position: sticky; left: 0; z-index: 1; background: var(--panel); text-align: left; min-width: 64px; }
   .heat td.stick { font-weight: 600; font-size: 13px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+  .sc { padding: 10px 8px; text-align: center; }
+  .sc .tf { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .sc-band { border-radius: 6px; font-weight: 700; font-size: 15px; padding: 5px 2px; margin: 6px 0 4px; white-space: nowrap; }
+  .sc-num { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: -4px; }
+  @media (max-width: 600px) {
+    .sc-grid { gap: 5px; } .sc { padding: 7px 3px; }
+    .sc .tf { font-size: 10.5px; letter-spacing: .4px; } .sc-band { font-size: 11px; padding: 4px 1px; }
+    .sc-num { font-size: 18px; } .sc svg text { display: none; }
+  }
   .heat-tall table { border-collapse: separate; border-spacing: 2px; width: 100%; }
   .heat-tall th, .heat-tall td { border: 0; padding: 5px 2px; text-align: center; }
   .heat-tall th { font-size: 11px; }
@@ -171,26 +181,18 @@ function dialSVG(score) {
     <text x="${pt(9.4, r + 2)[0] - 8}" y="114" style="font-size:11px">Bull</text>
     ${needle}<circle cx="${cx}" cy="${cy}" r="7" fill="var(--gold)"/></svg>`;
 }
-let CARD_TF = "daily";
-try { CARD_TF = localStorage.getItem("cardTf") || "daily"; } catch (e) {}
 function renderScorecard(data) {
-  const k = CARD_TF, comb = (data.combined || {})[k];
-  const fund = data.totals[k], tech = data.ta ? data.ta.totals[k] : null;
-  const bg = comb == null ? "var(--line)" : comb >= 6 ? "rgba(47,179,109,.85)" : comb <= 4 ? "rgba(224,86,79,.85)" : "#3a404c";
-  const line = (n, s, bold) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 2px;border-top:1px solid var(--line)">
-    <span style="${bold ? "font-weight:700" : ""}">${n}</span><span class="pill" style="background:${pillBg(s)}">${s == null ? "–" : s.toFixed(1)}</span></div>`;
-  document.getElementById("scoreCard").innerHTML = `<div class="card" style="margin-top:18px;padding:12px">
-    <div class="tabs" id="cardTabs" style="justify-content:center">${TF.map(([t, n]) => `<button data-k="${t}" class="${t === k ? "on" : ""}">${n}</button>`).join("")}</div>
-    <div style="background:${bg};border-radius:8px;text-align:center;font-size:20px;font-weight:700;padding:8px;margin:6px 0 10px">${esc(label_(comb))}</div>
-    ${dialSVG(comb)}
-    <div style="text-align:center;font-size:26px;font-weight:700;color:${color(comb)};margin:-2px 0 8px;font-variant-numeric:tabular-nums">${comb == null ? "–" : comb.toFixed(1)}</div>
-    ${line("Combined score", comb, true)}${line("Fundamental score", fund)}${line("Technical score", tech)}
-    <div class="meta" style="padding-top:6px">${TF.find(([t]) => t === k)[1]} edge: ${esc(TF_SUB[k])} · 0 bearish · 5 neutral · 10 bullish</div>
-  </div>`;
-  document.querySelectorAll("#cardTabs button").forEach(b => b.onclick = () => {
-    CARD_TF = b.dataset.k; try { localStorage.setItem("cardTf", CARD_TF); } catch (e) {}
-    renderScorecard(data);
-  });
+  const comb = data.combined || {};
+  const bg = s => s == null ? "var(--line)" : s >= 6 ? "rgba(47,179,109,.85)" : s <= 4 ? "rgba(224,86,79,.85)" : "#3a404c";
+  document.getElementById("scoreCard").innerHTML = `<div class="sc-grid">${TF.map(([k, n]) => {
+    const s = comb[k];
+    return `<div class="card sc">
+      <div class="tf">${n}</div>
+      <div class="sc-band" style="background:${bg(s)}">${esc(label_(s))}</div>
+      ${dialSVG(s)}
+      <div class="sc-num" style="color:${color(s)}">${s == null ? "–" : s.toFixed(1)}</div>
+    </div>`;
+  }).join("")}</div>`;
 }
 
 function gaugeSVG(score) {
