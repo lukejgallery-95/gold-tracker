@@ -68,6 +68,14 @@
   .heat td.c { border-radius: 4px; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; }
   .heat .stick { position: sticky; left: 0; z-index: 1; background: var(--panel); text-align: left; min-width: 64px; }
   .heat td.stick { font-weight: 600; font-size: 13px; }
+  .heat-tall { display: none; }
+  .heat-tall table { border-collapse: separate; border-spacing: 2px; width: 100%; }
+  .heat-tall th, .heat-tall td { border: 0; padding: 5px 2px; text-align: center; }
+  .heat-tall th { font-size: 11px; }
+  .heat-tall td.n { text-align: left; font-size: 13px; padding-left: 4px; }
+  .heat-tall td.c { border-radius: 4px; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; width: 17%; }
+  .heat-tall tr.grp th { text-align: left; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; padding: 10px 4px 2px; }
+  @media (max-width: 700px) { .heat-wide { display: none; } .heat-tall { display: block; } }
   @media (max-width: 600px) {
     .card { padding: 10px 6px; }
     td.s, th.s { width: 40px; padding: 10px 1px; } .pill { min-width: 34px; font-size: 12.5px; }
@@ -345,10 +353,20 @@ function renderHeatmap(data) {
       const inp = inputs[id], s = inp.scores[k], on = inp.inUse(k);
       return `<td class="c" title="${esc(inp.name)}" style="background:${pillBg(s)};${on ? "" : "opacity:.3"}">${s == null ? "–" : s.toFixed(1)}</td>`;
     }).join("")).join("")}</tr>`).join("");
+  // phone layout: inputs down the side, timeframes across
+  const cell = (s, on) => `<td class="c" style="background:${pillBg(s)};${on === false ? "opacity:.3" : ""}">${s == null ? "–" : s.toFixed(1)}</td>`;
+  const vrows = `<tr class="grp"><th colspan="5">Output</th></tr>
+    <tr><td class="n" style="font-weight:700">Score</td>${TF.map(([k]) => cell(comb[k])).join("")}</tr>
+    <tr><td class="n">Bias</td>${TF.map(([k]) => `<td style="color:${color(comb[k])};font-size:11px;font-weight:600">${esc(label_(comb[k]))}</td>`).join("")}</tr>` +
+    live.map(([g, c]) => `<tr class="grp"><th colspan="5">${g}</th></tr>` + c.map(([id, s]) => {
+      const inp = inputs[id];
+      return `<tr><td class="n">${esc(s)}</td>${TF.map(([k]) => cell(inp.scores[k], inp.inUse(k))).join("")}</tr>`;
+    }).join("")).join("");
   document.getElementById("heatWrap").innerHTML = `<h2>Inputs heatmap</h2>
     <div class="card" style="padding:6px">
-      <div class="heat"><table><thead>${grp}${head}</thead><tbody>${body}</tbody></table></div>
-      <div class="meta" style="padding:6px 4px 2px">Swipe sideways for all inputs. Score = combined fundamental + technical. Faded = not in that timeframe's score.</div>
+      <div class="heat heat-wide"><table><thead>${grp}${head}</thead><tbody>${body}</tbody></table></div>
+      <div class="heat-tall"><table><thead><tr><th></th>${TF.map(([, n]) => `<th>${n[0]}</th>`).join("")}</tr></thead><tbody>${vrows}</tbody></table></div>
+      <div class="meta" style="padding:6px 4px 2px">Score = combined fundamental + technical. Faded = not in that timeframe's score.</div>
     </div>`;
 }
 
