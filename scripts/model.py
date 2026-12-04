@@ -18,9 +18,10 @@ import pandas as pd
 
 LOOKBACK = 756
 MIN_HIST = 252
-TF_H = {"daily": 1, "weekly": 5, "monthly": 21}
-COT_H = {"daily": 1, "weekly": 1, "monthly": 4}
-LEVEL_WIN = {"daily": 21, "weekly": 63, "monthly": 126}
+TF_H = {"daily": 1, "weekly": 5, "monthly": 21, "yearly": 252}
+COT_H = {"daily": 1, "weekly": 1, "monthly": 4, "yearly": 52}
+ER_N = {"daily": 21, "weekly": 63, "monthly": 126, "yearly": 252}
+LEVEL_WIN = {"daily": 21, "weekly": 63, "monthly": 126, "yearly": 252}
 REGIME_WIN = 252
 REGIME_FLOOR = 0.25
 PUB_LAG = {"special": 1, "fred": 1, "fred_smooth": 1, "gpr": 2, "cot": 3, "yahoo": 0, "derived": 0, "gld": 0}
@@ -59,7 +60,7 @@ def factor_scores(raw, spec, tf, idx, level=False):
     if fid == "cot":
         sc = cot_score(s, COT_H[tf])
         if level:
-            lv = level_score(s, 1, {"daily": 4, "weekly": 13, "monthly": 26}[tf])
+            lv = level_score(s, 1, {"daily": 4, "weekly": 13, "monthly": 26, "yearly": 52}[tf])
             sc = (sc + lv) / 2
     elif kind == "seasonal":
         sc = seasonal_score(s, TF_H[tf])
@@ -131,6 +132,7 @@ TA_PARAMS = {
     "daily":   {"ma": (5, 10, 20),   "don": 10, "rsi": 5,  "macd": (6, 13, 5),   "bb": 10},
     "weekly":  {"ma": (10, 20, 50),  "don": 20, "rsi": 14, "macd": (12, 26, 9),  "bb": 20},
     "monthly": {"ma": (20, 50, 200), "don": 55, "rsi": 30, "macd": (24, 52, 18), "bb": 50},
+    "yearly":  {"ma": (50, 100, 200), "don": 252, "rsi": 60, "macd": (50, 100, 36), "bb": 100},
 }
 TA_INDICATORS = [
     ("ma_stack", "MA stack", "Price vs three moving averages and how they're stacked. Trend-following."),

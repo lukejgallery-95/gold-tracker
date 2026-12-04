@@ -100,6 +100,7 @@ def main():
 
     for tf, h in M.TF_H.items():
         fwd = gold.shift(-h) / gold - 1
+        GAP_DAYS = int(h * 1.45) + 10   # keep training labels from overlapping the test year
         sc_cache = {lv: {sp["id"]: M.factor_scores(raws[sp["id"]], sp, tf, idx, lv) for sp in specs}
                     for lv in (False, True)}
 
@@ -132,7 +133,7 @@ def main():
             scores = sc_cache[opts["level"]]
             parts = []
             for y in years:
-                train = idx < pd.Timestamp(f"{y}-01-01") - pd.Timedelta(days=35)
+                train = idx < pd.Timestamp(f"{y}-01-01") - pd.Timedelta(days=GAP_DAYS)
                 test = (idx >= pd.Timestamp(f"{y}-01-01")) & (idx < pd.Timestamp(f"{y + 1}-01-01"))
                 w = fit_weights(scores, fwd, train, tf_defaults)
                 tot = M.weighted_total(scores, w, mults if opts["regime"] else None)
@@ -158,7 +159,7 @@ def main():
                  and yrs(best) >= yrs("original"))
         if adopt:
             opts = res[best]["opts"]
-            final_w = fit_weights(sc_cache[opts["level"]], fwd, idx < idx[-1] - pd.Timedelta(days=35), tf_defaults)
+            final_w = fit_weights(sc_cache[opts["level"]], fwd, idx < idx[-1] - pd.Timedelta(days=GAP_DAYS), tf_defaults)
             model_out[tf] = {"opts": opts, "weights": dict(final_w, **rejected), "variant": best}
         else:
             model_out[tf] = {"opts": {}, "weights": dict(tf_defaults, **rejected), "variant": "original"}
@@ -181,7 +182,7 @@ def main():
             "Technical: trend set (no selection)": M.ta_total(ta_sc, ["ma_stack", "breakout", "macd", "rsi_mom"]),
             "Technical: reversion set (no selection)": M.ta_total(ta_sc, ["rsi_rev", "bb_rev"]),
         }
-        sw, _ = M.ta_regime_switch(ta_sc, gold, {"daily": 21, "weekly": 63, "monthly": 126}[tf])
+        sw, _ = M.ta_regime_switch(ta_sc, gold, M.ER_N[tf])
         groups["Technical: regime switch (trend vs range)"] = sw
         groups["Combined (fundamental + regime switch)"] = (fa + sw) / 2
         if kept:

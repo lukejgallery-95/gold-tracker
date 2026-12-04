@@ -24,7 +24,7 @@ UA = {"User-Agent": "Mozilla/5.0 (gold-fundamentals-tracker)"}
 YEARS = int(os.environ.get("HISTORY_YEARS", "5"))
 START = (datetime.now(timezone.utc) - timedelta(days=365 * YEARS)).strftime("%Y-%m-%d")
 LOOKBACK = 756          # ~3 years of daily observations for "normal" move size
-TIMEFRAMES = {"daily": 1, "weekly": 5, "monthly": 21}   # trading days
+TIMEFRAMES = {"daily": 1, "weekly": 5, "monthly": 21, "yearly": 252}   # trading days
 
 # id, name, source, direction, weight, change type, why
 FACTORS = [
@@ -305,7 +305,7 @@ def main():
             s = get(src)
             if fid == "cot":
                 # weekly data: daily & weekly both use last report, monthly = 4 reports
-                res = score_series(s, direction, kind, {"daily": 1, "weekly": 1, "monthly": 4})
+                res = score_series(s, direction, kind, {"daily": 1, "weekly": 1, "monthly": 4, "yearly": 52})
                 pct = float((s.iloc[-156:] <= s.iloc[-1]).mean())  # 3y percentile
                 adj = -1.5 if pct >= 0.9 else (1.5 if pct <= 0.1 else 0.0)
                 res = {tf: (clip_score(sc + adj), c) for tf, (sc, c) in res.items()}
@@ -381,7 +381,7 @@ def main():
     ta_out, combined = None, {}
     try:
         gold = get(("derived", "gold"))
-        ER_N = {"daily": 21, "weekly": 63, "monthly": 126}
+        ER_N = M.ER_N
         inds = {k: {"id": k, "name": n, "why": w, "scores": {}, "values": {}, "active": {}}
                 for k, n, w in M.TA_INDICATORS}
         ta_tot, regime = {}, {}
