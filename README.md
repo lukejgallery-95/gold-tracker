@@ -1,6 +1,6 @@
 # Gold Desk
 
-Gold bias dashboard: fundamentals, technicals, live intraday signals and a backtested swing setup. Scores gold drivers from 0 (bearish) to 10 (bullish) on daily, weekly and monthly timeframes, plus a weighted total. Updates itself every weekday at 22:30 UTC via GitHub Actions and is hosted free on GitHub Pages.
+Gold bias dashboard: fundamentals, technicals, live intraday signals and a backtested swing setup. Scores gold drivers from 0 (bearish) to 10 (bullish) on daily, weekly, monthly and yearly timeframes, plus a weighted total. Updates itself every weekday at 22:30 UTC via GitHub Actions and is hosted free on GitHub Pages.
 
 ## Setup (about 10 minutes)
 1. Create a new **public** repo on GitHub, e.g. `gold-tracker`.
