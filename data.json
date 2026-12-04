@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-04 17:58 UTC",
+ "updated": "2026-12-04 18:08 UTC",
  "mock": false,
  "gold": {
-  "price": 3788.2,
+  "price": 3787.5,
   "date": "2026-12-04",
-  "ma50": 3983.81,
+  "ma50": 3983.79,
   "ma200": 4383.8,
-  "spot_close": 3763.51
+  "spot_close": 3759.65
  },
  "totals": {
   "daily": 4.8,
@@ -58,17 +58,17 @@
    "direction": -1,
    "change_type": "pct",
    "note": "",
-   "value": 104.9,
+   "value": 104.911,
    "date": "2026-12-04",
    "scores": {
-    "daily": 5.7,
+    "daily": 5.6,
     "weekly": 3.0,
     "monthly": 1.2
    },
    "changes": {
-    "daily": -0.133,
-    "weekly": 0.856,
-    "monthly": 3.34
+    "daily": -0.123,
+    "weekly": 0.866,
+    "monthly": 3.35
    },
    "weights": {
     "daily": 2.0,
@@ -213,7 +213,7 @@
    "direction": 1,
    "change_type": "pct",
    "note": "",
-   "value": 3497.266,
+   "value": 3497.378,
    "date": "2026-12-04",
    "scores": {
     "daily": 5.8,
@@ -221,9 +221,9 @@
     "monthly": 3.6
    },
    "changes": {
-    "daily": 0.572,
-    "weekly": 5.43,
-    "monthly": -3.769
+    "daily": 0.575,
+    "weekly": 5.434,
+    "monthly": -3.766
    },
    "weights": {
     "daily": 0.75,
@@ -244,7 +244,7 @@
    "direction": 1,
    "change_type": "diff",
    "note": "",
-   "value": 989.295,
+   "value": 989.452,
    "date": "2026-12-04",
    "scores": {
     "daily": 6.1,
@@ -252,9 +252,9 @@
     "monthly": 3.8
    },
    "changes": {
-    "daily": 6.687,
-    "weekly": 10.209,
-    "monthly": -32.932
+    "daily": 6.844,
+    "weekly": 10.366,
+    "monthly": -32.774
    },
    "weights": {
     "daily": 1.0,
@@ -306,22 +306,146 @@
    "direction": 1,
    "change_type": "pct",
    "note": "",
-   "value": 3788.2,
+   "value": 3787.5,
    "date": "2026-12-04",
    "scores": {
-    "daily": 5.7,
+    "daily": 5.6,
     "weekly": 7.7,
     "monthly": 2.5
    },
    "changes": {
-    "daily": 0.459,
-    "weekly": 4.083,
-    "monthly": -6.992
+    "daily": 0.44,
+    "weekly": 4.064,
+    "monthly": -7.01
    },
    "weights": {
     "daily": 1.0,
     "weekly": 1.0,
     "monthly": 1.0
+   },
+   "regime_off": {
+    "daily": false,
+    "weekly": false,
+    "monthly": false
+   }
+  },
+  {
+   "id": "gpr",
+   "name": "Geopolitical risk (7-day avg)",
+   "why": "Conflict and fragmentation risk from news coverage (Caldara-Iacoviello).",
+   "weight": 1.0,
+   "direction": 1,
+   "change_type": "diff",
+   "note": "",
+   "value": 141.746,
+   "date": "2026-12-01",
+   "scores": {
+    "daily": 6.0,
+    "weekly": 4.1,
+    "monthly": 4.5
+   },
+   "changes": {
+    "daily": 4.477,
+    "weekly": -13.589,
+    "monthly": -15.162
+   },
+   "weights": {
+    "daily": 0.0,
+    "weekly": 0.0,
+    "monthly": 0.0
+   },
+   "regime_off": {
+    "daily": false,
+    "weekly": false,
+    "monthly": false
+   }
+  },
+  {
+   "id": "epu",
+   "name": "US policy uncertainty (7-day avg)",
+   "why": "Tariff, fiscal and policy chaos (Baker-Bloom-Davis index).",
+   "weight": 1.0,
+   "direction": 1,
+   "change_type": "diff",
+   "note": "",
+   "value": 380.506,
+   "date": "2026-12-03",
+   "scores": {
+    "daily": 1.6,
+    "weekly": 5.3,
+    "monthly": 1.3
+   },
+   "changes": {
+    "daily": -42.563,
+    "weekly": 11.697,
+    "monthly": -202.766
+   },
+   "weights": {
+    "daily": 0.0,
+    "weekly": 0.0,
+    "monthly": 0.0
+   },
+   "regime_off": {
+    "daily": false,
+    "weekly": false,
+    "monthly": false
+   }
+  },
+  {
+   "id": "term_premium",
+   "name": "10Y term premium",
+   "why": "Extra yield demanded for long bonds: a gauge of debt and debasement worries.",
+   "weight": 1.0,
+   "direction": 1,
+   "change_type": "diff",
+   "note": "",
+   "value": 0.873,
+   "date": "2026-11-27",
+   "scores": {
+    "daily": 7.7,
+    "weekly": 3.0,
+    "monthly": 4.0
+   },
+   "changes": {
+    "daily": 0.03,
+    "weekly": -0.06,
+    "monthly": -0.061
+   },
+   "weights": {
+    "daily": 0.0,
+    "weekly": 0.0,
+    "monthly": 0.0
+   },
+   "regime_off": {
+    "daily": false,
+    "weekly": false,
+    "monthly": false
+   }
+  },
+  {
+   "id": "trend6m",
+   "name": "6-month trend (vs 126-day avg)",
+   "why": "How far gold sits above or below its 6-month average.",
+   "weight": 1.0,
+   "direction": 1,
+   "change_type": "level",
+   "note": "",
+   "value": -9.037,
+   "date": "2026-12-04",
+   "scores": {
+    "daily": 2.8,
+    "weekly": 2.8,
+    "monthly": 2.8
+   },
+   "changes": {
+    "daily": -9.037,
+    "weekly": -9.037,
+    "monthly": -9.037
+   },
+   "weights": {
+    "daily": 0.0,
+    "weekly": 0.0,
+    "monthly": 0.0
    },
    "regime_off": {
     "daily": false,
