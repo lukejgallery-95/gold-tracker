@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Fundamentals Tracker</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --line: #262b35; --text: #e7e9ee; --muted: #8b93a3;
+    --gold: #d4a94a; --bull: #2fb36d; --bear: #e0564f; --neutral: #9aa3b2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+  h1 span { color: var(--gold); }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 28px 0 10px; font-weight: 600; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .price { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .price b { color: var(--text); font-size: 18px; }
+  .gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .gauge { text-align: center; }
+  .gauge .tf { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .gauge .num { font-size: 30px; font-weight: 700; margin-top: -8px; font-variant-numeric: tabular-nums; }
+  .gauge .lbl { font-size: 13px; font-weight: 600; }
+  .changed { font-size: 14px; }
+  .changed li { margin: 2px 0; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .6px; }
+  td.s, th.s { text-align: center; width: 64px; }
+  .pill { display: inline-block; min-width: 40px; padding: 3px 0; border-radius: 6px; font-weight: 700;
+    font-variant-numeric: tabular-nums; text-align: center; font-size: 14px; }
+  .fname { font-weight: 600; }
+  .why { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .note { color: var(--gold); font-size: 12.5px; margin-top: 2px; }
+  .meta { color: var(--muted); font-size: 12px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .warn { background: #2a1d10; border: 1px solid #5c3d14; color: #f0c27a; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 14px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .tabs button { background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 8px;
+    padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .tabs button.on { color: var(--text); border-color: var(--gold); }
+  svg text { fill: var(--muted); font-size: 11px; }
+  .legend { font-size: 12px; color: var(--muted); }
+  footer { margin-top: 32px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 600px) {
+    .gauges { gap: 8px; } .card { padding: 10px 6px; }
+    .gauge .num { font-size: 24px; } .gauge .lbl { font-size: 11.5px; }
+    td.s, th.s { width: 46px; padding: 10px 2px; } .pill { min-width: 36px; font-size: 13px; }
+    .why { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><span>Gold</span> Fundamentals Tracker</h1>
+    <div class="muted" id="updated">Loading…</div>
+  </header>
+  <div class="price" id="price"></div>
+  <div id="warn"></div>
+
+  <div class="gauges" id="gauges"></div>
+
+  <div id="changedWrap"></div>
+
+  <h2>Factor scores <span class="muted" style="text-transform:none;letter-spacing:0">(0 = bearish, 5 = neutral, 10 = bullish)</span></h2>
+  <div class="card" style="padding:4px 10px">
+    <table>
+      <thead><tr><th>Factor</th><th class="s">D</th><th class="s">W</th><th class="s">M</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <h2>Total score history</h2>
+  <div class="card">
+    <div class="tabs" id="histTabs"></div>
+    <div id="chart"></div>
+    <div class="legend" id="chartLegend"></div>
+  </div>
+
+  <footer>
+    Scores compare each factor's move over the timeframe with its normal move size over the last ~3 years.
+    Data: FRED (St. Louis Fed), Yahoo Finance, CFTC, SPDR Gold Shares. Updates once a day after the US close.
+    A bias tool, not trade signals.
+  </footer>
+</main>
+
+<script>
+const TF = [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"]];
+
+function color(s) {
+  if (s == null) return "var(--neutral)";
+  if (s >= 6) return "var(--bull)";
+  if (s <= 4) return "var(--bear)";
+  return "var(--neutral)";
+}
+function pillBg(s) {
+  if (s == null) return "transparent";
+  const t = Math.min(1, Math.abs(s - 5) / 5);
+  const a = (0.12 + 0.55 * t).toFixed(2);
+  return s >= 5 ? `rgba(47,179,109,${a})` : `rgba(224,86,79,${a})`;
+}
+function esc(x) { return String(x).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function gaugeSVG(score) {
+  const r = 52, cx = 64, cy = 62;
+  const frac = score == null ? 0 : score / 10;
+  const ang = Math.PI * (1 - frac);
+  const x = cx + r * Math.cos(ang), y = cy - r * Math.sin(ang);
+  const large = 0;
+  const arc = score == null ? "" :
+    `<path d="M ${cx - r} ${cy} A ${r} ${r} 0 ${large} 1 ${x.toFixed(2)} ${y.toFixed(2)}" stroke="${color(score)}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 128 72" width="100%" style="max-width:150px">
+    <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" stroke="var(--line)" stroke-width="10" fill="none" stroke-linecap="round"/>
+    ${arc}</svg>`;
+}
+
+function renderChart(history, tf) {
+  const pts = history.filter(h => h.totals && h.totals[tf] != null);
+  const el = document.getElementById("chart");
+  if (pts.length < 2) {
+    el.innerHTML = `<div class="muted" style="padding:20px 0">History builds up one point per day. Check back after a few updates.</div>`;
+    document.getElementById("chartLegend").textContent = "";
+    return;
+  }
+  const W = 900, H = 220, P = 28;
+  const xs = i => P + (W - 2 * P) * i / (pts.length - 1);
+  const ys = v => H - P - (H - 2 * P) * v / 10;
+  const golds = pts.map(p => p.gold).filter(v => v != null);
+  const gmin = Math.min(...golds), gmax = Math.max(...golds);
+  const gy = v => H - P - (H - 2 * P) * ((v - gmin) / ((gmax - gmin) || 1));
+  const line = pts.map((p, i) => `${i ? "L" : "M"}${xs(i).toFixed(1)},${ys(p.totals[tf]).toFixed(1)}`).join(" ");
+  const gline = pts.map((p, i) => p.gold == null ? "" : `${i ? "L" : "M"}${xs(i).toFixed(1)},${gy(p.gold).toFixed(1)}`).join(" ");
+  const grid = [0, 2, 4, 5, 6, 8, 10].map(v =>
+    `<line x1="${P}" x2="${W - P}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)" ${v === 5 ? 'stroke-dasharray="4 4"' : ""}/>
+     <text x="4" y="${ys(v) + 4}">${v}</text>`).join("");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%">
+    <rect x="${P}" y="${ys(10)}" width="${W - 2 * P}" height="${ys(6) - ys(10)}" fill="rgba(47,179,109,.06)"/>
+    <rect x="${P}" y="${ys(4)}" width="${W - 2 * P}" height="${ys(0) - ys(4)}" fill="rgba(224,86,79,.06)"/>
+    ${grid}
+    ${golds.length > 1 ? `<path d="${gline}" stroke="var(--gold)" stroke-width="1.5" fill="none" opacity=".55"/>` : ""}
+    <path d="${line}" stroke="var(--text)" stroke-width="2.2" fill="none"/>
+    <text x="${P}" y="${H - 6}">${esc(pts[0].date)}</text>
+    <text x="${W - P}" y="${H - 6}" text-anchor="end">${esc(pts[pts.length - 1].date)}</text>
+  </svg>`;
+  document.getElementById("chartLegend").innerHTML =
+    `<span style="color:var(--text)">━</span> Total score &nbsp; <span style="color:var(--gold)">━</span> Gold price (scaled)`;
+}
+
+async function load() {
+  const bust = "?t=" + Date.now();
+  const [data, history] = await Promise.all([
+    fetch("data.json" + bust).then(r => r.json()),
+    fetch("history.json" + bust).then(r => r.ok ? r.json() : []).catch(() => []),
+  ]);
+
+  document.getElementById("updated").textContent = "Updated " + data.updated;
+  if (data.gold) {
+    const g = data.gold;
+    const vs = (p, ma) => p >= ma ? `<span style="color:var(--bull)">above</span>` : `<span style="color:var(--bear)">below</span>`;
+    document.getElementById("price").innerHTML =
+      `Gold <b>$${g.price.toLocaleString(undefined, {minimumFractionDigits: 2})}</b> · ${vs(g.price, g.ma50)} 50D MA · ${vs(g.price, g.ma200)} 200D MA`;
+  }
+  const warns = [];
+  if (data.mock) warns.push("Showing test data. Real data appears after the first scheduled update runs.");
+  if (data.errors && data.errors.length) warns.push("Couldn't fetch: " + data.errors.map(esc).join(", ") + ". Totals use the remaining factors.");
+  document.getElementById("warn").innerHTML = warns.map(w => `<div class="warn">${w}</div>`).join("");
+
+  document.getElementById("gauges").innerHTML = TF.map(([k, name]) => {
+    const s = data.totals[k];
+    const prev = data.previous && data.previous.totals ? data.previous.totals[k] : null;
+    let delta = "";
+    if (s != null && prev != null && Math.abs(s - prev) >= 0.1) {
+      const d = s - prev;
+      delta = `<div class="muted">${d > 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(1)} vs ${esc(data.previous.date)}</div>`;
+    }
+    return `<div class="card gauge">
+      <div class="tf">${name}</div>
+      ${gaugeSVG(s)}
+      <div class="num" style="color:${color(s)}">${s == null ? "–" : s.toFixed(1)}</div>
+      <div class="lbl" style="color:${color(s)}">${esc(data.labels[k])}</div>
+      ${delta}
+    </div>`;
+  }).join("");
+
+  if (data.what_changed && data.what_changed.length) {
+    document.getElementById("changedWrap").innerHTML = `<h2>What moved the daily score</h2>
+      <div class="card changed"><ul style="margin:0;padding-left:18px">${data.what_changed.map(c =>
+        `<li>${esc(c.name)}: <b style="color:${color(c.from)}">${c.from.toFixed(1)}</b> → <b style="color:${color(c.to)}">${c.to.toFixed(1)}</b></li>`).join("")}</ul></div>`;
+  }
+
+  const fmtChange = (f, tf) => {
+    const c = f.changes[tf];
+    if (c == null) return "";
+    const unit = f.change_type === "pct" ? "%" : "";
+    return `${tf[0].toUpperCase()} ${c > 0 ? "+" : ""}${c.toFixed(f.change_type === "pct" ? 2 : 3)}${unit}`;
+  };
+  document.getElementById("rows").innerHTML = data.factors.map(f => `<tr>
+    <td>
+      <div class="fname">${esc(f.name)} <span class="muted">×${f.weight}</span></div>
+      <div class="why">${esc(f.why)}</div>
+      ${f.note ? `<div class="note">${esc(f.note)}</div>` : ""}
+      <div class="meta">${esc(f.value)} · ${esc(f.date)} · ${TF.map(([k]) => fmtChange(f, k)).filter(Boolean).join(" · ")}</div>
+    </td>
+    ${TF.map(([k]) => {
+      const s = f.scores[k];
+      return `<td class="s"><span class="pill" style="background:${pillBg(s)}">${s == null ? "–" : s.toFixed(1)}</span></td>`;
+    }).join("")}
+  </tr>`).join("");
+
+  const tabs = document.getElementById("histTabs");
+  let current = "daily";
+  const drawTabs = () => {
+    tabs.innerHTML = TF.map(([k, n]) => `<button data-k="${k}" class="${k === current ? "on" : ""}">${n}</button>`).join("");
+    tabs.querySelectorAll("button").forEach(b => b.onclick = () => { current = b.dataset.k; drawTabs(); renderChart(history, current); });
+  };
+  drawTabs();
+  renderChart(history, current);
+}
+load().catch(e => {
+  document.getElementById("updated").textContent = "Couldn't load data.json";
+  console.error(e);
+});
+</script>
+</body>
+</html>

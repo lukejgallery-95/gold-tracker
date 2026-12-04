@@ -1,0 +1,306 @@
+"""Gold fundamentals tracker - daily data update.
+
+Pulls free data (FRED, Yahoo Finance, CFTC, SPDR), scores each factor 0-10
+(0 = very bearish for gold, 5 = neutral, 10 = very bullish) on daily, weekly
+and monthly timeframes, then writes data.json and appends to history.json.
+
+Scoring: the change over each timeframe is compared with how big that change
+normally is (z-score vs the last ~3 years). score = 5 + 2 * z * direction,
+clipped to 0-10. direction = +1 if a rise is bullish for gold, -1 if bearish.
+"""
+import io
+import json
+import math
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+
+import numpy as np
+import pandas as pd
+import requests
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UA = {"User-Agent": "Mozilla/5.0 (gold-fundamentals-tracker)"}
+START = (datetime.now(timezone.utc) - timedelta(days=365 * 5)).strftime("%Y-%m-%d")
+LOOKBACK = 756          # ~3 years of daily observations for "normal" move size
+TIMEFRAMES = {"daily": 1, "weekly": 5, "monthly": 21}   # trading days
+
+# id, name, source, direction, weight, change type, why
+FACTORS = [
+    ("real_yield", "10Y real yield (TIPS)", ("fred", "DFII10"), -1, 2.0, "diff",
+     "Gold pays no interest. Falling real yields cut the cost of holding it."),
+    ("dollar", "US dollar (broad index)", ("fred", "DTWEXBGS"), -1, 2.0, "pct",
+     "Gold is priced in dollars. A weaker dollar usually lifts gold."),
+    ("fed_path", "2Y Treasury yield (Fed path)", ("fred", "DGS2"), -1, 1.5, "diff",
+     "Falling 2Y yields mean markets expect Fed cuts."),
+    ("breakevens", "10Y inflation expectations", ("fred", "T10YIE"), 1, 1.0, "diff",
+     "Rising expected inflation boosts demand for a hedge."),
+    ("credit", "High-yield credit spreads", ("fred", "BAMLH0A0HYM2"), 1, 0.5, "diff",
+     "Widening spreads signal stress and safe-haven demand."),
+    ("vix", "VIX (equity fear)", ("fred", "VIXCLS"), 1, 0.5, "diff",
+     "Risk-off moods tend to help gold, until forced selling hits."),
+    ("gold_eur", "Gold in euros", ("derived", "gold_eur"), 1, 0.75, "pct",
+     "Gold rising in euros too means real demand, not just a weak dollar."),
+    ("etf_flows", "GLD ETF holdings (tonnes)", ("gld", None), 1, 1.0, "pct",
+     "Western investor flows into the largest gold ETF."),
+    ("cot", "COT speculator positioning", ("cot", None), 1, 1.0, "diff",
+     "Speculators adding longs is bullish, but extreme crowding is a warning."),
+    ("momentum", "Gold price momentum", ("derived", "gold"), 1, 1.0, "pct",
+     "Price confirmation: are fundamentals and price agreeing?"),
+]
+
+
+# ---------------------------------------------------------------- fetchers
+def fetch_fred(series_id):
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    if key:
+        r = requests.get(
+            "https://api.stlouisfed.org/fred/series/observations",
+            params={"series_id": series_id, "api_key": key, "file_type": "json",
+                    "observation_start": START},
+            headers=UA, timeout=30)
+        r.raise_for_status()
+        obs = r.json()["observations"]
+        s = pd.Series({o["date"]: o["value"] for o in obs})
+    else:
+        r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv",
+                         params={"id": series_id, "cosd": START}, headers=UA, timeout=30)
+        r.raise_for_status()
+        df = pd.read_csv(io.StringIO(r.text))
+        s = pd.Series(df.iloc[:, 1].values, index=df.iloc[:, 0].values)
+    s = pd.to_numeric(s, errors="coerce").dropna()
+    s.index = pd.to_datetime(s.index)
+    return s.sort_index()
+
+
+def fetch_yahoo(symbol):
+    r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
+                     params={"range": "5y", "interval": "1d"}, headers=UA, timeout=30)
+    r.raise_for_status()
+    res = r.json()["chart"]["result"][0]
+    closes = res["indicators"]["quote"][0]["close"]
+    idx = pd.to_datetime(res["timestamp"], unit="s").normalize()
+    s = pd.Series(closes, index=idx, dtype="float64").dropna()
+    return s[~s.index.duplicated(keep="last")].sort_index()
+
+
+def fetch_gold():
+    try:
+        return fetch_yahoo("GC=F")
+    except Exception as e:  # fallback: stooq spot
+        print("yahoo gold failed, trying stooq:", e)
+        r = requests.get("https://stooq.com/q/d/l/", params={"s": "xauusd", "i": "d"},
+                         headers=UA, timeout=30)
+        r.raise_for_status()
+        df = pd.read_csv(io.StringIO(r.text))
+        s = pd.Series(df["Close"].values, index=pd.to_datetime(df["Date"]))
+        return s.dropna().sort_index()
+
+
+def fetch_gld():
+    r = requests.get(
+        "https://www.spdrgoldshares.com/assets/dynamic/GLD/GLD_US_archive_EN.csv",
+        headers=UA, timeout=60)
+    r.raise_for_status()
+    lines = r.text.splitlines()
+    head = next(i for i, l in enumerate(lines) if l.lower().startswith("date"))
+    df = pd.read_csv(io.StringIO("\n".join(lines[head:])), skipinitialspace=True)
+    df.columns = [c.strip() for c in df.columns]
+    col = next(c for c in df.columns if "tonnes" in c.lower())
+    s = pd.Series(pd.to_numeric(df[col], errors="coerce").values,
+                  index=pd.to_datetime(df["Date"], errors="coerce", format="mixed"))
+    s = s[s.index.notna()].dropna()
+    s = s[s > 0]
+    return s[~s.index.duplicated(keep="last")].sort_index()
+
+
+def fetch_cot():
+    r = requests.get(
+        "https://publicreporting.cftc.gov/resource/6dca-aqww.json",
+        params={"cftc_contract_market_code": "088691",
+                "$order": "report_date_as_yyyy_mm_dd DESC", "$limit": "300"},
+        headers=UA, timeout=30)
+    r.raise_for_status()
+    rows = r.json()
+    data = {}
+    for row in rows:
+        oi = float(row["open_interest_all"])
+        net = float(row["noncomm_positions_long_all"]) - float(row["noncomm_positions_short_all"])
+        data[row["report_date_as_yyyy_mm_dd"][:10]] = 100 * net / oi
+    s = pd.Series(data)
+    s.index = pd.to_datetime(s.index)
+    return s.sort_index()  # net speculator long as % of open interest
+
+
+# ---------------------------------------------------------------- scoring
+def clip_score(x):
+    return float(round(min(10.0, max(0.0, x)), 1))
+
+
+def score_series(s, direction, kind, horizons):
+    """Return {tf: (score, change)} using z-score of the latest change."""
+    out = {}
+    for tf, h in horizons.items():
+        if len(s) <= h + 20:
+            continue
+        ch = s.pct_change(h, fill_method=None) * 100 if kind == "pct" else s.diff(h)
+        ch = ch.dropna()
+        hist = ch.iloc[-LOOKBACK:]
+        sd = hist.std()
+        last = float(ch.iloc[-1])
+        z = 0.0 if not sd or math.isnan(sd) else last / sd
+        out[tf] = (clip_score(5 + 2 * z * direction), round(last, 3))
+    return out
+
+
+def label(score):
+    if score is None:
+        return "No data"
+    if score >= 8:
+        return "Strongly bullish"
+    if score >= 6:
+        return "Bullish"
+    if score > 4:
+        return "Neutral"
+    if score > 2:
+        return "Bearish"
+    return "Strongly bearish"
+
+
+# ---------------------------------------------------------------- mock data
+def mock_series(seed, start=100.0, vol=1.0, freq="B"):
+    rng = np.random.default_rng(seed)
+    idx = pd.date_range(end=pd.Timestamp.today().normalize(), periods=1200, freq=freq)
+    return pd.Series(start + np.cumsum(rng.normal(0, vol, len(idx))), index=idx)
+
+
+# ---------------------------------------------------------------- main
+def main():
+    mock = os.environ.get("MOCK") == "1"
+    errors, cache = [], {}
+
+    def get(src):
+        kind, arg = src
+        keyname = f"{kind}:{arg}"
+        if keyname in cache:
+            return cache[keyname]
+        if mock:
+            s = mock_series(abs(hash(keyname)) % 1000,
+                            2000 if "gold" in keyname else 50,
+                            15 if "gold" in keyname else 0.5,
+                            "W-TUE" if kind == "cot" else "B")
+            if kind == "cot":
+                s = s.clip(-20, 60)
+        elif kind == "fred":
+            s = fetch_fred(arg)
+        elif kind == "gld":
+            s = fetch_gld()
+        elif kind == "cot":
+            s = fetch_cot()
+        elif arg == "gold":
+            s = fetch_gold()
+        elif arg == "gold_eur":
+            gold = get(("derived", "gold"))
+            eur = get(("fred", "DEXUSEU"))  # USD per EUR
+            df = pd.concat([gold, eur], axis=1, join="inner").dropna()
+            s = df.iloc[:, 0] / df.iloc[:, 1]
+        cache[keyname] = s
+        return s
+
+    factors_out = []
+    for fid, name, src, direction, weight, kind, why in FACTORS:
+        try:
+            s = get(src)
+            if fid == "cot":
+                # weekly data: daily & weekly both use last report, monthly = 4 reports
+                res = score_series(s, direction, kind, {"daily": 1, "weekly": 1, "monthly": 4})
+                pct = float((s.iloc[-156:] <= s.iloc[-1]).mean())  # 3y percentile
+                adj = -1.5 if pct >= 0.9 else (1.5 if pct <= 0.1 else 0.0)
+                res = {tf: (clip_score(sc + adj), c) for tf, (sc, c) in res.items()}
+                note = f"Net long {s.iloc[-1]:.1f}% of OI, {pct*100:.0f}th percentile (3y)"
+                if adj < 0:
+                    note += " - crowded long, score cut"
+                elif adj > 0:
+                    note += " - washed out, score boosted"
+            else:
+                res = score_series(s, direction, kind, TIMEFRAMES)
+                note = ""
+            factors_out.append({
+                "id": fid, "name": name, "why": why, "weight": weight,
+                "direction": direction, "change_type": kind, "note": note,
+                "value": round(float(s.iloc[-1]), 3),
+                "date": s.index[-1].strftime("%Y-%m-%d"),
+                "scores": {tf: v[0] for tf, v in res.items()},
+                "changes": {tf: v[1] for tf, v in res.items()},
+            })
+        except Exception as e:
+            print(f"[{fid}] failed: {e}", file=sys.stderr)
+            errors.append(f"{name}: {type(e).__name__}")
+
+    totals = {}
+    for tf in TIMEFRAMES:
+        num = sum(f["scores"][tf] * f["weight"] for f in factors_out if tf in f["scores"])
+        den = sum(f["weight"] for f in factors_out if tf in f["scores"])
+        totals[tf] = round(num / den, 1) if den else None
+
+    gold_info = None
+    try:
+        g = get(("derived", "gold"))
+        gold_info = {
+            "price": round(float(g.iloc[-1]), 2), "date": g.index[-1].strftime("%Y-%m-%d"),
+            "ma50": round(float(g.iloc[-50:].mean()), 2),
+            "ma200": round(float(g.iloc[-200:].mean()), 2),
+        }
+    except Exception as e:
+        errors.append(f"Gold price: {type(e).__name__}")
+
+    now = datetime.now(timezone.utc)
+    data = {
+        "updated": now.strftime("%Y-%m-%d %H:%M UTC"),
+        "mock": mock,
+        "gold": gold_info,
+        "totals": totals,
+        "labels": {tf: label(v) for tf, v in totals.items()},
+        "factors": factors_out,
+        "errors": errors,
+    }
+
+    # history: one entry per day (latest run wins)
+    hist_path = os.path.join(ROOT, "history.json")
+    try:
+        with open(hist_path) as fh:
+            history = json.load(fh)
+    except Exception:
+        history = []
+    today = now.strftime("%Y-%m-%d")
+    history = [h for h in history if h.get("date") != today]
+    history.append({
+        "date": today, "totals": totals,
+        "gold": gold_info["price"] if gold_info else None,
+        "factors": {f["id"]: f["scores"] for f in factors_out},
+    })
+    history = history[-500:]
+
+    # what changed since previous saved day
+    changes = []
+    if len(history) >= 2:
+        prev = history[-2]
+        data["previous"] = {"date": prev["date"], "totals": prev.get("totals", {})}
+        for f in factors_out:
+            p = prev.get("factors", {}).get(f["id"], {}).get("daily")
+            c = f["scores"].get("daily")
+            if p is not None and c is not None and abs(c - p) >= 0.5:
+                changes.append({"name": f["name"], "from": p, "to": c})
+        changes.sort(key=lambda x: -abs(x["to"] - x["from"]))
+    data["what_changed"] = changes[:4]
+
+    with open(os.path.join(ROOT, "data.json"), "w") as fh:
+        json.dump(data, fh, indent=1)
+    if not mock:
+        with open(hist_path, "w") as fh:
+            json.dump(history, fh, separators=(",", ":"))
+    print(json.dumps({"totals": totals, "errors": errors}, indent=1))
+
+
+if __name__ == "__main__":
+    main()
