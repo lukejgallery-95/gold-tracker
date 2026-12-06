@@ -89,6 +89,12 @@
   .heat-tall td.c { border-radius: 4px; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; width: 17%; }
   .heat-tall tr.grp th { text-align: left; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; padding: 10px 4px 2px; }
   .heat-tall tr.sep td { border-top: 1px solid var(--line); }
+  .heat-tall tr.dx { cursor: pointer; }
+  .heat-tall tr.dx td.n::after { content: " ▸"; color: var(--muted); font-size: 11px; font-weight: 400; }
+  .heat-tall tr.dx.open td.n::after { content: " ▾"; }
+  .heat-tall tr.dinfo { display: none; }
+  .heat-tall tr.dx.open + tr.dinfo { display: table-row; }
+  .heat-tall tr.dinfo td { text-align: left; font-size: 13px; line-height: 1.45; color: var(--text); background: #1d212a; border-radius: 6px; padding: 8px 10px; }
   .heat-tall tr.sep td.n { padding-top: 10px; }
   @media (max-width: 600px) {
     .card { padding: 10px 6px; }
@@ -407,6 +413,15 @@ const HEAT_GROUPS = [
   ["Positioning", ["cot", "etf_flows"]],
   ["Price", ["momentum", "trend6m", "seasonal", "valuation"]],
 ];
+const DRIVER_INFO = {
+  Rates: "Gold pays no interest, so it competes with bonds. Falling real yields and expected Fed cuts make holding gold cheaper: bullish. Rising rates: bearish. Rising inflation expectations and term premium (debt worries) help gold.",
+  Dollar: "Gold is priced in dollars, so a weaker dollar usually lifts it. Gold also rising in euros shows real demand, not just a weak dollar.",
+  Risk: "Stress and fear drive safe-haven buying. Wider credit spreads, a higher VIX, conflict and policy chaos are bullish, though panics can cause forced selling at first.",
+  Positioning: "What big money is doing: speculator futures positions (CFTC COT) and flows into the biggest gold ETF. Buying is bullish, but extreme crowding is a warning.",
+  Price: "Gold's own behaviour: momentum, distance from its 6-month average, how it usually does at this time of year, and whether it looks cheap or expensive vs real yields and the dollar.",
+  Fundamental: "Weighted total of the five groups above, using the weights each timeframe was backtested with.",
+  Technical: "Chart-based score. Uses trend indicators when gold is trending and reversion indicators when it's choppy. Breakdown in the Technicals tab.",
+};
 function renderHeatmap(data) {
   const byId = Object.fromEntries(data.factors.map(f => [f.id, f]));
   // weighted average of the inputs in use, same weights as the fundamental score
@@ -423,13 +438,16 @@ function renderHeatmap(data) {
   const ta = data.ta;
   const modes = ta ? TF.map(([k, n]) => `${n[0]} ${ta.regime[k].mode}`).join(" · ") : "";
   const cell = s => `<td class="c" style="background:${pillBg(s)}">${s == null ? "–" : s.toFixed(1)}</td>`;
-  document.getElementById("heatWrap").innerHTML = `<h2>Drivers</h2>
+  const names = Object.fromEntries(data.factors.map(f => [f.id, f.name]));
+  const info = (g, ids) => `<tr class="dinfo"><td colspan="5">${esc(DRIVER_INFO[g] || "")}${ids ? `<div class="meta" style="margin-top:4px">Inputs: ${ids.filter(i => names[i]).map(i => esc(names[i])).join(", ")}</div>` : ""}</td></tr>`;
+  const drow = (g, vals, ids, bold) => `<tr class="dx"><td class="n"${bold ? ' style="font-weight:700"' : ""}>${g}</td>${TF.map(([k]) => cell(vals[k])).join("")}</tr>${info(g, ids)}`;
+  document.getElementById("heatWrap").innerHTML = `<h2>Drivers <span class="muted" style="text-transform:none;letter-spacing:0">(tap for details)</span></h2>
     <div class="card" style="padding:6px">
       <div class="heat-tall"><table>
         <thead><tr><th></th>${TF.map(([, n]) => `<th>${n[0]}</th>`).join("")}</tr></thead>
-        <tbody>${rows.map(([g, v]) => `<tr><td class="n">${g}</td>${TF.map(([k]) => cell(v[k])).join("")}</tr>`).join("")}
-          <tr class="sep"><td class="n" style="font-weight:700">Fundamental</td>${TF.map(([k]) => cell(data.totals[k])).join("")}</tr>
-          ${ta ? `<tr><td class="n" style="font-weight:700">Technical</td>${TF.map(([k]) => cell(ta.totals[k])).join("")}</tr>` : ""}
+        <tbody>${rows.map(([g, v]) => drow(g, v, (HEAT_GROUPS.find(x => x[0] === g) || [])[1])).join("")}
+          ${drow("Fundamental", data.totals, null, true).replace('<tr class="dx">', '<tr class="dx sep">')}
+          ${ta ? drow("Technical", ta.totals, null, true) : ""}
         </tbody></table></div>
       <div class="meta" style="padding:8px 4px 2px">The dials average Fundamental and Technical. Technical mode: ${esc(modes)}.</div>
     </div>`;
@@ -658,7 +676,7 @@ document.getElementById("tabbar").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (b) { showTab(b.dataset.k); window.scrollTo(0, 0); }
 });
-document.addEventListener("click", e => { const tr = e.target.closest("tr.x"); if (tr) tr.classList.toggle("open"); });
+document.addEventListener("click", e => { const tr = e.target.closest("tr.x, tr.dx"); if (tr) tr.classList.toggle("open"); });
 showTab(location.hash.slice(1));
 
 loadSwing();
