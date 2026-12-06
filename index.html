@@ -119,6 +119,13 @@
   .tabs button.on { color: var(--text); border-color: var(--gold); }
   svg text { fill: var(--muted); font-size: 11px; }
   .legend { font-size: 12px; color: var(--muted); }
+  .bt-row { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .bt-row:last-of-type { border-bottom: 0; }
+  .bt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .bt-text { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  .bt-text b { font-weight: 700; color: var(--text); }
+  details.bt-details { margin-top: 12px; }
+  details.bt-details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 
   /* ---------- dials ---------- */
   .sc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -243,8 +250,8 @@
   </section>
 
   <section data-tab="bt">
-    <div id="swingWrap"></div>
     <div id="btWrap"></div>
+    <div id="swingWrap"></div>
   </section>
 
   <footer>
@@ -255,7 +262,7 @@
       Daily and weekly readings are context only; monthly has a small tested edge; yearly has few data points.</p>
       <p>Data: FRED (St. Louis Fed), Yahoo Finance, CFTC, Binance (PAXG). Updates once a day after the US close.</p>
     </details>
-    <div class="links">A bias tool, not trade signals or financial advice. · <a href="classic.html">Old layout</a></div>
+    <div class="links">A bias tool, not trade signals or financial advice. · <a href="about.html">About and disclaimer</a></div>
   </footer>
 </main>
 
@@ -334,18 +341,6 @@ function animateDials() {
   requestAnimationFrame(step);
 }
 
-function gaugeSVG(score) {
-  const r = 52, cx = 64, cy = 62;
-  const frac = score == null ? 0 : score / 10;
-  const ang = Math.PI * (1 - frac);
-  const x = cx + r * Math.cos(ang), y = cy - r * Math.sin(ang);
-  const large = 0;
-  const arc = score == null ? "" :
-    `<path d="M ${cx - r} ${cy} A ${r} ${r} 0 ${large} 1 ${x.toFixed(2)} ${y.toFixed(2)}" stroke="${color(score)}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
-  return `<svg viewBox="0 0 128 72" width="100%" style="max-width:150px">
-    <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" stroke="var(--line)" stroke-width="10" fill="none" stroke-linecap="round"/>
-    ${arc}</svg>`;
-}
 
 function renderChart(history, tf) {
   const pts = history.filter(h => h.totals && h.totals[tf] != null);
@@ -451,10 +446,21 @@ function startLive() {
 
 async function load() {
   const bust = "?t=" + Date.now();
-  const [data, history] = await Promise.all([
-    fetch("data.json" + bust).then(r => r.json()),
+  let [data, history] = await Promise.all([
+    fetch("data.json" + bust).then(r => r.ok ? r.json() : null).catch(() => null),
     fetch("history.json" + bust).then(r => r.ok ? r.json() : []).catch(() => []),
   ]);
+  // keep the last good copy; if today's file won't load, show that with a note
+  let stale = false;
+  if (data) { try { localStorage.setItem("lastData", JSON.stringify(data)); } catch (e) {} }
+  else {
+    try { data = JSON.parse(localStorage.getItem("lastData")); stale = !!data; } catch (e) {}
+    if (!data) {
+      document.getElementById("updated").textContent = "";
+      document.getElementById("warn").innerHTML = `<div class="warn">Couldn't load today's data. Check your connection and refresh. If it keeps happening, the daily update may have failed.</div>`;
+      return;
+    }
+  }
 
   const upd = document.getElementById("updated");
   upd.textContent = ago(data.updated); upd.title = data.updated;
@@ -466,6 +472,7 @@ async function load() {
     setInterval(() => { if (!document.hidden) loadSpark(); }, 300000);
   }
   const warns = [];
+  if (stale) warns.push("Couldn't load today's data, so this is the last reading this browser saw (" + esc(data.updated) + "). Refresh to try again.");
   if (data.mock) warns.push("Showing test data. Real data appears after the first scheduled update runs.");
   if (data.errors && data.errors.length) warns.push("Couldn't fetch: " + data.errors.map(esc).join(", ") + ". Totals use the remaining factors.");
   document.getElementById("warn").innerHTML = warns.map(w => `<div class="warn">${w}</div>`).join("");
@@ -631,21 +638,6 @@ function pill(sc, dim) {
 function renderTA(data) {
   const ta = data.ta;
   if (!ta) return;
-  const row = (name, sub, vals, cls) => `<tr class="${cls || ""}"><td><div class="fname">${name}</div>${sub ? `<div class="meta" style="font-weight:400">${sub}</div>` : ""}</td>
-    ${TF.map(([k]) => `<td class="s">${pill(vals[k])}</td>`).join("")}</tr>`;
-  const modes = TF.map(([k, n]) => `${n[0]}: ${ta.regime[k].mode}`).join(" · ");
-  const comb = data.combined || {};
-  const lbls = TF.map(([k]) => `<td class="s" style="border:0;color:${color(comb[k])};font-size:11px;font-weight:600;padding-top:0">${esc(label_(comb[k]))}</td>`).join("");
-  if (document.getElementById("summaryWrap")) document.getElementById("summaryWrap").innerHTML = `<h2>Bias by timeframe</h2>
-    <div class="card" style="padding:4px 10px"><table>
-      <thead><tr><th></th><th class="s">D</th><th class="s">W</th><th class="s">M</th><th class="s">Y</th></tr></thead>
-      <tbody>
-        ${row("Fundamental", "", data.totals)}
-        ${row("Technical", esc(modes), ta.totals)}
-        ${row("Combined", "", comb, "combined")}
-        <tr><td style="border:0"></td>${lbls}</tr>
-      </tbody></table>
-      </div>`;
 
   const fmt = (id, v) => {
     if (v == null) return "–";
@@ -674,21 +666,34 @@ async function loadBacktest() {
   const b = await fetch("backtest.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
   if (!b || !b.timeframes) return;
   const pct = v => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(2) + "%";
-  const rows = TF.map(([k, n]) => {
-    const t = b.timeframes[k], v = t.variants[t.chosen], o = t.variants.original, z = v.zones;
-    const model = t.chosen === "original" ? "original" : t.chosen;
-    return `<tr><td><div class="fname">${n}</div><div class="meta">${esc(model)} · won ${esc(v.years_positive)} yrs</div>
-        <div class="meta">IC ${v.ic ?? "–"}${t.chosen === "original" ? "" : ` (original ${o.ic ?? "–"})`}</div></td>
-      <td class="s">${z.hit_rate_pct ?? "–"}%<div class="meta">vs ${z.base_up_rate_pct}%</div></td>
-      <td class="s" style="color:var(--bull)">${pct(z.bullish && z.bullish.avg_return_pct)}</td>
-      <td class="s" style="color:var(--bear)">${pct(z.bearish && z.bearish.avg_return_pct)}</td></tr>`;
+  const NEXT = {daily: "next day", weekly: "next week", monthly: "next month", yearly: "next year"};
+  // verdict: does a bullish reading lead to a clearly better move than a bearish one?
+  const verdict = (k, z) => {
+    const bu = z.bullish ? z.bullish.avg_return_pct : null, be = z.bearish ? z.bearish.avg_return_pct : null;
+    if (bu == null || be == null) return ["Not enough data", "var(--chip)", "var(--muted)"];
+    const rel = (bu - be) / Math.max(Math.abs(bu), Math.abs(be), 1e-9);
+    if (bu <= be || rel < 0.3) return ["No clear edge", "var(--chip)", "var(--muted)"];
+    if (k === "yearly") return ["Edge, few data points", "rgba(212,169,74,.18)", "var(--gold)"];
+    return ["Small edge", "rgba(47,179,109,.18)", "var(--bull)"];
+  };
+  const sumRows = TF.map(([k, n]) => {
+    const t = b.timeframes[k], v = t.variants[t.chosen], z = v.zones, [lab, bg, fg] = verdict(k, z);
+    return `<div class="bt-row">
+      <div class="bt-head"><span class="fname">${n} fundamental score</span>
+        <span class="chip" style="background:${bg};color:${fg}">${lab}</span></div>
+      <div class="bt-text">After bullish readings gold moved <b>${pct(z.bullish && z.bullish.avg_return_pct)}</b> on average over the ${NEXT[k]},
+        after bearish readings <b>${pct(z.bearish && z.bearish.avg_return_pct)}</b>.
+        Called direction right ${z.hit_rate_pct ?? "–"}% of the time, vs ${z.base_up_rate_pct}% for simply assuming gold goes up. Positive in ${esc(v.years_positive)} years.</div>
+    </div>`;
   }).join("");
+
+  // details: fundamental / technical / combined per timeframe, with the stats people ask about
   const H = [["Fundamental", "Fundamental"], ["Technical: regime switch (trend vs range)", "Technical"],
              ["Combined (fundamental + regime switch)", "Combined"]];
-  const h2h = TF.map(([k, n]) => {
-    const c = b.timeframes[k].ta && b.timeframes[k].ta.compare;
+  const det = TF.map(([k, n]) => {
+    const t = b.timeframes[k], c = t.ta && t.ta.compare, base = t.variants[t.chosen].zones.base_up_rate_pct;
     if (!c) return "";
-    return `<tr><td colspan="4" class="fname" style="padding-top:12px">${n}</td></tr>` + H.map(([key, lab]) => {
+    return `<tr><td colspan="4" class="fname" style="padding-top:14px">${n} <span class="meta" style="font-weight:400">· gold rose ${base}% of the time</span></td></tr>` + H.map(([key, lab]) => {
       const r = c[key]; if (!r) return "";
       const z = r.zones;
       return `<tr><td><div>${lab}</div><div class="meta">IC ${r.ic ?? "–"} · 2012–21 ${r.ic_2012_21 ?? "–"} · 2022–26 ${r.ic_2022_26 ?? "–"}</div></td>
@@ -697,17 +702,18 @@ async function loadBacktest() {
         <td class="s" style="color:var(--bear)">${pct(z.bearish && z.bearish.avg_return_pct)}</td></tr>`;
     }).join("");
   }).join("");
-  const h2hHtml = h2h ? `<h2>Fundamental vs technical: backtest 2014–26</h2>
-    <div class="card" style="padding:4px 10px"><table>
-      <thead><tr><th></th><th class="s">Hit rate</th><th class="s">Avg after bullish</th><th class="s">Avg after bearish</th></tr></thead>
-      <tbody>${h2h}</tbody></table>
-      <div class="meta" style="padding:8px 0">IC above 0 in both 2012–21 and 2022–26 means a signal held up in both the rangebound and the trending regime. Only the daily technical score managed that, and only weakly.</div></div>` : "";
-  document.getElementById("btWrap").innerHTML = h2hHtml + `<h2>Backtest (walk-forward ${esc(b.oos_from.slice(0,4))}–${esc(b.period[1].slice(0,4))})</h2>
-    <div class="card" style="padding:4px 10px"><table>
-      <thead><tr><th>Score</th><th class="s">Hit rate</th><th class="s">Avg after bullish</th><th class="s">Avg after bearish</th></tr></thead>
-      <tbody>${rows}</tbody></table>
-      <div class="meta" style="padding:8px 0">Each year is tested with weights fitted only on earlier years. Hit rate = bullish readings followed by a rise plus bearish readings followed by a fall, vs how often gold simply rose. IC = rank correlation between score and the next move (0 = none). Past performance only.</div>
-    </div>`;
+
+  document.getElementById("btWrap").innerHTML = `<h2>What the backtests say <span class="muted">(${esc(b.oos_from.slice(0, 4))}–${esc(b.period[1].slice(0, 4))})</span></h2>
+    <div class="card">${sumRows}
+      <div class="meta" style="padding-top:10px">In short: the monthly score has had a small, inconsistent edge; daily and weekly are context, not signals. Past results don't guarantee future ones.</div>
+    </div>
+    <details class="bt-details card">
+      <summary>Full stats: fundamental vs technical vs combined</summary>
+      <table>
+        <thead><tr><th></th><th class="s">Hit rate</th><th class="s">Avg after bullish</th><th class="s">Avg after bearish</th></tr></thead>
+        <tbody>${det}</tbody></table>
+      <div class="meta" style="padding:8px 0">Hit rate = bullish readings followed by a rise plus bearish readings followed by a fall. IC = rank correlation between the score and the next move (0 = none); positive in both 2012–21 and 2022–26 means it held up in both a rangebound and a trending market. Each year is tested with settings fitted only on earlier years.</div>
+    </details>`;
 }
 
 // ---------------------------------------------------------------- live intraday TA
@@ -867,9 +873,12 @@ showTab(location.hash.slice(1));
 loadSwing();
 loadBacktest();
 load().catch(e => {
-  document.getElementById("updated").textContent = "Couldn't load data.json";
+  document.getElementById("updated").textContent = "";
+  document.getElementById("warn").innerHTML = `<div class="warn">Something went wrong showing today's data. Refresh to try again.</div>`;
   console.error(e);
 });
 </script>
+<!-- visitor counts: https://golddesk.goatcounter.com (free, no cookies). Change the code here if you pick another name. -->
+<script data-goatcounter="https://golddesk.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
