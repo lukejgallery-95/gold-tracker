@@ -74,6 +74,15 @@
   .heat .stick { position: sticky; left: 0; z-index: 1; background: var(--panel); text-align: left; min-width: 64px; }
   .heat td.stick { font-weight: 600; font-size: 13px; }
   .sc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .sc svg { width: 70% !important; }
+  .sc { padding: 8px 6px !important; }
+  .sc .tf { font-size: 11px; }
+  .sc-band { font-size: 12px !important; padding: 3px 2px !important; margin: 4px 0 2px !important; }
+  .sc-num { font-size: 18px !important; margin-top: -2px; }
+  @media (max-width: 600px) {
+    .sc { padding: 5px 2px !important; } .sc .tf { font-size: 9.5px; }
+    .sc-band { font-size: 9.5px !important; padding: 2px 1px !important; } .sc-num { font-size: 14px !important; }
+  }
   .sc-title { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 600; margin: 20px 0 8px; }
   .sc { padding: 10px 8px; text-align: center; }
   .sc .tf { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
