@@ -360,7 +360,7 @@ async function load() {
     const unit = f.change_type === "pct" ? "%" : "";
     return `${tf[0].toUpperCase()} ${c > 0 ? "+" : ""}${c.toFixed(f.change_type === "pct" ? 2 : 3)}${unit}`;
   };
-  document.getElementById("rows").innerHTML = data.factors.map(f => `<tr class="x">
+  document.getElementById("rows").innerHTML = totalRows(data.totals, "weighted total of the factors below") + data.factors.map(f => `<tr class="x">
     <td>
       <div class="fname">${esc(f.name)} ${f.weights && f.weights.monthly === 0 ? "" : `<span class="muted">×${f.weights ? f.weights.monthly : f.weight}</span>`}</div>
       <div class="more">
@@ -453,6 +453,12 @@ function renderHeatmap(data) {
     </div>`;
 }
 
+// bold Total row + bias labels, used at the top of the Fundamentals and Technicals tables
+function totalRows(vals, sub) {
+  return `<tr class="combined"><td style="border-bottom:0"><div class="fname" style="font-weight:700">Total</div><div class="meta" style="font-weight:400">${sub}</div></td>
+      ${TF.map(([k]) => `<td class="s" style="border-bottom:0">${pill(vals[k])}</td>`).join("")}</tr>
+    <tr><td style="padding-top:0;border-bottom:2px solid var(--line)"></td>${TF.map(([k]) => `<td class="s" style="padding-top:0;border-bottom:2px solid var(--line);color:${color(vals[k])};font-size:11px;font-weight:600">${esc(label_(vals[k]))}</td>`).join("")}</tr>`;
+}
 function pill(sc, dim) {
   return `<span class="pill" style="background:${pillBg(sc)};${dim ? "opacity:.35" : ""}">${sc == null ? "–" : sc.toFixed(1)}</span>`;
 }
@@ -494,10 +500,7 @@ function renderTA(data) {
       <div class="meta" style="padding:8px 0 2px">Volatility: avg daily move $${v.atr_usd} (${v.atr_pct}%), ${v.percentile_1y}th percentile of the last year.
       Trend indicators are used when gold is trending, reversion ones when it's choppy. Faded = not in use now.</div>
       <table><thead><tr><th>Indicator</th><th class="s">D</th><th class="s">W</th><th class="s">M</th><th class="s">Y</th></tr></thead>
-      <tbody>${rows}
-        <tr class="combined"><td style="border-bottom:0"><div class="fname" style="font-weight:700">Total</div><div class="meta" style="font-weight:400">average of the indicators in use</div></td>
-          ${TF.map(([k]) => `<td class="s" style="border-bottom:0">${pill(ta.totals[k])}</td>`).join("")}</tr>
-        <tr><td style="border:0;padding-top:0"></td>${TF.map(([k]) => `<td class="s" style="border:0;padding-top:0;color:${color(ta.totals[k])};font-size:11px;font-weight:600">${esc(label_(ta.totals[k]))}</td>`).join("")}</tr>
+      <tbody>${totalRows(ta.totals, "average of the indicators in use")}${rows}
       </tbody></table></div>`;
 }
 
