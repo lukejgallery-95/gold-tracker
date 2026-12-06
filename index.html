@@ -25,6 +25,19 @@
     color-scheme: light;
   }
 
+  /* ---------- soft gold glow behind the top of the page ---------- */
+  html { background: var(--bg); }
+  body { background:
+      radial-gradient(ellipse 70% 55% at 50% -8%, rgba(212,169,74,.16), rgba(212,169,74,.05) 45%, transparent 72%) no-repeat,
+      radial-gradient(ellipse 40% 50% at 0% 30%, rgba(212,169,74,.05), transparent 70%) no-repeat,
+      radial-gradient(ellipse 40% 50% at 100% 30%, rgba(212,169,74,.05), transparent 70%) no-repeat,
+      var(--bg) !important;
+    background-attachment: scroll; min-height: 100vh; }
+  :root[data-theme="light"] body { background:
+      radial-gradient(ellipse 70% 55% at 50% -8%, rgba(212,169,74,.20), rgba(212,169,74,.06) 45%, transparent 72%) no-repeat,
+      var(--bg) !important; }
+  main nav.tabbar { background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
   /* ---------- base type & spacing ---------- */
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font-variant-numeric: tabular-nums;
