@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Desk</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --line: #262b35; --text: #e7e9ee; --muted: #8b93a3;
+    --gold: #d4a94a; --bull: #2fb36d; --bear: #e0564f; --neutral: #9aa3b2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+  h1 span { color: var(--gold); }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 28px 0 10px; font-weight: 600; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .price { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .price b { color: var(--text); font-size: 18px; }
+  .gauges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .gauge { text-align: center; }
+  .gauge .tf { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .gauge .num { font-size: 30px; font-weight: 700; margin-top: -8px; font-variant-numeric: tabular-nums; }
+  .gauge .lbl { font-size: 13px; font-weight: 600; }
+  .changed { font-size: 14px; }
+  .changed li { margin: 2px 0; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .6px; }
+  td.s, th.s { text-align: center; width: 64px; }
+  .pill { display: inline-block; min-width: 40px; padding: 3px 0; border-radius: 6px; font-weight: 700;
+    font-variant-numeric: tabular-nums; text-align: center; font-size: 14px; }
+  .fname { font-weight: 600; }
+  .why { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .note { color: var(--gold); font-size: 12.5px; margin-top: 2px; }
+  .meta { color: var(--muted); font-size: 12px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .warn { background: #2a1d10; border: 1px solid #5c3d14; color: #f0c27a; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 14px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .tabs button { background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 8px;
+    padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .tabs button.on { color: var(--text); border-color: var(--gold); }
+  svg text { fill: var(--muted); font-size: 11px; }
+  .legend { font-size: 12px; color: var(--muted); }
+  footer { margin-top: 32px; font-size: 12px; color: var(--muted); }
+  nav.tabbar { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; gap: 4px;
+    padding: 10px 0; margin-top: 12px; border-bottom: 1px solid var(--line); }
+  nav.tabbar button { flex: 1; background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px;
+    padding: 8px 4px; border-radius: 8px; cursor: pointer; }
+  nav.tabbar button.on { color: var(--text); background: var(--panel); box-shadow: inset 0 -2px 0 var(--gold); }
+  section[data-tab] { display: none; }
+  section[data-tab].on { display: block; }
+  section > :first-child > h2:first-child, section > h2:first-child { margin-top: 18px; }
+  tr.x { cursor: pointer; }
+  tr.x .more { display: none; }
+  tr.x.open .more { display: block; }
+  tr.x .fname::after { content: " ▸"; color: var(--muted); font-size: 11px; font-weight: 400; }
+  tr.x.open .fname::after { content: " ▾"; }
+  .combined td { font-weight: 700; }
+  .heat { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .heat table { border-collapse: separate; border-spacing: 2px; width: max-content; }
+  .heat th, .heat td { padding: 7px 4px; text-align: center; border: 0; min-width: 46px; }
+  .heat th { font-size: 10.5px; line-height: 1.2; max-width: 58px; vertical-align: bottom; text-transform: none; letter-spacing: 0; }
+  .heat tr.grp th { font-size: 11px; color: var(--text); background: #222733; border-radius: 4px; padding: 4px; }
+  .heat td.c { border-radius: 4px; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .heat .stick { position: sticky; left: 0; z-index: 1; background: var(--panel); text-align: left; min-width: 64px; }
+  .heat td.stick { font-weight: 600; font-size: 13px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+  .sc { padding: 10px 8px; text-align: center; }
+  .sc .tf { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .sc-band { border-radius: 6px; font-weight: 700; font-size: 15px; padding: 5px 2px; margin: 6px 0 4px; white-space: nowrap; }
+  .sc-num { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: -4px; }
+  @media (max-width: 600px) {
+    .sc-grid { gap: 5px; } .sc { padding: 7px 3px; }
+    .sc .tf { font-size: 10.5px; letter-spacing: .4px; } .sc-band { font-size: 11px; padding: 4px 1px; }
+    .sc-num { font-size: 18px; } .sc svg text { display: none; }
+  }
+  .heat-tall table { border-collapse: separate; border-spacing: 2px; width: 100%; }
+  .heat-tall th, .heat-tall td { border: 0; padding: 5px 2px; text-align: center; }
+  .heat-tall th { font-size: 11px; }
+  .heat-tall td.n { text-align: left; font-size: 13px; padding-left: 4px; }
+  .heat-tall td.c { border-radius: 4px; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; width: 17%; }
+  .heat-tall tr.grp th { text-align: left; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; padding: 10px 4px 2px; }
+  .heat-tall tr.sep td { border-top: 1px solid var(--line); padding-top: 7px; }
+  @media (max-width: 600px) {
+    .card { padding: 10px 6px; }
+    td.s, th.s { width: 40px; padding: 10px 1px; } .pill { min-width: 34px; font-size: 12.5px; }
+    nav.tabbar button { font-size: 12.5px; padding: 8px 2px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><span>Gold</span> Desk</h1>
+    <div class="muted" id="updated">Loading…</div>
+  </header>
+  <div class="price" id="price"></div>
+  <div id="warn"></div>
+
+  <nav class="tabbar" id="tabbar"></nav>
+
+  <section data-tab="overview">
+    <div id="scoreCard"></div>
+    <div id="summaryWrap"></div>
+    <div id="heatWrap"></div>
+    <div id="swingStatus"></div>
+    <div id="intraWrap"></div>
+  </section>
+
+  <section data-tab="fund">
+    <div id="changedWrap"></div>
+    <h2>Factor scores <span class="muted" style="text-transform:none;letter-spacing:0">(0 bearish · 5 neutral · 10 bullish · tap for details)</span></h2>
+    <div class="card" style="padding:4px 10px">
+      <table>
+        <thead><tr><th>Factor</th><th class="s">D</th><th class="s">W</th><th class="s">M</th><th class="s">Y</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="sentWrap"></div>
+  </section>
+
+  <section data-tab="tech">
+    <div id="taWrap"></div>
+    <h2>Total score history</h2>
+    <div class="card">
+      <div class="tabs" id="histTabs"></div>
+      <div id="chart"></div>
+      <div class="legend" id="chartLegend"></div>
+    </div>
+  </section>
+
+  <section data-tab="bt">
+    <div id="swingWrap"></div>
+    <div id="btWrap"></div>
+  </section>
+
+  <footer>
+    Scores compare each factor's move over the timeframe with its normal move size over the last ~3 years.
+    Data: FRED (St. Louis Fed), Yahoo Finance, CFTC. Updates once a day after the US close.
+    A bias tool, not trade signals.
+  </footer>
+</main>
+
+<script>
+const TF = [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"], ["yearly", "Yearly"]];
+const TF_SUB = {daily: "context only", weekly: "context only", monthly: "small edge", yearly: "few data points"};
+
+function color(s) {
+  if (s == null) return "var(--neutral)";
+  if (s >= 6) return "var(--bull)";
+  if (s <= 4) return "var(--bear)";
+  return "var(--neutral)";
+}
+function pillBg(s) {
+  if (s == null) return "transparent";
+  const t = Math.min(1, Math.abs(s - 5) / 5);
+  const a = (0.12 + 0.55 * t).toFixed(2);
+  return s >= 5 ? `rgba(47,179,109,${a})` : `rgba(224,86,79,${a})`;
+}
+function esc(x) { return String(x).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+// ---------------------------------------------------------------- scorecard (dial + bias banner)
+function dialSVG(score) {
+  const cx = 100, cy = 100, r = 78;
+  const pt = (s, rr) => { const a = Math.PI * (1 - s / 10); return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
+  const arc = (a, b, col) => { const [x1, y1] = pt(a, r), [x2, y2] = pt(b, r);
+    return `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)}" stroke="${col}" stroke-width="14" fill="none"/>`; };
+  const ticks = [0, 2, 4, 5, 6, 8, 10].map(s => { const [x1, y1] = pt(s, r - 11), [x2, y2] = pt(s, r - 18);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--muted)" stroke-width="${s === 5 ? 2 : 1}"/>`; }).join("");
+  const needle = score == null ? "" : (() => { const [x, y] = pt(Math.max(0, Math.min(10, score)), r - 14);
+    return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--text)" stroke-width="3.5" stroke-linecap="round"/>`; })();
+  return `<svg viewBox="0 -14 200 132" width="100%" style="max-width:260px;display:block;margin:0 auto">
+    ${arc(0, 2, "rgba(224,86,79,.95)")}${arc(2, 4, "rgba(224,86,79,.5)")}${arc(4, 6, "#3a404c")}${arc(6, 8, "rgba(47,179,109,.5)")}${arc(8, 10, "rgba(47,179,109,.95)")}
+    ${ticks}
+    <text x="${pt(0.6, r + 2)[0] - 14}" y="114" style="font-size:11px">Bear</text>
+    <text x="100" y="${cy - r - 10}" text-anchor="middle" style="font-size:11px">Neutral</text>
+    <text x="${pt(9.4, r + 2)[0] - 8}" y="114" style="font-size:11px">Bull</text>
+    ${needle}<circle cx="${cx}" cy="${cy}" r="7" fill="var(--gold)"/></svg>`;
+}
+function renderScorecard(data) {
+  const comb = data.combined || {};
+  const bg = s => s == null ? "var(--line)" : s >= 6 ? "rgba(47,179,109,.85)" : s <= 4 ? "rgba(224,86,79,.85)" : "#3a404c";
+  document.getElementById("scoreCard").innerHTML = `<div class="sc-grid">${TF.map(([k, n]) => {
+    const s = comb[k];
+    return `<div class="card sc">
+      <div class="tf">${n}</div>
+      <div class="sc-band" style="background:${bg(s)}">${esc(label_(s))}</div>
+      ${dialSVG(s)}
+      <div class="sc-num" style="color:${color(s)}">${s == null ? "–" : s.toFixed(1)}</div>
+    </div>`;
+  }).join("")}</div>`;
+}
+
+function gaugeSVG(score) {
+  const r = 52, cx = 64, cy = 62;
+  const frac = score == null ? 0 : score / 10;
+  const ang = Math.PI * (1 - frac);
+  const x = cx + r * Math.cos(ang), y = cy - r * Math.sin(ang);
+  const large = 0;
+  const arc = score == null ? "" :
+    `<path d="M ${cx - r} ${cy} A ${r} ${r} 0 ${large} 1 ${x.toFixed(2)} ${y.toFixed(2)}" stroke="${color(score)}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 128 72" width="100%" style="max-width:150px">
+    <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" stroke="var(--line)" stroke-width="10" fill="none" stroke-linecap="round"/>
+    ${arc}</svg>`;
+}
+
+function renderChart(history, tf) {
+  const pts = history.filter(h => h.totals && h.totals[tf] != null);
+  const el = document.getElementById("chart");
+  if (pts.length < 2) {
+    el.innerHTML = `<div class="muted" style="padding:20px 0">History builds up one point per day. Check back after a few updates.</div>`;
+    document.getElementById("chartLegend").textContent = "";
+    return;
+  }
+  const W = 900, H = 220, P = 28;
+  const xs = i => P + (W - 2 * P) * i / (pts.length - 1);
+  const ys = v => H - P - (H - 2 * P) * v / 10;
+  const golds = pts.map(p => p.gold).filter(v => v != null);
+  const gmin = Math.min(...golds), gmax = Math.max(...golds);
+  const gy = v => H - P - (H - 2 * P) * ((v - gmin) / ((gmax - gmin) || 1));
+  const line = pts.map((p, i) => `${i ? "L" : "M"}${xs(i).toFixed(1)},${ys(p.totals[tf]).toFixed(1)}`).join(" ");
+  const gline = pts.map((p, i) => p.gold == null ? "" : `${i ? "L" : "M"}${xs(i).toFixed(1)},${gy(p.gold).toFixed(1)}`).join(" ");
+  const grid = [0, 2, 4, 5, 6, 8, 10].map(v =>
+    `<line x1="${P}" x2="${W - P}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)" ${v === 5 ? 'stroke-dasharray="4 4"' : ""}/>
+     <text x="4" y="${ys(v) + 4}">${v}</text>`).join("");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%">
+    <rect x="${P}" y="${ys(10)}" width="${W - 2 * P}" height="${ys(6) - ys(10)}" fill="rgba(47,179,109,.06)"/>
+    <rect x="${P}" y="${ys(4)}" width="${W - 2 * P}" height="${ys(0) - ys(4)}" fill="rgba(224,86,79,.06)"/>
+    ${grid}
+    ${golds.length > 1 ? `<path d="${gline}" stroke="var(--gold)" stroke-width="1.5" fill="none" opacity=".55"/>` : ""}
+    <path d="${line}" stroke="var(--text)" stroke-width="2.2" fill="none"/>
+    <text x="${P}" y="${H - 6}">${esc(pts[0].date)}</text>
+    <text x="${W - P}" y="${H - 6}" text-anchor="end">${esc(pts[pts.length - 1].date)}</text>
+  </svg>`;
+  document.getElementById("chartLegend").innerHTML =
+    `<span style="color:var(--text)">━</span> Total score &nbsp; <span style="color:var(--gold)">━</span> Gold price (scaled)`;
+}
+
+let GOLD = null;
+function renderPrice(price, live) {
+  const g = GOLD;
+  const vs = (p, ma) => p >= ma ? `<span style="color:var(--bull)">above</span>` : `<span style="color:var(--bear)">below</span>`;
+  let tag = `<span class="muted">close ${esc(g.date)}</span>`;
+  if (live) {
+    tag = `<span style="color:var(--bull)">●</span> <span class="muted">live ${live.time} · ${esc(live.src)}</span>`;
+    if (g.spot_close) {
+      const ch = (price / g.spot_close - 1) * 100;
+      tag += ` <span style="color:${ch >= 0 ? "var(--bull)" : "var(--bear)"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</span> <span class="muted">since last update</span>`;
+    }
+  }
+  document.getElementById("price").innerHTML =
+    `Gold <b>$${price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</b> ${tag}<br>` +
+    `${vs(price, g.ma50)} 50D MA ($${Math.round(g.ma50).toLocaleString()}) · ${vs(price, g.ma200)} 200D MA ($${Math.round(g.ma200).toLocaleString()})`;
+}
+
+// free, no-key feeds tried in order; the first that answers is reused
+const LIVE_SOURCES = [
+  ["gold-api.com", "https://api.gold-api.com/price/XAU", j => j.price],
+  ["xaus.com", "https://xaus.com/api/v1/spot", j => j.spot_usd_oz],
+  ["Binance PAXG", "https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT", j => j.price],
+];
+let liveIdx = 0;
+async function fetchLive() {
+  for (let n = 0; n < LIVE_SOURCES.length; n++) {
+    const [src, url, pick] = LIVE_SOURCES[(liveIdx + n) % LIVE_SOURCES.length];
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 6000);
+      const j = await fetch(url, {signal: ctl.signal, cache: "no-store"}).then(r => r.json());
+      clearTimeout(t);
+      const p = parseFloat(pick(j));
+      if (p > 500 && p < 50000) {
+        liveIdx = (liveIdx + n) % LIVE_SOURCES.length;
+        return {price: p, src};
+      }
+    } catch (e) { /* try next source */ }
+  }
+  return null;
+}
+function startLive() {
+  const tick = async () => {
+    const r = await fetchLive();
+    if (r) renderPrice(r.price, {src: r.src, time: new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", second: "2-digit"})});
+  };
+  tick();
+  setInterval(() => { if (!document.hidden) tick(); }, 30000);
+}
+
+async function load() {
+  const bust = "?t=" + Date.now();
+  const [data, history] = await Promise.all([
+    fetch("data.json" + bust).then(r => r.json()),
+    fetch("history.json" + bust).then(r => r.ok ? r.json() : []).catch(() => []),
+  ]);
+
+  document.getElementById("updated").textContent = "Updated " + data.updated;
+  if (data.gold) {
+    GOLD = data.gold;
+    renderPrice(GOLD.price, null);
+    startLive();
+  }
+  const warns = [];
+  if (data.mock) warns.push("Showing test data. Real data appears after the first scheduled update runs.");
+  if (data.errors && data.errors.length) warns.push("Couldn't fetch: " + data.errors.map(esc).join(", ") + ". Totals use the remaining factors.");
+  document.getElementById("warn").innerHTML = warns.map(w => `<div class="warn">${w}</div>`).join("");
+
+  if (data.what_changed && data.what_changed.length) {
+    document.getElementById("changedWrap").innerHTML = `<h2>What moved the daily score</h2>
+      <div class="card changed"><ul style="margin:0;padding-left:18px">${data.what_changed.map(c =>
+        `<li>${esc(c.name)}: <b style="color:${color(c.from)}">${c.from.toFixed(1)}</b> → <b style="color:${color(c.to)}">${c.to.toFixed(1)}</b></li>`).join("")}</ul></div>`;
+  }
+
+  const fmtChange = (f, tf) => {
+    const c = f.changes[tf];
+    if (c == null) return "";
+    const unit = f.change_type === "pct" ? "%" : "";
+    return `${tf[0].toUpperCase()} ${c > 0 ? "+" : ""}${c.toFixed(f.change_type === "pct" ? 2 : 3)}${unit}`;
+  };
+  document.getElementById("rows").innerHTML = data.factors.map(f => `<tr class="x">
+    <td>
+      <div class="fname">${esc(f.name)} ${f.weights && f.weights.monthly === 0 ? "" : `<span class="muted">×${f.weights ? f.weights.monthly : f.weight}</span>`}</div>
+      <div class="more">
+      <div class="why">${esc(f.why)}</div>
+      ${f.note ? `<div class="note">${esc(f.note)}</div>` : ""}
+      ${(() => { if (!f.weights) return "";
+         const on = TF.filter(([k]) => f.weights[k] > 0).map(([, n]) => n.toLowerCase());
+         if (on.length === 3) return "";
+         return `<div class="note" style="color:var(--muted)">${on.length ? "In the " + on.join(" & ") + " score only" : "Tracked only, not in the scores"}${on.length ? " (helped in both 2011–21 and 2022–26)" : " (didn't help in both 2011–21 and 2022–26)"}</div>`; })()}
+      ${f.regime_off && Object.values(f.regime_off).some(Boolean) ? `<div class="note">Down-weighted on ${TF.filter(([k]) => f.regime_off[k]).map(([, n]) => n.toLowerCase()).join(", ")}: its link to gold has flipped over the last year</div>` : ""}
+      <div class="meta">${esc(f.value)} · ${esc(f.date)} · ${TF.map(([k]) => fmtChange(f, k)).filter(Boolean).join(" · ")}</div>
+      </div>
+    </td>
+    ${TF.map(([k]) => {
+      const s = f.scores[k];
+      return `<td class="s"><span class="pill" style="background:${pillBg(s)}">${s == null ? "–" : s.toFixed(1)}</span></td>`;
+    }).join("")}
+  </tr>`).join("");
+
+  renderTA(data);
+  renderHeatmap(data);
+  renderScorecard(data);
+  if (data.sentiment) {
+    const st = data.sentiment;
+    const ch = st.prev_long_pct == null ? "" : ` (${st.long_pct - st.prev_long_pct >= 0 ? "+" : ""}${(st.long_pct - st.prev_long_pct).toFixed(0)} pts)`;
+    document.getElementById("sentWrap").innerHTML = `<h2>Retail sentiment (Myfxbook)</h2>
+      <div class="card">
+        <div style="display:flex;height:22px;border-radius:6px;overflow:hidden;font-size:12px;font-weight:700">
+          <div style="width:${st.long_pct}%;background:rgba(47,179,109,.55);padding:3px 6px">${st.long_pct.toFixed(0)}% long${ch}</div>
+          <div style="flex:1;background:rgba(224,86,79,.55);padding:3px 6px;text-align:right">${st.short_pct.toFixed(0)}% short</div>
+        </div>
+        <div class="meta" style="margin-top:8px">Contrarian read: ${st.contrarian_score.toFixed(1)}/10 (crowded retail longs = bearish). Not in the score yet: free sources have no history, so it's being recorded daily (${st.days_recorded} day${st.days_recorded === 1 ? "" : "s"} so far) and will be backtested once there's ~6 months.</div>
+      </div>`;
+  }
+
+  const tabs = document.getElementById("histTabs");
+  let current = "daily";
+  const drawTabs = () => {
+    tabs.innerHTML = TF.map(([k, n]) => `<button data-k="${k}" class="${k === current ? "on" : ""}">${n}</button>`).join("");
+    tabs.querySelectorAll("button").forEach(b => b.onclick = () => { current = b.dataset.k; drawTabs(); renderChart(history, current); });
+  };
+  drawTabs();
+  renderChart(history, current);
+}
+// ---------------------------------------------------------------- group heatmap
+const HEAT_GROUPS = [
+  ["Rates", ["real_yield", "fed_path", "breakevens", "term_premium"]],
+  ["Dollar", ["dollar", "gold_eur"]],
+  ["Risk", ["credit", "vix", "gpr", "epu"]],
+  ["Positioning", ["cot", "etf_flows"]],
+  ["Price", ["momentum", "trend6m", "seasonal", "valuation"]],
+];
+function renderHeatmap(data) {
+  const byId = Object.fromEntries(data.factors.map(f => [f.id, f]));
+  // weighted average of the inputs in use, same weights as the fundamental score
+  const groupScore = (ids, k) => {
+    let sw = 0, s = 0;
+    ids.forEach(id => {
+      const f = byId[id]; if (!f) return;
+      const w = f.weights ? f.weights[k] : f.weight, v = f.scores[k];
+      if (w > 0 && v != null) { sw += w; s += w * v; }
+    });
+    return sw ? s / sw : null;
+  };
+  const rows = HEAT_GROUPS.map(([g, ids]) => [g, Object.fromEntries(TF.map(([k]) => [k, groupScore(ids, k)]))]);
+  if (data.ta) rows.push(["Technical", data.ta.totals]);
+  const comb = data.combined || {};
+  const cell = s => `<td class="c" style="background:${pillBg(s)}">${s == null ? "–" : s.toFixed(1)}</td>`;
+  document.getElementById("heatWrap").innerHTML = `<h2>Drivers</h2>
+    <div class="card" style="padding:6px">
+      <div class="heat-tall"><table>
+        <thead><tr><th></th>${TF.map(([, n]) => `<th>${n[0]}</th>`).join("")}</tr></thead>
+        <tbody>${rows.map(([g, v]) => `<tr><td class="n">${g}</td>${TF.map(([k]) => cell(v[k])).join("")}</tr>`).join("")}
+          <tr class="sep"><td class="n" style="font-weight:700">Combined</td>${TF.map(([k]) => cell(comb[k])).join("")}</tr>
+        </tbody></table></div>
+      <div class="meta" style="padding:6px 4px 2px">Each group is the weighted average of its inputs in use. Per-input detail is in the Fundamentals and Technicals tabs.</div>
+    </div>`;
+}
+
+function pill(sc, dim) {
+  return `<span class="pill" style="background:${pillBg(sc)};${dim ? "opacity:.35" : ""}">${sc == null ? "–" : sc.toFixed(1)}</span>`;
+}
+function renderTA(data) {
+  const ta = data.ta;
+  if (!ta) return;
+  const row = (name, sub, vals, cls) => `<tr class="${cls || ""}"><td><div class="fname">${name}</div>${sub ? `<div class="meta" style="font-weight:400">${sub}</div>` : ""}</td>
+    ${TF.map(([k]) => `<td class="s">${pill(vals[k])}</td>`).join("")}</tr>`;
+  const modes = TF.map(([k, n]) => `${n[0]}: ${ta.regime[k].mode}`).join(" · ");
+  const comb = data.combined || {};
+  const lbls = TF.map(([k]) => `<td class="s" style="border:0;color:${color(comb[k])};font-size:11px;font-weight:600;padding-top:0">${esc(label_(comb[k]))}</td>`).join("");
+  document.getElementById("summaryWrap").innerHTML = `<h2>Bias by timeframe</h2>
+    <div class="card" style="padding:4px 10px"><table>
+      <thead><tr><th></th><th class="s">D</th><th class="s">W</th><th class="s">M</th><th class="s">Y</th></tr></thead>
+      <tbody>
+        ${row("Fundamental", "", data.totals)}
+        ${row("Technical", esc(modes), ta.totals)}
+        ${row("Combined", "", comb, "combined")}
+        <tr><td style="border:0"></td>${lbls}</tr>
+      </tbody></table>
+      <div class="meta" style="padding:6px 0 8px">Edge: daily &amp; weekly context only · monthly small · yearly few data points</div></div>`;
+
+  const fmt = (id, v) => {
+    if (v == null) return "–";
+    if (id === "ma_stack") return `${v > 0 ? "+" : ""}${v} of 5`;
+    if (id === "breakout") return `${v.toFixed(0)}% of range`;
+    if (id === "macd") return `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
+    if (id === "rsi_mom" || id === "rsi_rev") return `RSI ${v.toFixed(0)}`;
+    if (id === "bb_rev") return `%B ${v.toFixed(0)}`;
+    return v;
+  };
+  const rows = ta.indicators.map(i => `<tr class="x">
+    <td><div class="fname">${esc(i.name)}</div><div class="more"><div class="why">${esc(i.why)}</div>
+      <div class="meta">${TF.map(([k]) => `${k[0].toUpperCase()} ${fmt(i.id, i.values[k])}`).join(" · ")}</div></div></td>
+    ${TF.map(([k]) => `<td class="s">${pill(i.scores[k], !i.active[k])}</td>`).join("")}</tr>`).join("");
+  const v = ta.vol;
+  document.getElementById("taWrap").innerHTML = `<h2>Technical indicators <span class="muted" style="text-transform:none;letter-spacing:0">(tap for details)</span></h2>
+    <div class="card" style="padding:4px 10px">
+      <div class="meta" style="padding:8px 0 2px">Volatility: avg daily move $${v.atr_usd} (${v.atr_pct}%), ${v.percentile_1y}th percentile of the last year.
+      Trend indicators are used when gold is trending, reversion ones when it's choppy. Faded = not in use now.</div>
+      <table><thead><tr><th>Indicator</th><th class="s">D</th><th class="s">W</th><th class="s">M</th><th class="s">Y</th></tr></thead>
+      <tbody>${rows}
+        <tr class="combined"><td style="border-bottom:0"><div class="fname" style="font-weight:700">Total</div><div class="meta" style="font-weight:400">average of the indicators in use</div></td>
+          ${TF.map(([k]) => `<td class="s" style="border-bottom:0">${pill(ta.totals[k])}</td>`).join("")}</tr>
+        <tr><td style="border:0;padding-top:0"></td>${TF.map(([k]) => `<td class="s" style="border:0;padding-top:0;color:${color(ta.totals[k])};font-size:11px;font-weight:600">${esc(label_(ta.totals[k]))}</td>`).join("")}</tr>
+      </tbody></table></div>`;
+}
+
+async function loadBacktest() {
+  const b = await fetch("backtest.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!b || !b.timeframes) return;
+  const pct = v => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+  const rows = TF.map(([k, n]) => {
+    const t = b.timeframes[k], v = t.variants[t.chosen], o = t.variants.original, z = v.zones;
+    const model = t.chosen === "original" ? "original" : t.chosen;
+    return `<tr><td><div class="fname">${n}</div><div class="meta">${esc(model)} · won ${esc(v.years_positive)} yrs</div>
+        <div class="meta">IC ${v.ic ?? "–"}${t.chosen === "original" ? "" : ` (original ${o.ic ?? "–"})`}</div></td>
+      <td class="s">${z.hit_rate_pct ?? "–"}%<div class="meta">vs ${z.base_up_rate_pct}%</div></td>
+      <td class="s" style="color:var(--bull)">${pct(z.bullish && z.bullish.avg_return_pct)}</td>
+      <td class="s" style="color:var(--bear)">${pct(z.bearish && z.bearish.avg_return_pct)}</td></tr>`;
+  }).join("");
+  const H = [["Fundamental", "Fundamental"], ["Technical: regime switch (trend vs range)", "Technical"],
+             ["Combined (fundamental + regime switch)", "Combined"]];
+  const h2h = TF.map(([k, n]) => {
+    const c = b.timeframes[k].ta && b.timeframes[k].ta.compare;
+    if (!c) return "";
+    return `<tr><td colspan="4" class="fname" style="padding-top:12px">${n}</td></tr>` + H.map(([key, lab]) => {
+      const r = c[key]; if (!r) return "";
+      const z = r.zones;
+      return `<tr><td><div>${lab}</div><div class="meta">IC ${r.ic ?? "–"} · 2012–21 ${r.ic_2012_21 ?? "–"} · 2022–26 ${r.ic_2022_26 ?? "–"}</div></td>
+        <td class="s">${z.hit_rate_pct ?? "–"}%</td>
+        <td class="s" style="color:var(--bull)">${pct(z.bullish && z.bullish.avg_return_pct)}</td>
+        <td class="s" style="color:var(--bear)">${pct(z.bearish && z.bearish.avg_return_pct)}</td></tr>`;
+    }).join("");
+  }).join("");
+  const h2hHtml = h2h ? `<h2>Fundamental vs technical: backtest 2014–26</h2>
+    <div class="card" style="padding:4px 10px"><table>
+      <thead><tr><th></th><th class="s">Hit rate</th><th class="s">Avg after bullish</th><th class="s">Avg after bearish</th></tr></thead>
+      <tbody>${h2h}</tbody></table>
+      <div class="meta" style="padding:8px 0">IC above 0 in both 2012–21 and 2022–26 means a signal held up in both the rangebound and the trending regime. Only the daily technical score managed that, and only weakly.</div></div>` : "";
+  document.getElementById("btWrap").innerHTML = h2hHtml + `<h2>Backtest (walk-forward ${esc(b.oos_from.slice(0,4))}–${esc(b.period[1].slice(0,4))})</h2>
+    <div class="card" style="padding:4px 10px"><table>
+      <thead><tr><th>Score</th><th class="s">Hit rate</th><th class="s">Avg after bullish</th><th class="s">Avg after bearish</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+      <div class="meta" style="padding:8px 0">Each year is tested with weights fitted only on earlier years. Hit rate = bullish readings followed by a rise plus bearish readings followed by a fall, vs how often gold simply rose. IC = rank correlation between score and the next move (0 = none). Past performance only.</div>
+    </div>`;
+}
+
+// ---------------------------------------------------------------- live intraday TA
+// Mirrors scripts/model.py intraday_score() on Binance PAXG/USDT candles.
+const IP = {ma: [10, 20, 50], don: 20, rsi: 14, macd: [12, 26, 9], bb: 20, er: 63, med: 500, z: 500};
+const rollMean = (a, n) => a.map((_, i) => i + 1 < n ? NaN : a.slice(i + 1 - n, i + 1).reduce((x, y) => x + y, 0) / n);
+const rollStd = (a, n, minp) => a.map((_, i) => {
+  const w = a.slice(Math.max(0, i + 1 - n), i + 1).filter(v => !isNaN(v));
+  if (w.length < (minp || n)) return NaN;
+  const m = w.reduce((x, y) => x + y, 0) / w.length;
+  return Math.sqrt(w.reduce((x, y) => x + (y - m) ** 2, 0) / (w.length - 1));
+});
+const ewm = (a, alpha) => { let prev = NaN; return a.map(v => { if (isNaN(v)) return prev; prev = isNaN(prev) ? v : alpha * v + (1 - alpha) * prev; return prev; }); };
+const clip = v => Math.max(0, Math.min(10, v));
+const median = w => { const s = w.filter(v => !isNaN(v)).sort((x, y) => x - y); if (!s.length) return NaN; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+function intradayScore(p) {
+  const n = p.length, L = n - 1;
+  const [a, b, c] = IP.ma.map(k => rollMean(p, k));
+  const sg = x => x ? 1 : -1;
+  const stack = isNaN(c[L]) ? NaN : 5 + sg(p[L] > a[L]) + sg(p[L] > b[L]) + sg(p[L] > c[L]) + sg(a[L] > b[L]) + sg(b[L] > c[L]);
+  const w = p.slice(n - IP.don), hi = Math.max(...w), lo = Math.min(...w);
+  const don = clip(10 * (p[L] - lo) / (hi - lo));
+  const [f, sl, sig] = IP.macd;
+  const ef = ewm(p, 2 / (f + 1)), es = ewm(p, 2 / (sl + 1));
+  const macd = ef.map((v, i) => v - es[i]);
+  const signal = ewm(macd, 2 / (sig + 1));
+  const hist = macd.map((v, i) => v - signal[i]);
+  const hsd = rollStd(hist.slice(n - IP.z), IP.z, 200);
+  const macdSc = clip(5 + 2 * hist[L] / hsd[hsd.length - 1]);
+  const d = p.map((v, i) => i ? v - p[i - 1] : NaN);
+  const up = ewm(d.map(v => isNaN(v) ? NaN : Math.max(v, 0)), 1 / IP.rsi);
+  const dn = ewm(d.map(v => isNaN(v) ? NaN : Math.max(-v, 0)), 1 / IP.rsi);
+  const rsi = 100 - 100 / (1 + up[L] / dn[L]);
+  const bm = rollMean(p, IP.bb)[L], bsd = rollStd(p.slice(n - IP.bb), IP.bb)[IP.bb - 1];
+  const pb = (p[L] - (bm - 2 * bsd)) / (4 * bsd);
+  // efficiency ratio and its rolling median
+  const absd = d.map(Math.abs);
+  const er = p.map((v, i) => {
+    if (i < IP.er) return NaN;
+    let s = 0; for (let j = i - IP.er + 1; j <= i; j++) s += absd[j];
+    return Math.abs(v - p[i - IP.er]) / s;
+  });
+  const erMed = median(er.slice(Math.max(0, n - IP.med)));
+  const trending = er[L] > erMed;
+  const avg = xs => { const v = xs.filter(x => !isNaN(x)); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : NaN; };
+  const score = trending ? avg([stack, don, macdSc, rsi / 10]) : avg([10 - rsi / 10, clip(10 * (1 - pb))]);
+  return {score, trending, rsi, stack: stack - 5, range: don * 10, pb: pb * 100, er: er[L], price: p[L]};
+}
+
+const BINANCE = ["https://data-api.binance.vision", "https://api.binance.com"];
+async function candles(interval) {
+  for (const h of BINANCE) {
+    try {
+      const r = await fetch(`${h}/api/v3/klines?symbol=PAXGUSDT&interval=${interval}&limit=1000`, {cache: "no-store"});
+      if (!r.ok) continue;
+      const rows = await r.json();
+      return rows.slice(0, -1).map(x => parseFloat(x[4]));  // closed candles only, like the backtest
+    } catch (e) { /* next host */ }
+  }
+  return null;
+}
+let INTRA_BT = null;
+async function renderIntraday() {
+  const ivs = [["15m", "15 min"], ["1h", "1 hour"], ["4h", "4 hour"], ["1d", "Daily"]];
+  const res = await Promise.all(ivs.map(([iv]) => candles(iv).then(c => c && c.length > 300 ? intradayScore(c) : null).catch(() => null)));
+  const el = document.getElementById("intraWrap");
+  if (res.every(r => !r)) { el.innerHTML = ""; return; }
+  const btNote = iv => {
+    const h = INTRA_BT && INTRA_BT.intervals[iv] && INTRA_BT.intervals[iv].horizons;
+    if (!h) return "";
+    const r = h.next_4;
+    return `<div class="meta">Backtest, next 4 candles: IC ${r.ic_all ?? "–"} · hit ${r.zones.hit_rate_pct ?? "–"}% vs ${r.zones.base_up_rate_pct}%</div>`;
+  };
+  const rows = ivs.map(([iv, name], i) => {
+    const r = res[i];
+    if (!r) return `<tr><td class="fname">${name}</td><td colspan="2" class="muted">unavailable</td></tr>`;
+    return `<tr class="x"><td><div class="fname">${name} <span class="muted" style="font-weight:400">${r.trending ? "trending" : "ranging"}</span></div>
+        <div class="more"><div class="meta">RSI ${r.rsi.toFixed(0)} · MA stack ${r.stack > 0 ? "+" : ""}${r.stack} · ${r.range.toFixed(0)}% of range · %B ${r.pb.toFixed(0)}</div>${btNote(iv)}</div></td>
+      <td class="s">${pill(r.score)}</td><td class="s" style="width:90px"><span style="color:${color(r.score)};font-weight:600;font-size:13px">${esc(label_(r.score))}</span></td></tr>`;
+  }).join("");
+  const open = new Set([...el.querySelectorAll("tr.x.open .fname")].map(n => n.firstChild.textContent.trim()));
+  el.innerHTML = `<h2>Live intraday <span class="muted" style="text-transform:none;letter-spacing:0">(${new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})})</span></h2>
+    <div class="card" style="padding:4px 10px"><table><tbody>${rows}</tbody></table>
+    <div class="meta" style="padding:8px 0">Technical score on closed PAXG candles (gold-backed token, trades 24/7, so weekends can differ from futures). Refreshes every minute.</div></div>`;
+  el.querySelectorAll("tr.x").forEach(tr => { if (open.has(tr.querySelector(".fname").firstChild.textContent.trim())) tr.classList.add("open"); });
+}
+function label_(s) {
+  if (s == null || isNaN(s)) return "–";
+  return s >= 8 ? "Strong bull" : s >= 6 ? "Bullish" : s > 4 ? "Neutral" : s > 2 ? "Bearish" : "Strong bear";
+}
+async function startIntraday() {
+  INTRA_BT = await fetch("intraday_backtest.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  renderIntraday();
+  setInterval(() => { if (!document.hidden) renderIntraday(); }, 60000);
+}
+startIntraday();
+
+async function loadSwing() {
+  const b = await fetch("swing_backtest.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!b || !b.robust || !b.robust.length) return;
+  const best = b.robust[0], t = b.today, a = best.all;
+  const fOn = t.filters[best.filter], gOn = t.triggers[best.trigger];
+  const status = fOn && gOn ? ["SETUP ACTIVE: long at next open", "var(--bull)"]
+    : fOn ? ["Uptrend on, waiting for a dip", "var(--gold)"]
+    : ["No setup: gold isn't in an uptrend", "var(--muted)"];
+  const tick = ok => ok ? `<span style="color:var(--bull)">✓</span>` : `<span style="color:var(--bear)">✗</span>`;
+  const per = Object.entries(best.periods).map(([k, v]) =>
+    `<tr><td>${esc(k)}</td><td class="s">${v.stats.trades}</td><td class="s">${v.stats.win_pct}%</td><td class="s">${v.stats.avg_pct > 0 ? "+" : ""}${v.stats.avg_pct.toFixed(2)}%</td><td class="s">${v.baseline_avg_pct > 0 ? "+" : ""}${v.baseline_avg_pct.toFixed(2)}%</td></tr>`).join("");
+  const others = b.robust.slice(1, 4).map(r => `<li>${esc(r.filter)} + ${esc(r.trigger)}, ${esc(r.exit)}: ${r.all.win_pct}% win, avg ${r.all.avg_pct.toFixed(2)}%, ${r.all.trades} trades</li>`).join("");
+  document.getElementById("swingStatus").innerHTML = `<h2>Swing setup</h2>
+    <div class="card">
+      <div style="font-weight:700;color:${status[1]}">${status[0]}</div>
+      <div class="meta" style="margin-top:4px">${tick(fOn)} ${esc(best.filter)} (200MA $${Math.round(t.sma200).toLocaleString()}) &nbsp; ${tick(gOn)} ${esc(best.trigger)} (now ${t.rsi5}) · close ${esc(t.date)}</div>
+    </div>`;
+  document.getElementById("swingWrap").innerHTML = `<h2>Swing rule: buy the dip in an uptrend</h2>
+    <div class="card">
+      <div style="font-size:14px">Best tested rule: <b>${esc(best.filter)}</b> + <b>${esc(best.trigger)}</b> → buy next open, sell on the first close above the 5-day average (max 10 days).</div>
+      <div class="meta" style="margin-top:4px">Since 2000: ${a.trades} trades · ${a.win_pct}% win · avg ${a.avg_pct.toFixed(2)}% per trade · profit factor ${a.profit_factor} · avg ${a.avg_days} days · typical drawdown during trade ${a.avg_mae_pct}% (worst ${a.worst_mae_pct}%). Includes ${b.cost_pct.toFixed(2)}% costs.</div>
+      <table style="margin-top:6px"><thead><tr><th>Period</th><th class="s">Trades</th><th class="s">Win</th><th class="s">Avg</th><th class="s">Any day</th></tr></thead><tbody>${per}</tbody></table>
+      <div class="meta" style="margin-top:8px">"Any day" = buying on any day the trend filter was on, held the same way. The rule beat it in all three periods. ${b.robust_count ?? b.robust.length} of ${b.all_tested} rule variants did; about 1 would by luck. Other robust variants:</div>
+      <ul class="meta" style="margin:4px 0 0;padding-left:18px">${others}</ul>
+    </div>`;
+}
+// ---------------------------------------------------------------- tabs
+const TABS = [["overview", "Overview"], ["fund", "Fundamentals"], ["tech", "Technicals"], ["bt", "Backtests"]];
+function showTab(k) {
+  if (!TABS.some(([t]) => t === k)) k = "overview";
+  document.querySelectorAll("section[data-tab]").forEach(s => s.classList.toggle("on", s.dataset.tab === k));
+  document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  window.history.replaceState(null, "", "#" + k);
+}
+document.getElementById("tabbar").innerHTML = TABS.map(([k, n]) => `<button data-k="${k}">${n}</button>`).join("");
+document.getElementById("tabbar").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) { showTab(b.dataset.k); window.scrollTo(0, 0); }
+});
+document.addEventListener("click", e => { const tr = e.target.closest("tr.x"); if (tr) tr.classList.toggle("open"); });
+showTab(location.hash.slice(1));
+
+loadSwing();
+loadBacktest();
+load().catch(e => {
+  document.getElementById("updated").textContent = "Couldn't load data.json";
+  console.error(e);
+});
+</script>
+</body>
+</html>
