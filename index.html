@@ -181,11 +181,17 @@
   .ev-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
   .ev-when { color: var(--muted); font-size: 12px; }
   .ev-soon { color: var(--gold); font-weight: 600; }
-  @media (min-width: 1600px) {
-    .layout { display: grid; grid-template-columns: 250px minmax(0, 960px) 250px; gap: 28px; justify-content: center; }
-    .layout > main { margin: 0; max-width: none; }
+  @media (min-width: 1240px) {
+    .layout { display: grid; grid-template-columns: 220px minmax(0, 960px) 220px; gap: 16px; justify-content: center; padding: 0 12px; }
+    .layout > main { margin: 0; max-width: none; padding-left: 4px; padding-right: 4px; }
     .side { display: block; position: sticky; top: 0; align-self: start; padding-top: 236px; }
+    .side .lv-row, .side .ev-row { font-size: 12.5px; }
+    .side .ev-title { font-size: 12.5px; }
     .side-inline { display: none; }
+  }
+  @media (min-width: 1600px) {
+    .layout { grid-template-columns: 250px minmax(0, 960px) 250px; gap: 28px; }
+    .side .lv-row, .side .ev-row, .side .ev-title { font-size: 13.5px; }
   }
   @media (max-width: 600px) { .side-inline { grid-template-columns: 1fr; gap: 0; } }
 
