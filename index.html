@@ -19,7 +19,12 @@
   h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 28px 0 10px; font-weight: 600; }
   .muted { color: var(--muted); font-size: 13px; }
   .price { font-size: 14px; color: var(--muted); margin-top: 6px; }
-  .price b { color: var(--text); font-size: 18px; }
+  .price b { color: var(--text); font-size: 28px; font-weight: 700; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+  .hero { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
+  .hero .price { margin-top: 0; }
+  #spark { flex: 0 0 auto; text-align: right; }
+  #spark svg { display: block; }
+  .chg { font-weight: 700; font-size: 15px; margin-left: 4px; }
   .gauges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
   .gauge { text-align: center; }
@@ -74,9 +79,8 @@
   .sc-band { border-radius: 6px; font-weight: 700; font-size: 15px; padding: 5px 2px; margin: 6px 0 4px; white-space: nowrap; }
   .sc-num { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: -4px; }
   @media (max-width: 600px) {
-    .sc-grid { gap: 5px; } .sc { padding: 7px 3px; }
-    .sc .tf { font-size: 10.5px; letter-spacing: .4px; } .sc-band { font-size: 11px; padding: 4px 1px; }
-    .sc-num { font-size: 18px; } .sc svg text { display: none; }
+    .sc-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .sc { padding: 10px 8px; }
+    .sc-band { font-size: 14px; } .sc-num { font-size: 24px; }
   }
   .heat-tall table { border-collapse: separate; border-spacing: 2px; width: 100%; }
   .heat-tall th, .heat-tall td { border: 0; padding: 5px 2px; text-align: center; }
@@ -84,7 +88,8 @@
   .heat-tall td.n { text-align: left; font-size: 13px; padding-left: 4px; }
   .heat-tall td.c { border-radius: 4px; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; width: 17%; }
   .heat-tall tr.grp th { text-align: left; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; padding: 10px 4px 2px; }
-  .heat-tall tr.sep td { border-top: 1px solid var(--line); padding-top: 7px; }
+  .heat-tall tr.sep td { border-top: 1px solid var(--line); }
+  .heat-tall tr.sep td.n { padding-top: 10px; }
   @media (max-width: 600px) {
     .card { padding: 10px 6px; }
     td.s, th.s { width: 40px; padding: 10px 1px; } .pill { min-width: 34px; font-size: 12.5px; }
@@ -98,7 +103,10 @@
     <h1><span>Gold</span> Desk</h1>
     <div class="muted" id="updated">Loading…</div>
   </header>
-  <div class="price" id="price"></div>
+  <div class="hero">
+    <div class="price" id="price"></div>
+    <div id="spark"></div>
+  </div>
   <div id="warn"></div>
 
   <nav class="tabbar" id="tabbar"></nav>
@@ -106,7 +114,6 @@
   <section data-tab="overview">
     <div id="scoreCard"></div>
     <div id="intraWrap"></div>
-    <div id="summaryWrap"></div>
     <div id="heatWrap"></div>
     <div id="swingStatus"></div>
   </section>
@@ -141,7 +148,7 @@
   <footer>
     Scores compare each factor's move over the timeframe with its normal move size over the last ~3 years.
     Data: FRED (St. Louis Fed), Yahoo Finance, CFTC. Updates once a day after the US close.
-    A bias tool, not trade signals.
+    A bias tool, not trade signals. <a href="classic.html" style="color:var(--muted)">Old layout</a>
   </footer>
 </main>
 
@@ -149,6 +156,8 @@
 const TF = [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"], ["yearly", "Yearly"]];
 const TF_SUB = {daily: "context only", weekly: "context only", monthly: "small edge", yearly: "few data points"};
 
+// one set of bands everywhere (matches the dials and the labels):
+// <=2 strong bear · 2-4 bear · 4-6 neutral · 6-8 bull · >=8 strong bull
 function color(s) {
   if (s == null) return "var(--neutral)";
   if (s >= 6) return "var(--bull)";
@@ -157,9 +166,11 @@ function color(s) {
 }
 function pillBg(s) {
   if (s == null) return "transparent";
-  const t = Math.min(1, Math.abs(s - 5) / 5);
-  const a = (0.12 + 0.55 * t).toFixed(2);
-  return s >= 5 ? `rgba(47,179,109,${a})` : `rgba(224,86,79,${a})`;
+  if (s >= 8) return "rgba(47,179,109,.78)";
+  if (s >= 6) return "rgba(47,179,109,.34)";
+  if (s <= 2) return "rgba(224,86,79,.78)";
+  if (s <= 4) return "rgba(224,86,79,.34)";
+  return "#2a303b";
 }
 function esc(x) { return String(x).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
@@ -240,20 +251,40 @@ function renderChart(history, tf) {
     `<span style="color:var(--text)">━</span> Total score &nbsp; <span style="color:var(--gold)">━</span> Gold price (scaled)`;
 }
 
-let GOLD = null;
+let GOLD = null, DAY_CHG = null, LAST_PRICE = null, LAST_LIVE = null;
+// 30-day sparkline + today's change, from PAXG daily candles (tracks spot, trades 24/7)
+async function loadSpark() {
+  for (const h of ["https://data-api.binance.vision", "https://api.binance.com"]) {
+    try {
+      const k = await fetch(`${h}/api/v3/klines?symbol=PAXGUSDT&interval=1d&limit=31`, {cache: "no-store"}).then(r => r.json());
+      const c = k.map(x => parseFloat(x[4]));
+      if (c.length < 3) continue;
+      DAY_CHG = (c[c.length - 1] / c[c.length - 2] - 1) * 100;
+      const W = 120, H = 44, lo = Math.min(...c), hi = Math.max(...c);
+      const pts = c.map((v, i) => `${(i / (c.length - 1) * W).toFixed(1)},${(H - 3 - (v - lo) / (hi - lo || 1) * (H - 6)).toFixed(1)}`);
+      const up = c[c.length - 1] >= c[0], col = up ? "var(--bull)" : "var(--bear)";
+      document.getElementById("spark").innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+        <polyline points="${pts.join(" ")}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <div class="muted" style="font-size:11px">30 days ${up ? "+" : ""}${((c[c.length - 1] / c[0] - 1) * 100).toFixed(1)}%</div>`;
+      if (LAST_PRICE != null) renderPrice(LAST_PRICE, LAST_LIVE);
+      return;
+    } catch (e) { /* next host */ }
+  }
+}
+function ago(updated) {
+  const t = Date.parse(String(updated).replace(" UTC", "Z").replace(" ", "T"));
+  if (isNaN(t)) return "Updated " + updated;
+  const h = (Date.now() - t) / 36e5;
+  return "Updated " + (h < 1 ? "under an hour ago" : h < 24 ? `${Math.floor(h)}h ago` : `${Math.floor(h / 24)} day${h >= 48 ? "s" : ""} ago`);
+}
 function renderPrice(price, live) {
+  LAST_PRICE = price; LAST_LIVE = live;
   const g = GOLD;
   const vs = (p, ma) => p >= ma ? `<span style="color:var(--bull)">above</span>` : `<span style="color:var(--bear)">below</span>`;
-  let tag = `<span class="muted">close ${esc(g.date)}</span>`;
-  if (live) {
-    tag = `<span style="color:var(--bull)">●</span> <span class="muted">live ${live.time} · ${esc(live.src)}</span>`;
-    if (g.spot_close) {
-      const ch = (price / g.spot_close - 1) * 100;
-      tag += ` <span style="color:${ch >= 0 ? "var(--bull)" : "var(--bear)"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</span> <span class="muted">since last update</span>`;
-    }
-  }
+  const tag = live ? `<span style="color:var(--bull)">●</span> live` : `close ${esc(g.date)}`;
+  const chg = DAY_CHG == null ? "" : `<span class="chg" style="color:${DAY_CHG >= 0 ? "var(--bull)" : "var(--bear)"}">${DAY_CHG >= 0 ? "+" : ""}${DAY_CHG.toFixed(2)}%</span>`;
   document.getElementById("price").innerHTML =
-    `Gold <b>$${price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</b> ${tag}<br>` +
+    `<div>Gold · ${tag}</div><div><b>$${price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</b>${chg}</div>` +
     `${vs(price, g.ma50)} 50D MA ($${Math.round(g.ma50).toLocaleString()}) · ${vs(price, g.ma200)} 200D MA ($${Math.round(g.ma200).toLocaleString()})`;
 }
 
@@ -297,11 +328,14 @@ async function load() {
     fetch("history.json" + bust).then(r => r.ok ? r.json() : []).catch(() => []),
   ]);
 
-  document.getElementById("updated").textContent = "Updated " + data.updated;
+  const upd = document.getElementById("updated");
+  upd.textContent = ago(data.updated); upd.title = data.updated;
   if (data.gold) {
     GOLD = data.gold;
     renderPrice(GOLD.price, null);
     startLive();
+    loadSpark();
+    setInterval(() => { if (!document.hidden) loadSpark(); }, 300000);
   }
   const warns = [];
   if (data.mock) warns.push("Showing test data. Real data appears after the first scheduled update runs.");
@@ -386,17 +420,18 @@ function renderHeatmap(data) {
     return sw ? s / sw : null;
   };
   const rows = HEAT_GROUPS.map(([g, ids]) => [g, Object.fromEntries(TF.map(([k]) => [k, groupScore(ids, k)]))]);
-  if (data.ta) rows.push(["Technical", data.ta.totals]);
-  const comb = data.combined || {};
+  const ta = data.ta;
+  const modes = ta ? TF.map(([k, n]) => `${n[0]} ${ta.regime[k].mode}`).join(" · ") : "";
   const cell = s => `<td class="c" style="background:${pillBg(s)}">${s == null ? "–" : s.toFixed(1)}</td>`;
   document.getElementById("heatWrap").innerHTML = `<h2>Drivers</h2>
     <div class="card" style="padding:6px">
       <div class="heat-tall"><table>
         <thead><tr><th></th>${TF.map(([, n]) => `<th>${n[0]}</th>`).join("")}</tr></thead>
         <tbody>${rows.map(([g, v]) => `<tr><td class="n">${g}</td>${TF.map(([k]) => cell(v[k])).join("")}</tr>`).join("")}
-          <tr class="sep"><td class="n" style="font-weight:700">Combined</td>${TF.map(([k]) => cell(comb[k])).join("")}</tr>
+          <tr class="sep"><td class="n" style="font-weight:700">Fundamental</td>${TF.map(([k]) => cell(data.totals[k])).join("")}</tr>
+          ${ta ? `<tr><td class="n" style="font-weight:700">Technical</td>${TF.map(([k]) => cell(ta.totals[k])).join("")}</tr>` : ""}
         </tbody></table></div>
-      <div class="meta" style="padding:6px 4px 2px">Each group is the weighted average of its inputs in use. Per-input detail is in the Fundamentals and Technicals tabs.</div>
+      <div class="meta" style="padding:8px 4px 2px">The dials average Fundamental and Technical. Technical mode: ${esc(modes)}.</div>
     </div>`;
 }
 
@@ -411,7 +446,7 @@ function renderTA(data) {
   const modes = TF.map(([k, n]) => `${n[0]}: ${ta.regime[k].mode}`).join(" · ");
   const comb = data.combined || {};
   const lbls = TF.map(([k]) => `<td class="s" style="border:0;color:${color(comb[k])};font-size:11px;font-weight:600;padding-top:0">${esc(label_(comb[k]))}</td>`).join("");
-  document.getElementById("summaryWrap").innerHTML = `<h2>Bias by timeframe</h2>
+  if (document.getElementById("summaryWrap")) document.getElementById("summaryWrap").innerHTML = `<h2>Bias by timeframe</h2>
     <div class="card" style="padding:4px 10px"><table>
       <thead><tr><th></th><th class="s">D</th><th class="s">W</th><th class="s">M</th><th class="s">Y</th></tr></thead>
       <tbody>
