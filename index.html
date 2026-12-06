@@ -158,6 +158,34 @@
   header, .hero, nav.tabbar { position: relative; z-index: 1; }
   nav.tabbar { position: sticky; }
 
+  /* ---------- side panels: key levels (left), events (right) ---------- */
+  .side { display: none; }
+  .side-inline { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .lv-row, .ev-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 7px 0;
+    border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .lv-row:last-child, .ev-row:last-child { border-bottom: 0; }
+  .lv-name { color: var(--muted); }
+  .lv-val { font-weight: 600; white-space: nowrap; }
+  .lv-dist { color: var(--muted); font-size: 11.5px; font-weight: 400; margin-left: 4px; }
+  .lv-now { margin: 2px -8px; padding: 7px 8px; border-radius: 8px; border-bottom: 0;
+    background: rgba(212,169,74,.14); }
+  .lv-now .lv-name, .lv-now .lv-val { color: var(--gold); font-weight: 700; }
+  .ev-row { display: grid; grid-template-columns: 46px 1fr; align-items: start; gap: 10px; }
+  .ev-date { text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: 3px 0; line-height: 1.15; }
+  .ev-date b { display: block; font-size: 16px; }
+  .ev-date span { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .ev-title { font-weight: 600; font-size: 13.5px; }
+  .ev-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .ev-when { color: var(--muted); font-size: 12px; }
+  .ev-soon { color: var(--gold); font-weight: 600; }
+  @media (min-width: 1600px) {
+    .layout { display: grid; grid-template-columns: 250px minmax(0, 960px) 250px; gap: 28px; justify-content: center; }
+    .layout > main { margin: 0; max-width: none; }
+    .side { display: block; position: sticky; top: 0; align-self: start; padding-top: 236px; }
+    .side-inline { display: none; }
+  }
+  @media (max-width: 600px) { .side-inline { grid-template-columns: 1fr; gap: 0; } }
+
   /* ---------- footer ---------- */
   footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
   footer details summary { cursor: pointer; color: var(--text); font-size: 13px; }
@@ -191,6 +219,8 @@
 </script>
 </head>
 <body>
+<div class="layout">
+<aside class="side" id="sideL"></aside>
 <main>
   <svg class="waves" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true">
     <defs><linearGradient id="goldLine" x1="0" x2="1">
@@ -225,6 +255,7 @@
     <div id="intraWrap"></div>
     <div id="heatWrap"></div>
     <div id="swingStatus"></div>
+    <div class="side-inline"><div id="inlineL"></div><div id="inlineR"></div></div>
   </section>
 
   <section data-tab="fund">
@@ -265,6 +296,8 @@
     <div class="links">A bias tool, not trade signals or financial advice. · <a href="about.html">About and disclaimer</a></div>
   </footer>
 </main>
+<aside class="side" id="sideR"></aside>
+</div>
 
 <script>
 const TF = [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"], ["yearly", "Yearly"]];
@@ -374,13 +407,66 @@ function renderChart(history, tf) {
     `<span style="color:var(--text)">━</span> Total score &nbsp; <span style="color:var(--gold)">━</span> Gold price (scaled)`;
 }
 
-let GOLD = null, DAY_CHG = null, LAST_PRICE = null, LAST_LIVE = null;
+let GOLD = null, DAY_CHG = null, LAST_PRICE = null, LAST_LIVE = null, KLINES = null, EVENTS = null;
+
+// ---------------------------------------------------------------- side panels
+function sideHTML(title, body) { return `<h2 style="margin-top:0">${title}</h2><div class="card" style="padding:8px 14px">${body}</div>`; }
+function putSide(which, html) {
+  document.getElementById(which === "L" ? "sideL" : "sideR").innerHTML = html;
+  document.getElementById(which === "L" ? "inlineL" : "inlineR").innerHTML = `<div style="margin-top:32px">${html}</div>`;
+}
+function renderLevels() {
+  if (!GOLD) return;
+  const price = LAST_PRICE != null ? LAST_PRICE : GOLD.price;
+  const lv = [["50-day average", GOLD.ma50], ["200-day average", GOLD.ma200]];
+  if (KLINES && KLINES.length > 30) {
+    const yr = KLINES.slice(-365), m = KLINES.slice(-21, -1);
+    lv.push(["52-week high", Math.max(...yr.map(x => x.h))], ["52-week low", Math.min(...yr.map(x => x.l))],
+            ["20-day high", Math.max(...m.map(x => x.h))], ["20-day low", Math.min(...m.map(x => x.l))]);
+  }
+  const atr = DATA && DATA.ta && DATA.ta.vol ? DATA.ta.vol.atr_usd : null;
+  if (atr) lv.push(["Typical day high", price + atr], ["Typical day low", price - atr]);
+  const money = v => "$" + Math.round(v).toLocaleString();
+  const rows = lv.filter(([, v]) => v > 0).map(([n, v]) => [n, v, false]).concat([["Gold now", price, true]])
+    .sort((a, b) => b[1] - a[1]).map(([n, v, now]) => {
+      const d = (v / price - 1) * 100;
+      return `<div class="lv-row${now ? " lv-now" : ""}"><span class="lv-name">${n}</span>
+        <span class="lv-val">${money(v)}${now ? "" : `<span class="lv-dist">${d > 0 ? "+" : ""}${d.toFixed(1)}%</span>`}</span></div>`;
+    }).join("");
+  putSide("L", sideHTML("Key levels", rows + (KLINES ? `<div class="meta" style="padding:6px 0 4px">Highs and lows from PAXG, which tracks spot. Typical day = ± average daily move.</div>` : "")));
+}
+async function loadEvents() {
+  const j = await fetch("events.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!j) return;
+  EVENTS = j; renderEvents();
+  setInterval(() => { if (!document.hidden) renderEvents(); }, 600000);
+}
+function renderEvents() {
+  if (!EVENTS) return;
+  const now = Date.now(), DOT = {fed: "var(--gold)", cpi: "var(--bear)", jobs: "var(--bull)"};
+  const up = EVENTS.events.filter(e => Date.parse(e.t) > now - 2 * 36e5).slice(0, 6);
+  const day = 864e5, today0 = new Date(); today0.setHours(0, 0, 0, 0);
+  const rows = up.map(e => {
+    const t = new Date(e.t), d0 = new Date(t); d0.setHours(0, 0, 0, 0);
+    const dd = Math.round((d0 - today0) / day);
+    const when = dd <= 0 ? "Today" : dd === 1 ? "Tomorrow" : dd < 7 ? `In ${dd} days` : "";
+    const time = t.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+    return `<div class="ev-row"><div class="ev-date"><span>${t.toLocaleDateString([], {month: "short"})}</span><b>${t.getDate()}</b></div>
+      <div><div class="ev-title"><span class="ev-dot" style="background:${DOT[e.type] || "var(--muted)"}"></span>${esc(e.title)}</div>
+      <div class="ev-when">${when ? `<span class="ev-soon">${when}</span> · ` : ""}${t.toLocaleDateString([], {weekday: "short"})} ${time} · ${esc(e.note)}</div></div></div>`;
+  }).join("");
+  const note = up.length < 3 ? `<div class="meta" style="padding:6px 0">Calendar needs updating.</div>`
+    : `<div class="meta" style="padding:6px 0 4px">Times in your time zone. These releases often move gold sharply.</div>`;
+  putSide("R", sideHTML("Upcoming events", (rows || "") + note));
+}
 // 30-day sparkline + today's change, from PAXG daily candles (tracks spot, trades 24/7)
 async function loadSpark() {
   for (const h of ["https://data-api.binance.vision", "https://api.binance.com"]) {
     try {
-      const k = await fetch(`${h}/api/v3/klines?symbol=PAXGUSDT&interval=1d&limit=31`, {cache: "no-store"}).then(r => r.json());
-      const c = k.map(x => parseFloat(x[4]));
+      const kAll = await fetch(`${h}/api/v3/klines?symbol=PAXGUSDT&interval=1d&limit=366`, {cache: "no-store"}).then(r => r.json());
+      if (!Array.isArray(kAll)) continue;
+      KLINES = kAll.map(x => ({h: parseFloat(x[2]), l: parseFloat(x[3]), c: parseFloat(x[4])}));
+      const c = KLINES.slice(-31).map(x => x.c);
       if (c.length < 3) continue;
       DAY_CHG = (c[c.length - 1] / c[c.length - 2] - 1) * 100;
       const W = 120, H = 44, lo = Math.min(...c), hi = Math.max(...c);
@@ -390,6 +476,7 @@ async function loadSpark() {
         <polyline points="${pts.join(" ")}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/></svg>
         <div class="muted" style="font-size:11px">30 days ${up ? "+" : ""}${((c[c.length - 1] / c[0] - 1) * 100).toFixed(1)}%</div>`;
       if (LAST_PRICE != null) renderPrice(LAST_PRICE, LAST_LIVE);
+      renderLevels();
       return;
     } catch (e) { /* next host */ }
   }
@@ -416,6 +503,7 @@ function ago(updated) {
 }
 function renderPrice(price, live) {
   LAST_PRICE = price; LAST_LIVE = live;
+  setTimeout(renderLevels, 0);
   const g = GOLD;
   const vs = (p, ma) => p >= ma ? `<span style="color:var(--bull)">above</span>` : `<span style="color:var(--bear)">below</span>`;
   const tag = live ? `<span style="color:var(--bull)">●</span> live` : `close ${esc(g.date)}`;
@@ -531,7 +619,7 @@ async function load() {
   renderTA(data);
   renderHeatmap(data);
   renderScorecard(data);
-  DATA = data; renderRead();
+  DATA = data; renderRead(); renderLevels(); loadEvents();
   if (data.sentiment) {
     const st = data.sentiment;
     const ch = st.prev_long_pct == null ? "" : ` (${st.long_pct - st.prev_long_pct >= 0 ? "+" : ""}${(st.long_pct - st.prev_long_pct).toFixed(0)} pts)`;
