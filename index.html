@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gold Desk</title>
+<meta name="description" content="Daily gold bias from fundamentals and technicals, across four timeframes.">
+<meta name="theme-color" content="#0f1115">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gold Desk">
+<meta property="og:title" content="Gold Desk: daily gold bias">
+<meta property="og:description" content="Fundamentals, technicals and the drivers behind them, scored bullish to bearish on daily, weekly, monthly and yearly timeframes.">
+<meta property="og:url" content="https://lukejgallery-95.github.io/gold-tracker/">
+<meta property="og:image" content="https://lukejgallery-95.github.io/gold-tracker/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gold Desk: daily gold bias">
+<meta name="twitter:description" content="Fundamentals, technicals and the drivers behind them, scored bullish to bearish.">
+<meta name="twitter:image" content="https://lukejgallery-95.github.io/gold-tracker/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 9 L24 9 L30 24 L2 24 Z' fill='%23d4a94a'/%3E%3Cpath d='M8 9 L24 9 L22 13 L10 13 Z' fill='%23f6dc8c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,7 +87,14 @@
   section > :first-child > h2:first-child, section > h2:first-child, section > :first-child > .sc-title:first-child { margin-top: 20px; }
 
   /* ---------- cards & tables ---------- */
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .card { background: linear-gradient(90deg, transparent 8%, rgba(212,169,74,.55) 50%, transparent 92%) top / 100% 1px no-repeat, var(--panel);
+    border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  @media (hover: hover) {
+    .sc:hover { transform: translateY(-2px); border-color: rgba(212,169,74,.35);
+      box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+    :root[data-theme="light"] .sc:hover { box-shadow: 0 8px 22px rgba(20,24,34,.08); }
+  }
   table { width: 100%; border-collapse: collapse; }
   th, td { padding: 11px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
   tbody tr:last-child td { border-bottom: 0; }
