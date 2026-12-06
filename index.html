@@ -394,6 +394,20 @@ async function loadSpark() {
     } catch (e) { /* next host */ }
   }
 }
+// how many scheduled updates (weekdays 22:30 UTC, +3h grace) have passed since the data was written
+function missedUpdates(updated, now = Date.now()) {
+  const t = Date.parse(String(updated).replace(" UTC", "Z").replace(" ", "T"));
+  if (isNaN(t)) return 0;
+  let n = 0;
+  const d = new Date(t); d.setUTCHours(0, 0, 0, 0);
+  for (; d.getTime() < now; d.setUTCDate(d.getUTCDate() + 1)) {
+    const wd = d.getUTCDay();
+    if (wd === 0 || wd === 6) continue;
+    const sched = d.getTime() + 22.5 * 36e5;           // 22:30 UTC run
+    if (sched > t && sched + 3 * 36e5 < now) n++;       // data older than the run, and the run is 3h+ overdue
+  }
+  return n;
+}
 function ago(updated) {
   const t = Date.parse(String(updated).replace(" UTC", "Z").replace(" ", "T"));
   if (isNaN(t)) return "Updated " + updated;
@@ -472,6 +486,11 @@ async function load() {
     setInterval(() => { if (!document.hidden) loadSpark(); }, 300000);
   }
   const warns = [];
+  const missed = missedUpdates(data.updated);
+  if (missed >= 2) {
+    warns.push(`Scores were last updated ${esc(ago(data.updated).replace("Updated ", ""))} (${esc(data.updated)}) and ${missed} daily updates have been missed, so the readings may be out of date. Live price and intraday still update.`);
+    upd.style.color = "var(--warn-text)";
+  }
   if (stale) warns.push("Couldn't load today's data, so this is the last reading this browser saw (" + esc(data.updated) + "). Refresh to try again.");
   if (data.mock) warns.push("Showing test data. Real data appears after the first scheduled update runs.");
   if (data.errors && data.errors.length) warns.push("Couldn't fetch: " + data.errors.map(esc).join(", ") + ". Totals use the remaining factors.");
