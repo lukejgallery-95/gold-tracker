@@ -170,6 +170,11 @@
   .lv-name { color: var(--muted); }
   .lv-val { font-weight: 600; white-space: nowrap; }
   .lv-dist { color: var(--muted); font-size: 11.5px; font-weight: 400; margin-left: 4px; }
+  .lv-table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+  .lv-table th { font-size: 10.5px; text-align: right; padding: 6px 0 4px; }
+  .lv-table td { font-size: 13px; font-weight: 600; text-align: right; padding: 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .lv-table td.lv-name { text-align: left; font-weight: 400; }
+  .lv-table .lv-dist { display: block; margin: 0; font-size: 11px; }
   .lv-now { margin: 2px -8px; padding: 7px 8px; border-radius: 8px; border-bottom: 0;
     background: rgba(212,169,74,.14); }
   .lv-now .lv-name, .lv-now .lv-val { color: var(--gold); font-weight: 700; }
@@ -410,7 +415,7 @@ function renderChart(history, tf) {
     `<span style="color:var(--text)">━</span> Total score &nbsp; <span style="color:var(--gold)">━</span> Gold price (scaled)`;
 }
 
-let GOLD = null, DAY_CHG = null, LAST_PRICE = null, LAST_LIVE = null, KLINES = null, EVENTS = null;
+let GOLD = null, DAY_CHG = null, LAST_PRICE = null, LAST_LIVE = null, KLINES = null, HOURLY = null, EVENTS = null;
 
 // ---------------------------------------------------------------- side panels
 function sideHTML(title, body) { return `<h2 style="margin-top:0">${title}</h2><div class="card" style="padding:8px 14px">${body}</div>`; }
@@ -421,22 +426,26 @@ function putSide(which, html) {
 function renderLevels() {
   if (!GOLD) return;
   const price = LAST_PRICE != null ? LAST_PRICE : GOLD.price;
-  const lv = [["50-day average", GOLD.ma50], ["200-day average", GOLD.ma200]];
-  if (KLINES && KLINES.length > 30) {
-    const yr = KLINES.slice(-365), m = KLINES.slice(-21, -1);
-    lv.push(["52-week high", Math.max(...yr.map(x => x.h))], ["52-week low", Math.min(...yr.map(x => x.l))],
-            ["20-day high", Math.max(...m.map(x => x.h))], ["20-day low", Math.min(...m.map(x => x.l))]);
-  }
-  const atr = DATA && DATA.ta && DATA.ta.vol ? DATA.ta.vol.atr_usd : null;
-  if (atr) lv.push(["Typical day high", price + atr], ["Typical day low", price - atr]);
   const money = v => "$" + Math.round(v).toLocaleString();
-  const rows = lv.filter(([, v]) => v > 0).map(([n, v]) => [n, v, false]).concat([["Gold now", price, true]])
-    .sort((a, b) => b[1] - a[1]).map(([n, v, now]) => {
-      const d = (v / price - 1) * 100;
-      return `<div class="lv-row${now ? " lv-now" : ""}"><span class="lv-name">${n}</span>
-        <span class="lv-val">${money(v)}${now ? "" : `<span class="lv-dist">${d > 0 ? "+" : ""}${d.toFixed(1)}%</span>`}</span></div>`;
-    }).join("");
-  putSide("L", sideHTML("Key levels", rows + (KLINES ? `<div class="meta" style="padding:6px 0 4px">Highs and lows from PAXG, which tracks spot. Typical day = ± average daily move.</div>` : "")));
+  const dist = v => { const d = (v / price - 1) * 100; return `<span class="lv-dist">${d > 0 ? "+" : ""}${d.toFixed(1)}%</span>`; };
+  const hl = arr => arr && arr.length ? [Math.max(...arr.map(x => x.h)), Math.min(...arr.map(x => x.l))] : null;
+  // high / low over each lookback, from PAXG candles (hourly for 4h and 1 day, daily for the rest)
+  const P = [
+    ["4 hours", HOURLY && hl(HOURLY.slice(-4))],
+    ["1 day",   HOURLY && hl(HOURLY.slice(-24))],
+    ["7 days",  KLINES && hl(KLINES.slice(-7))],
+    ["30 days", KLINES && hl(KLINES.slice(-30))],
+    ["90 days", KLINES && hl(KLINES.slice(-90))],
+  ].filter(([, v]) => v);
+  const table = P.length ? `<table class="lv-table"><thead><tr><th></th><th>High</th><th>Low</th></tr></thead><tbody>
+    ${P.map(([n, [h, l]]) => `<tr><td class="lv-name">${n}</td><td>${money(h)}${dist(h)}</td><td>${money(l)}${dist(l)}</td></tr>`).join("")}
+    </tbody></table>` : `<div class="meta" style="padding:8px 0">Highs and lows unavailable right now.</div>`;
+  const ma = [["50-day average", GOLD.ma50], ["200-day average", GOLD.ma200]].filter(([, v]) => v > 0)
+    .map(([n, v]) => `<div class="lv-row"><span class="lv-name">${n}</span><span class="lv-val">${money(v)}${dist(v)}</span></div>`).join("");
+  putSide("L", sideHTML("Key levels",
+    `<div class="lv-row lv-now"><span class="lv-name">Gold now</span><span class="lv-val">${money(price)}</span></div>` +
+    table + ma +
+    (P.length ? `<div class="meta" style="padding:6px 0 4px">Highs and lows from PAXG, which tracks spot. % = distance from now.</div>` : "")));
 }
 async function loadEvents() {
   const j = await fetch("events.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -469,6 +478,8 @@ async function loadSpark() {
       const kAll = await fetch(`${h}/api/v3/klines?symbol=PAXGUSDT&interval=1d&limit=366`, {cache: "no-store"}).then(r => r.json());
       if (!Array.isArray(kAll)) continue;
       KLINES = kAll.map(x => ({h: parseFloat(x[2]), l: parseFloat(x[3]), c: parseFloat(x[4])}));
+      const kH = await fetch(`${h}/api/v3/klines?symbol=PAXGUSDT&interval=1h&limit=24`, {cache: "no-store"}).then(r => r.json()).catch(() => null);
+      if (Array.isArray(kH)) HOURLY = kH.map(x => ({h: parseFloat(x[2]), l: parseFloat(x[3])}));
       const c = KLINES.slice(-31).map(x => x.c);
       if (c.length < 3) continue;
       DAY_CHG = (c[c.length - 1] / c[c.length - 2] - 1) * 100;
