@@ -5,120 +5,147 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gold Desk</title>
 <style>
+  /* ---------- theme ---------- */
   :root {
     --bg: #0f1115; --panel: #171a21; --line: #262b35; --text: #e7e9ee; --muted: #8b93a3;
     --gold: #d4a94a; --bull: #2fb36d; --bear: #e0564f; --neutral: #9aa3b2;
+    --chip: #2a303b; --chip2: #3a404c; --info: #1d212a;
+    --warn-bg: #2a1d10; --warn-line: #5c3d14; --warn-text: #f0c27a;
+    color-scheme: dark;
   }
+  :root[data-theme="light"] {
+    --bg: #f5f6f8; --panel: #ffffff; --line: #e2e5ea; --text: #161a22; --muted: #5f6878;
+    --gold: #b07f22; --bull: #1f9a5a; --bear: #cf4038; --neutral: #687182;
+    --chip: #e8ebf0; --chip2: #d9dde5; --info: #f1f3f6;
+    --warn-bg: #fff6e6; --warn-line: #f0d39a; --warn-text: #7a5410;
+    color-scheme: light;
+  }
+
+  /* ---------- base type & spacing ---------- */
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
-  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
-  h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-variant-numeric: tabular-nums;
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased; transition: background .2s, color .2s; }
+  main { max-width: 960px; margin: 0 auto; padding: 22px 16px 56px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  h1 { font-size: 21px; margin: 0; letter-spacing: -.2px; font-weight: 700; }
   h1 span { color: var(--gold); }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 28px 0 10px; font-weight: 600; }
+  h2, .sc-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--muted);
+    margin: 32px 0 10px; font-weight: 600; }
+  h2 .muted { text-transform: none; letter-spacing: 0; font-weight: 400; }
   .muted { color: var(--muted); font-size: 13px; }
-  .price { font-size: 14px; color: var(--muted); margin-top: 6px; }
-  .price b { color: var(--text); font-size: 28px; font-weight: 700; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
-  .hero { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
-  .hero .price { margin-top: 0; }
+  .meta { color: var(--muted); font-size: 12px; margin-top: 2px; line-height: 1.45; }
+  .why { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .note { color: var(--gold); font-size: 12.5px; margin-top: 4px; }
+  .fname { font-weight: 600; }
+  a { color: var(--gold); }
+
+  /* ---------- header & price ---------- */
+  .hdr-right { display: flex; align-items: center; gap: 10px; }
+  #themeBtn { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px;
+    width: 34px; height: 34px; font-size: 16px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .hero { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+  .price { font-size: 13px; color: var(--muted); }
+  .price b { color: var(--text); font-size: 30px; font-weight: 700; letter-spacing: -.5px; line-height: 1.15; }
+  .chg { font-weight: 700; font-size: 15px; margin-left: 6px; }
   #spark { flex: 0 0 auto; text-align: right; }
   #spark svg { display: block; }
-  .chg { font-weight: 700; font-size: 15px; margin-left: 4px; }
-  .gauges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-  .gauge { text-align: center; }
-  .gauge .tf { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
-  .gauge .num { font-size: 30px; font-weight: 700; margin-top: -8px; font-variant-numeric: tabular-nums; }
-  .gauge .lbl { font-size: 13px; font-weight: 600; }
-  .changed { font-size: 14px; }
-  .changed li { margin: 2px 0; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 10px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-  th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .6px; }
-  td.s, th.s { text-align: center; width: 64px; }
-  .pill { display: inline-block; min-width: 40px; padding: 3px 0; border-radius: 6px; font-weight: 700;
-    font-variant-numeric: tabular-nums; text-align: center; font-size: 14px; }
-  .fname { font-weight: 600; }
-  .why { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
-  .note { color: var(--gold); font-size: 12.5px; margin-top: 2px; }
-  .meta { color: var(--muted); font-size: 12px; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .warn { background: #2a1d10; border: 1px solid #5c3d14; color: #f0c27a; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 14px; }
-  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
-  .tabs button { background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 8px;
-    padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
-  .tabs button.on { color: var(--text); border-color: var(--gold); }
-  svg text { fill: var(--muted); font-size: 11px; }
-  .legend { font-size: 12px; color: var(--muted); }
-  footer { margin-top: 32px; font-size: 12px; color: var(--muted); }
+
+  /* ---------- tabs ---------- */
   nav.tabbar { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; gap: 4px;
-    padding: 10px 0; margin-top: 12px; border-bottom: 1px solid var(--line); }
+    padding: 10px 0; margin-top: 16px; border-bottom: 1px solid var(--line); }
   nav.tabbar button { flex: 1; background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px;
-    padding: 8px 4px; border-radius: 8px; cursor: pointer; }
+    font-weight: 500; padding: 8px 4px; border-radius: 8px; cursor: pointer; }
   nav.tabbar button.on { color: var(--text); background: var(--panel); box-shadow: inset 0 -2px 0 var(--gold); }
   section[data-tab] { display: none; }
   section[data-tab].on { display: block; }
-  section > :first-child > h2:first-child, section > h2:first-child { margin-top: 18px; }
+  section > :first-child > h2:first-child, section > h2:first-child, section > :first-child > .sc-title:first-child { margin-top: 20px; }
+
+  /* ---------- cards & tables ---------- */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 11px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .7px; }
+  td.s, th.s { text-align: center; width: 64px; }
+  .pill { display: inline-block; min-width: 42px; padding: 3px 0; border-radius: 6px; font-weight: 700;
+    text-align: center; font-size: 13.5px; }
+  .combined td { font-weight: 700; }
   tr.x { cursor: pointer; }
   tr.x .more { display: none; }
   tr.x.open .more { display: block; }
   tr.x .fname::after { content: " ▸"; color: var(--muted); font-size: 11px; font-weight: 400; }
   tr.x.open .fname::after { content: " ▾"; }
-  .combined td { font-weight: 700; }
-  .heat { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .heat table { border-collapse: separate; border-spacing: 2px; width: max-content; }
-  .heat th, .heat td { padding: 7px 4px; text-align: center; border: 0; min-width: 46px; }
-  .heat th { font-size: 10.5px; line-height: 1.2; max-width: 58px; vertical-align: bottom; text-transform: none; letter-spacing: 0; }
-  .heat tr.grp th { font-size: 11px; color: var(--text); background: #222733; border-radius: 4px; padding: 4px; }
-  .heat td.c { border-radius: 4px; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-  .heat .stick { position: sticky; left: 0; z-index: 1; background: var(--panel); text-align: left; min-width: 64px; }
-  .heat td.stick { font-weight: 600; font-size: 13px; }
+  .changed { font-size: 14px; }
+  .changed li { margin: 3px 0; }
+  .warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text);
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 14px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tabs button { background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 8px;
+    padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .tabs button.on { color: var(--text); border-color: var(--gold); }
+  svg text { fill: var(--muted); font-size: 11px; }
+  .legend { font-size: 12px; color: var(--muted); }
+
+  /* ---------- dials ---------- */
   .sc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .sc { padding: 8px 6px; text-align: center; }
+  .sc .tf { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .sc-band { border-radius: 6px; font-weight: 700; font-size: 12px; padding: 3px 2px; margin: 4px 0 2px; white-space: nowrap; }
   .sc svg { width: 70% !important; }
-  .sc { padding: 8px 6px !important; }
-  .sc .tf { font-size: 11px; }
-  .sc-band { font-size: 12px !important; padding: 3px 2px !important; margin: 4px 0 2px !important; }
-  .sc-num { font-size: 18px !important; margin-top: -2px; }
-  @media (max-width: 600px) {
-    .sc { padding: 5px 2px !important; } .sc .tf { font-size: 9.5px; }
-    .sc-band { font-size: 9.5px !important; padding: 2px 1px !important; } .sc-num { font-size: 14px !important; }
-  }
-  .sc-title { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 600; margin: 20px 0 8px; }
-  .sc { padding: 10px 8px; text-align: center; }
-  .sc .tf { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
-  .sc-band { border-radius: 6px; font-weight: 700; font-size: 15px; padding: 5px 2px; margin: 6px 0 4px; white-space: nowrap; }
-  .sc-num { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: -4px; }
-  @media (max-width: 600px) {
-    .sc-grid { gap: 5px; } .sc { padding: 7px 3px; }
-    .sc .tf { font-size: 10.5px; letter-spacing: .4px; } .sc-band { font-size: 11px; padding: 4px 1px; }
-    .sc-num { font-size: 18px; } .sc svg text { display: none; }
-  }
-  .heat-tall table { border-collapse: separate; border-spacing: 2px; width: 100%; }
-  .heat-tall th, .heat-tall td { border: 0; padding: 5px 2px; text-align: center; }
-  .heat-tall th { font-size: 11px; }
-  .heat-tall td.n { text-align: left; font-size: 13px; padding-left: 4px; }
-  .heat-tall td.c { border-radius: 4px; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; width: 17%; }
-  .heat-tall tr.grp th { text-align: left; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; padding: 10px 4px 2px; }
-  .heat-tall tr.sep td { border-top: 1px solid var(--line); }
+  .sc-num { font-size: 18px; font-weight: 700; margin-top: -2px; }
+
+  /* ---------- drivers grid ---------- */
+  .heat-tall table { border-collapse: separate; border-spacing: 3px; width: 100%; }
+  .heat-tall th, .heat-tall td { border: 0; padding: 6px 2px; text-align: center; vertical-align: middle; }
+  .heat-tall td.n { text-align: left; font-size: 14px; padding-left: 4px; }
+  .heat-tall td.c { border-radius: 5px; font-weight: 700; font-size: 13px; width: 17%; }
+  .heat-tall tr.gap td { padding: 0; height: 8px; border-bottom: 1px solid var(--line) !important; }
   .heat-tall tr.dx { cursor: pointer; }
   .heat-tall tr.dx td.n::after { content: " ▸"; color: var(--muted); font-size: 11px; font-weight: 400; }
   .heat-tall tr.dx.open td.n::after { content: " ▾"; }
   .heat-tall tr.dinfo { display: none; }
   .heat-tall tr.dx.open + tr.dinfo { display: table-row; }
-  .heat-tall tr.dinfo td { text-align: left; font-size: 13px; line-height: 1.45; color: var(--text); background: #1d212a; border-radius: 6px; padding: 8px 10px; }
-  .heat-tall tr.sep td.n { padding-top: 10px; }
+  .heat-tall tr.dinfo td { text-align: left; font-size: 13px; line-height: 1.5; background: var(--info);
+    border-radius: 8px; padding: 10px 12px; }
+
+  /* ---------- footer ---------- */
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  footer details summary { cursor: pointer; color: var(--text); font-size: 13px; }
+  footer details p { margin: 8px 0 0; line-height: 1.55; }
+  footer .links { margin-top: 10px; }
+  footer .links a { color: var(--muted); }
+
+  /* ---------- phones ---------- */
   @media (max-width: 600px) {
-    .card { padding: 10px 6px; }
-    td.s, th.s { width: 40px; padding: 10px 1px; } .pill { min-width: 34px; font-size: 12.5px; }
+    main { padding: 18px 14px 48px; }
+    .card { padding: 10px 8px; }
+    td.s, th.s { width: 42px; padding: 11px 1px; } .pill { min-width: 36px; font-size: 12.5px; }
     nav.tabbar button { font-size: 12.5px; padding: 8px 2px; }
+    .price b { font-size: 26px; }
+    .sc-grid { gap: 5px; } .sc { padding: 6px 2px; }
+    .sc .tf { font-size: 9.5px; letter-spacing: .4px; } .sc-band { font-size: 9.5px; padding: 2px 1px; }
+    .sc-num { font-size: 14px; } .sc svg text { display: none; }
   }
 </style>
+<script>
+  // set theme before first paint: saved choice, else the phone/computer setting
+  (function () {
+    let t = null;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
 </head>
 <body>
 <main>
   <header>
     <h1><span>Gold</span> Desk</h1>
-    <div class="muted" id="updated">Loading…</div>
+    <div class="hdr-right">
+      <div class="muted" id="updated">Loading…</div>
+      <button id="themeBtn" aria-label="Switch light/dark" title="Switch light/dark"></button>
+    </div>
   </header>
   <div class="hero">
     <div class="price" id="price"></div>
@@ -163,9 +190,14 @@
   </section>
 
   <footer>
-    Scores compare each factor's move over the timeframe with its normal move size over the last ~3 years.
-    Data: FRED (St. Louis Fed), Yahoo Finance, CFTC. Updates once a day after the US close.
-    A bias tool, not trade signals. <a href="classic.html" style="color:var(--muted)">Old layout</a>
+    <details>
+      <summary>How it works</summary>
+      <p>Each factor's move over the timeframe is compared with its normal move size over the last ~3 years and scored 0 (bearish) to 10 (bullish).
+      Technical scores use trend indicators when gold is trending and reversion indicators when it's choppy.
+      Daily and weekly readings are context only; monthly has a small tested edge; yearly has few data points.</p>
+      <p>Data: FRED (St. Louis Fed), Yahoo Finance, CFTC, Binance (PAXG). Updates once a day after the US close.</p>
+    </details>
+    <div class="links">A bias tool, not trade signals or financial advice. · <a href="classic.html">Old layout</a></div>
   </footer>
 </main>
 
@@ -187,7 +219,7 @@ function pillBg(s) {
   if (s >= 6) return "rgba(47,179,109,.34)";
   if (s <= 2) return "rgba(224,86,79,.78)";
   if (s <= 4) return "rgba(224,86,79,.34)";
-  return "#2a303b";
+  return "var(--chip)";
 }
 function esc(x) { return String(x).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
@@ -202,7 +234,7 @@ function dialSVG(score) {
   const needle = score == null ? "" : (() => { const [x, y] = pt(Math.max(0, Math.min(10, score)), r - 14);
     return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--text)" stroke-width="3.5" stroke-linecap="round"/>`; })();
   return `<svg viewBox="0 -14 200 132" width="100%" style="max-width:260px;display:block;margin:0 auto">
-    ${arc(0, 2, "rgba(224,86,79,.95)")}${arc(2, 4, "rgba(224,86,79,.5)")}${arc(4, 6, "#3a404c")}${arc(6, 8, "rgba(47,179,109,.5)")}${arc(8, 10, "rgba(47,179,109,.95)")}
+    ${arc(0, 2, "rgba(224,86,79,.95)")}${arc(2, 4, "rgba(224,86,79,.5)")}${arc(4, 6, "var(--chip2)")}${arc(6, 8, "rgba(47,179,109,.5)")}${arc(8, 10, "rgba(47,179,109,.95)")}
     ${ticks}
     <text x="${pt(0.6, r + 2)[0] - 14}" y="114" style="font-size:11px">Bear</text>
     <text x="100" y="${cy - r - 10}" text-anchor="middle" style="font-size:11px">Neutral</text>
@@ -210,7 +242,7 @@ function dialSVG(score) {
     ${needle}<circle cx="${cx}" cy="${cy}" r="7" fill="var(--gold)"/></svg>`;
 }
 function renderScorecard(data) {
-  const bg = s => s == null ? "var(--line)" : s >= 6 ? "rgba(47,179,109,.85)" : s <= 4 ? "rgba(224,86,79,.85)" : "#3a404c";
+  const bg = s => s == null ? "var(--line)" : s >= 6 ? "rgba(47,179,109,.85)" : s <= 4 ? "rgba(224,86,79,.85)" : "var(--chip2)";
   const row = (title, vals) => `<div class="sc-title">${title}</div><div class="sc-grid">${TF.map(([k, n]) => {
     const s = vals[k];
     return `<div class="card sc">
@@ -458,7 +490,7 @@ function renderHeatmap(data) {
       <div class="heat-tall"><table>
         <thead><tr><th></th>${TF.map(([, n]) => `<th>${n[0]}</th>`).join("")}</tr></thead>
         <tbody>${rows.map(([g, v]) => drow(g, v, (HEAT_GROUPS.find(x => x[0] === g) || [])[1])).join("")}
-          ${drow("Fundamental", data.totals, null, true).replace('<tr class="dx">', '<tr class="dx sep">')}
+          <tr class="gap"><td colspan="5"></td></tr>${drow("Fundamental", data.totals, null, true)}
           ${ta ? drow("Technical", ta.totals, null, true) : ""}
         </tbody></table></div>
       <div class="meta" style="padding:8px 4px 2px">Technical mode: ${esc(modes)}.</div>
@@ -491,7 +523,7 @@ function renderTA(data) {
         ${row("Combined", "", comb, "combined")}
         <tr><td style="border:0"></td>${lbls}</tr>
       </tbody></table>
-      <div class="meta" style="padding:6px 0 8px">Edge: daily &amp; weekly context only · monthly small · yearly few data points</div></div>`;
+      </div>`;
 
   const fmt = (id, v) => {
     if (v == null) return "–";
@@ -678,6 +710,18 @@ async function loadSwing() {
       <ul class="meta" style="margin:4px 0 0;padding-left:18px">${others}</ul>
     </div>`;
 }
+// ---------------------------------------------------------------- light / dark
+function paintThemeBtn() {
+  document.getElementById("themeBtn").textContent = document.documentElement.dataset.theme === "light" ? "☾" : "☀";
+}
+document.getElementById("themeBtn").addEventListener("click", () => {
+  const t = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("theme", t); } catch (e) {}
+  paintThemeBtn();
+});
+paintThemeBtn();
+
 // ---------------------------------------------------------------- tabs
 const TABS = [["overview", "Overview"], ["fund", "Fundamentals"], ["tech", "Technicals"], ["bt", "Backtests"]];
 function showTab(k) {
