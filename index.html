@@ -73,7 +73,10 @@
   .heat td.c { border-radius: 4px; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; }
   .heat .stick { position: sticky; left: 0; z-index: 1; background: var(--panel); text-align: left; min-width: 64px; }
   .heat td.stick { font-weight: 600; font-size: 13px; }
-  .sc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .sc-row { margin-top: 18px; }
+  .sc-head { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .sc-head .muted { font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 12px; }
   .sc { padding: 10px 8px; text-align: center; }
   .sc .tf { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
   .sc-band { border-radius: 6px; font-weight: 700; font-size: 15px; padding: 5px 2px; margin: 6px 0 4px; white-space: nowrap; }
@@ -199,17 +202,25 @@ function dialSVG(score) {
     ${needle}<circle cx="${cx}" cy="${cy}" r="7" fill="var(--gold)"/></svg>`;
 }
 function renderScorecard(data) {
-  const comb = data.combined || {};
   const bg = s => s == null ? "var(--line)" : s >= 6 ? "rgba(47,179,109,.85)" : s <= 4 ? "rgba(224,86,79,.85)" : "#3a404c";
-  document.getElementById("scoreCard").innerHTML = `<div class="sc-grid">${TF.map(([k, n]) => {
-    const s = comb[k];
-    return `<div class="card sc">
-      <div class="tf">${n}</div>
-      <div class="sc-band" style="background:${bg(s)}">${esc(label_(s))}</div>
-      ${dialSVG(s)}
-      <div class="sc-num" style="color:${color(s)}">${s == null ? "–" : s.toFixed(1)}</div>
-    </div>`;
-  }).join("")}</div>`;
+  const rows = [
+    ["Fundamentals", "macro, flows, positioning", data.totals || {}],
+    ["Technicals", "price action", (data.ta && data.ta.totals) || {}],
+    ["Combined", "50/50 average of the two", data.combined || {}],
+  ];
+  document.getElementById("scoreCard").innerHTML = rows.map(([title, sub, vals]) => `
+    <div class="sc-row">
+      <div class="sc-head"><span>${esc(title)}</span> <span class="muted">${esc(sub)}</span></div>
+      <div class="sc-grid">${TF.map(([k, n]) => {
+        const s = vals[k];
+        return `<div class="card sc">
+          <div class="tf">${n}</div>
+          <div class="sc-band" style="background:${bg(s)}">${esc(label_(s))}</div>
+          ${dialSVG(s)}
+          <div class="sc-num" style="color:${color(s)}">${s == null ? "–" : s.toFixed(1)}</div>
+        </div>`;
+      }).join("")}</div>
+    </div>`).join("");
 }
 
 function gaugeSVG(score) {
