@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About and disclaimer · Gold Desk</title>
+<meta name="description" content="How Gold Desk scores gold, what the backtests show, where the data comes from, and the disclaimer.">
+<meta name="theme-color" content="#0f1115">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 9 L24 9 L30 24 L2 24 Z' fill='%23d4a94a'/%3E%3Cpath d='M8 9 L24 9 L22 13 L10 13 Z' fill='%23f6dc8c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #0f1115; --panel: #171a21; --line: #262b35; --text: #e7e9ee; --muted: #8b93a3; --gold: #d4a94a; color-scheme: dark; }
+  :root[data-theme="light"] { --bg: #f5f6f8; --panel: #ffffff; --line: #e2e5ea; --text: #161a22; --muted: #5f6878; --gold: #b07f22; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 18px 64px; }
+  a { color: var(--gold); }
+  .back { font-size: 14px; text-decoration: none; }
+  h1 { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 34px; margin: 18px 0 4px; letter-spacing: -.3px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--muted); margin: 36px 0 8px; font-weight: 600; }
+  p, li { color: var(--text); }
+  .muted { color: var(--muted); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  ul { padding-left: 20px; }
+  li { margin: 4px 0; }
+</style>
+<script>
+  (function () { let t = null; try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t; })();
+</script>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← Back to Gold Desk</a>
+  <h1>About and disclaimer</h1>
+  <p class="muted">What the scores mean, how far to trust them, and where the numbers come from.</p>
+
+  <h2>What Gold Desk is</h2>
+  <p>A free dashboard that scores the forces behind the gold price from 0 (bearish) to 10 (bullish) on daily, weekly, monthly and yearly timeframes. It is a way to see the backdrop at a glance, not a trading system.</p>
+
+  <h2>How the scores work</h2>
+  <ul>
+    <li><b>Fundamental score:</b> 16 inputs grouped into rates, the dollar, risk, positioning and price. Each input's move over the timeframe is compared with its normal move size over roughly the last three years, then the inputs are combined using weights chosen per timeframe.</li>
+    <li><b>Technical score:</b> six chart indicators. Trend-following indicators are used when gold is trending, mean-reversion indicators when it is choppy.</li>
+    <li><b>Swing setup:</b> a single tested rule (buy dips in an uptrend), shown as on or off.</li>
+  </ul>
+
+  <h2>What the backtests show</h2>
+  <div class="card">
+    <p style="margin-top:0">Honestly: modest results.</p>
+    <ul>
+      <li>The <b>monthly</b> fundamental score has had a small edge. After bullish readings gold rose more on average than after bearish ones, but it called direction only slightly better than simply assuming gold goes up, and it worked in about 8 of 13 years.</li>
+      <li>The <b>daily</b> and <b>weekly</b> scores have shown no reliable edge. Treat them as context.</li>
+      <li>The <b>yearly</b> score looks better, but there are very few non-overlapping years to test it on.</li>
+    </ul>
+    <p class="muted" style="margin-bottom:0">Full numbers are on the Backtests tab. Past results don't guarantee future ones.</p>
+  </div>
+
+  <h2>Data sources</h2>
+  <p>FRED (Federal Reserve Bank of St. Louis), Yahoo Finance, the CFTC Commitments of Traders report, the Caldara–Iacoviello geopolitical risk index, the Baker–Bloom–Davis policy uncertainty index, and Binance (PAXG) for live prices and intraday readings. Scores update once a day after the US close. Data can be late, revised or wrong, and a source can fail on any given day.</p>
+
+  <h2>Disclaimer</h2>
+  <div class="card">
+    <p style="margin-top:0">Gold Desk is for information and education only. Nothing on this site is financial, investment, tax or legal advice, or a recommendation to buy or sell anything.</p>
+    <p>The scores and setups are produced by models that can be wrong, and past performance is not a reliable indicator of future results. Trading gold, futures and other leveraged products carries a high risk of loss and is not suitable for everyone.</p>
+    <p>The site is provided as is, without any guarantee of accuracy, completeness or availability. You are responsible for your own decisions. If you need advice, speak to a qualified, regulated adviser.</p>
+    <p class="muted" style="margin-bottom:0">Gold Desk is not authorised or regulated as an investment adviser.</p>
+  </div>
+
+  <h2>Privacy</h2>
+  <p>No accounts and no cookies. A privacy-friendly counter (GoatCounter) records anonymous page views. Your light or dark choice is saved in your own browser.</p>
+
+  <p style="margin-top:40px"><a class="back" href="./">← Back to Gold Desk</a></p>
+</main>
+<script data-goatcounter="https://golddesk.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
