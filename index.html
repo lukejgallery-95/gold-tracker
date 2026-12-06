@@ -44,7 +44,12 @@
   .hdr-right { display: flex; align-items: center; gap: 10px; }
   #themeBtn { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px;
     width: 34px; height: 34px; font-size: 16px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
-  .hero { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+  .hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "price read spark";
+    align-items: center; gap: 28px; margin-top: 14px; }
+  .hero .price { grid-area: price; } #read { grid-area: read; } #spark { grid-area: spark; }
+  #read .line { font-size: 16px; font-weight: 500; line-height: 1.4; margin-bottom: 8px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
   .price { font-size: 13px; color: var(--muted); }
   .price b { color: var(--text); font-size: 30px; font-weight: 700; letter-spacing: -.5px; line-height: 1.15; }
   .chg { font-weight: 700; font-size: 15px; margin-left: 6px; }
@@ -123,6 +128,8 @@
     td.s, th.s { width: 42px; padding: 11px 1px; } .pill { min-width: 36px; font-size: 12.5px; }
     nav.tabbar button { font-size: 12.5px; padding: 8px 2px; }
     .price b { font-size: 26px; }
+    .hero { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "price spark" "read read"; gap: 12px; }
+    #read .line { font-size: 14.5px; }
     .sc-grid { gap: 5px; } .sc { padding: 6px 2px; }
     .sc .tf { font-size: 9.5px; letter-spacing: .4px; } .sc-band { font-size: 9.5px; padding: 2px 1px; }
     .sc-num { font-size: 14px; } .sc svg text { display: none; }
@@ -149,6 +156,7 @@
   </header>
   <div class="hero">
     <div class="price" id="price"></div>
+    <div id="read"></div>
     <div id="spark"></div>
   </div>
   <div id="warn"></div>
@@ -427,6 +435,7 @@ async function load() {
   renderTA(data);
   renderHeatmap(data);
   renderScorecard(data);
+  DATA = data; renderRead();
   if (data.sentiment) {
     const st = data.sentiment;
     const ch = st.prev_long_pct == null ? "" : ` (${st.long_pct - st.prev_long_pct >= 0 ? "+" : ""}${(st.long_pct - st.prev_long_pct).toFixed(0)} pts)`;
@@ -449,6 +458,48 @@ async function load() {
   drawTabs();
   renderChart(history, current);
 }
+// ---------------------------------------------------------------- today's read (header sentence + chips)
+let DATA = null, DRIVER_SCORES = null, SWING = null;
+const DRIVER_SUBJ = {Rates: "Rates are", Dollar: "The dollar is", Risk: "Risk is", Positioning: "Positioning is", Price: "Price action is"};
+function chipStyle(s) {
+  if (s == null) return "background:var(--chip);color:var(--muted)";
+  if (s >= 6) return "background:rgba(47,179,109,.18);color:var(--bull)";
+  if (s <= 4) return "background:rgba(224,86,79,.18);color:var(--bear)";
+  return "background:var(--chip);color:var(--muted)";
+}
+function renderRead() {
+  const el = document.getElementById("read");
+  if (!DATA) return;
+  const k = "monthly";                                   // the timeframe with a tested edge
+  const fa = DATA.totals[k], ta = DATA.ta ? DATA.ta.totals[k] : null;
+  const lab = s => label_(s).toLowerCase();
+  // technicals "mixed" when the four timeframes point both ways
+  const taAll = DATA.ta ? TF.map(([t]) => DATA.ta.totals[t]).filter(v => v != null) : [];
+  const taMixed = taAll.some(v => v >= 6) && taAll.some(v => v <= 4);
+  let line = `Fundamentals ${lab(fa)}, technicals ${taMixed ? "mixed" : lab(ta)}.`;
+  if (DRIVER_SCORES) {
+    const ranked = DRIVER_SCORES.map(([g, v]) => [g, v[k]]).filter(([, v]) => v != null)
+      .sort((a, b) => Math.abs(b[1] - 5) - Math.abs(a[1] - 5));
+    const top = ranked[0];
+    if (top && Math.abs(top[1] - 5) >= 1) {
+      const down = top[1] < 5;
+      // name a second group if it's nearly as strong and pulls the same way
+      const two = ranked.filter(([, v]) => (v < 5) === down && Math.abs(Math.abs(v - 5) - Math.abs(top[1] - 5)) <= 0.3).slice(0, 2);
+      const noun = g => ({Dollar: "the dollar", Price: "price action"}[g] || g.toLowerCase());
+      if (two.length === 2) {
+        const words = noun(two[0][0]) + " and " + noun(two[1][0]);
+        line += ` ${words[0].toUpperCase() + words.slice(1)} are the main ${down ? "drags" : "supports"}.`;
+      } else line += ` ${DRIVER_SUBJ[top[0]] || top[0] + " is"} the main ${down ? "drag" : "support"}.`;
+    }
+  }
+  const chips = [
+    `<span class="chip" style="${chipStyle(fa)}">FA monthly: ${lab(fa)} ${fa == null ? "" : fa.toFixed(1)}</span>`,
+    `<span class="chip" style="${chipStyle(ta)}">TA monthly: ${lab(ta)} ${ta == null ? "" : ta.toFixed(1)}</span>`,
+  ];
+  if (SWING) chips.push(`<span class="chip" style="${SWING[1]}">Swing: ${SWING[0]}</span>`);
+  el.innerHTML = `<div class="line">${esc(line)}</div><div class="chips">${chips.join("")}</div>`;
+}
+
 // ---------------------------------------------------------------- group heatmap
 const HEAT_GROUPS = [
   ["Rates", ["real_yield", "fed_path", "breakevens", "term_premium"]],
@@ -479,6 +530,7 @@ function renderHeatmap(data) {
     return sw ? s / sw : null;
   };
   const rows = HEAT_GROUPS.map(([g, ids]) => [g, Object.fromEntries(TF.map(([k]) => [k, groupScore(ids, k)]))]);
+  DRIVER_SCORES = rows;
   const ta = data.ta;
   const modes = ta ? TF.map(([k, n]) => `${n[0]} ${ta.regime[k].mode}`).join(" · ") : "";
   const cell = s => `<td class="c" style="background:${pillBg(s)}">${s == null ? "–" : s.toFixed(1)}</td>`;
@@ -692,6 +744,10 @@ async function loadSwing() {
   const status = fOn && gOn ? ["SETUP ACTIVE: long at next open", "var(--bull)"]
     : fOn ? ["Uptrend on, waiting for a dip", "var(--gold)"]
     : ["No setup: gold isn't in an uptrend", "var(--muted)"];
+  SWING = fOn && gOn ? ["setup active", "background:rgba(47,179,109,.18);color:var(--bull)"]
+    : fOn ? ["waiting for a dip", "background:rgba(212,169,74,.18);color:var(--gold)"]
+    : ["no setup", "background:var(--chip);color:var(--muted)"];
+  renderRead();
   const tick = ok => ok ? `<span style="color:var(--bull)">✓</span>` : `<span style="color:var(--bear)">✗</span>`;
   const per = Object.entries(best.periods).map(([k, v]) =>
     `<tr><td>${esc(k)}</td><td class="s">${v.stats.trades}</td><td class="s">${v.stats.win_pct}%</td><td class="s">${v.stats.avg_pct > 0 ? "+" : ""}${v.stats.avg_pct.toFixed(2)}%</td><td class="s">${v.baseline_avg_pct > 0 ? "+" : ""}${v.baseline_avg_pct.toFixed(2)}%</td></tr>`).join("");
