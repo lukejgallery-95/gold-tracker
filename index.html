@@ -25,17 +25,17 @@
     color-scheme: light;
   }
 
-  /* ---------- soft gold glow behind the top of the page ---------- */
+  /* ---------- soft gold glow: down both side margins + a little at the top ---------- */
   html { background: var(--bg); }
-  body { background:
-      radial-gradient(ellipse 70% 55% at 50% -8%, rgba(212,169,74,.16), rgba(212,169,74,.05) 45%, transparent 72%) no-repeat,
-      radial-gradient(ellipse 40% 50% at 0% 30%, rgba(212,169,74,.05), transparent 70%) no-repeat,
-      radial-gradient(ellipse 40% 50% at 100% 30%, rgba(212,169,74,.05), transparent 70%) no-repeat,
-      var(--bg) !important;
-    background-attachment: scroll; min-height: 100vh; }
-  :root[data-theme="light"] body { background:
-      radial-gradient(ellipse 70% 55% at 50% -8%, rgba(212,169,74,.20), rgba(212,169,74,.06) 45%, transparent 72%) no-repeat,
-      var(--bg) !important; }
+  body { background: transparent !important; min-height: 100vh; }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+    background:
+      radial-gradient(ellipse 24% 75% at 0% 50%, rgba(212,169,74,.28), rgba(212,169,74,.08) 50%, transparent 75%),
+      radial-gradient(ellipse 24% 75% at 100% 50%, rgba(212,169,74,.28), rgba(212,169,74,.08) 50%, transparent 75%),
+      radial-gradient(ellipse 60% 35% at 50% -10%, rgba(212,169,74,.12), transparent 70%); }
+  :root[data-theme="light"] body::before { opacity: .8; }
+  @media (max-width: 1100px) { body::before { opacity: .5; } }
+  @media (max-width: 600px) { body::before { display: none; } }
   main nav.tabbar { background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 
   /* ---------- base type & spacing ---------- */
