@@ -73,14 +73,16 @@
   .heat td.c { border-radius: 4px; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; }
   .heat .stick { position: sticky; left: 0; z-index: 1; background: var(--panel); text-align: left; min-width: 64px; }
   .heat td.stick { font-weight: 600; font-size: 13px; }
-  .sc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+  .sc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .sc-title { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 600; margin: 20px 0 8px; }
   .sc { padding: 10px 8px; text-align: center; }
   .sc .tf { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
   .sc-band { border-radius: 6px; font-weight: 700; font-size: 15px; padding: 5px 2px; margin: 6px 0 4px; white-space: nowrap; }
   .sc-num { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: -4px; }
   @media (max-width: 600px) {
-    .sc-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .sc { padding: 10px 8px; }
-    .sc-band { font-size: 14px; } .sc-num { font-size: 24px; }
+    .sc-grid { gap: 5px; } .sc { padding: 7px 3px; }
+    .sc .tf { font-size: 10.5px; letter-spacing: .4px; } .sc-band { font-size: 11px; padding: 4px 1px; }
+    .sc-num { font-size: 18px; } .sc svg text { display: none; }
   }
   .heat-tall table { border-collapse: separate; border-spacing: 2px; width: 100%; }
   .heat-tall th, .heat-tall td { border: 0; padding: 5px 2px; text-align: center; }
@@ -199,10 +201,9 @@ function dialSVG(score) {
     ${needle}<circle cx="${cx}" cy="${cy}" r="7" fill="var(--gold)"/></svg>`;
 }
 function renderScorecard(data) {
-  const comb = data.combined || {};
   const bg = s => s == null ? "var(--line)" : s >= 6 ? "rgba(47,179,109,.85)" : s <= 4 ? "rgba(224,86,79,.85)" : "#3a404c";
-  document.getElementById("scoreCard").innerHTML = `<div class="sc-grid">${TF.map(([k, n]) => {
-    const s = comb[k];
+  const row = (title, vals) => `<div class="sc-title">${title}</div><div class="sc-grid">${TF.map(([k, n]) => {
+    const s = vals[k];
     return `<div class="card sc">
       <div class="tf">${n}</div>
       <div class="sc-band" style="background:${bg(s)}">${esc(label_(s))}</div>
@@ -210,6 +211,8 @@ function renderScorecard(data) {
       <div class="sc-num" style="color:${color(s)}">${s == null ? "–" : s.toFixed(1)}</div>
     </div>`;
   }).join("")}</div>`;
+  document.getElementById("scoreCard").innerHTML =
+    row("Fundamental", data.totals) + (data.ta ? row("Technical", data.ta.totals) : "");
 }
 
 function gaugeSVG(score) {
@@ -449,7 +452,7 @@ function renderHeatmap(data) {
           ${drow("Fundamental", data.totals, null, true).replace('<tr class="dx">', '<tr class="dx sep">')}
           ${ta ? drow("Technical", ta.totals, null, true) : ""}
         </tbody></table></div>
-      <div class="meta" style="padding:8px 4px 2px">The dials average Fundamental and Technical. Technical mode: ${esc(modes)}.</div>
+      <div class="meta" style="padding:8px 4px 2px">Technical mode: ${esc(modes)}.</div>
     </div>`;
 }
 
