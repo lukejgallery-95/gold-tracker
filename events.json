@@ -1,0 +1,220 @@
+{
+ "updated": "2026-12-06",
+ "valid_until": "2027-12-10",
+ "sources": [
+  "federalreserve.gov FOMC calendar (revised 2026-11-12)",
+  "bls.gov CPI and Employment Situation schedules"
+ ],
+ "events": [
+  {
+   "t": "2026-12-09T19:00Z",
+   "type": "fed",
+   "title": "Fed rate decision",
+   "note": "FOMC meeting Dec 8\u20139"
+  },
+  {
+   "t": "2026-12-10T13:30Z",
+   "type": "cpi",
+   "title": "US inflation (CPI)",
+   "note": "Nov figures"
+  },
+  {
+   "t": "2027-01-08T13:30Z",
+   "type": "jobs",
+   "title": "US jobs report",
+   "note": "Dec payrolls"
+  },
+  {
+   "t": "2027-01-13T13:30Z",
+   "type": "cpi",
+   "title": "US inflation (CPI)",
+   "note": "Dec figures"
+  },
+  {
+   "t": "2027-01-27T19:00Z",
+   "type": "fed",
+   "title": "Fed rate decision",
+   "note": "FOMC meeting Jan 26\u201327"
+  },
+  {
+   "t": "2027-02-05T13:30Z",
+   "type": "jobs",
+   "title": "US jobs report",
+   "note": "Jan payrolls"
+  },
+  {
+   "t": "2027-02-11T13:30Z",
+   "type": "cpi",
+   "title": "US inflation (CPI)",
+   "note": "Jan figures"
+  },
+  {
+   "t": "2027-03-05T13:30Z",
+   "type": "jobs",
+   "title": "US jobs report",
+   "note": "Feb payrolls"
+  },
+  {
+   "t": "2027-03-10T13:30Z",
+   "type": "cpi",
+   "title": "US inflation (CPI)",
+   "note": "Feb figures"
+  },
+  {
+   "t": "2027-03-17T18:00Z",
+   "type": "fed",
+   "title": "Fed rate decision",
+   "note": "FOMC meeting Mar 16\u201317"
+  },
+  {
+   "t": "2027-04-02T12:30Z",
+   "type": "jobs",
+   "title": "US jobs report",
+   "note": "Mar payrolls"
+  },
+  {
+   "t": "2027-04-13T12:30Z",
+   "type": "cpi",
+   "title": "US inflation (CPI)",
+   "note": "Mar figures"
+  },
+  {
+   "t": "2027-04-28T18:00Z",
+   "type": "fed",
+   "title": "Fed rate decision",
+   "note": "FOMC meeting Apr 27\u201328"
+  },
+  {
+   "t": "2027-05-07T12:30Z",
+   "type": "jobs",
+   "title": "US jobs report",
+   "note": "Apr payrolls"
+  },
+  {
+   "t": "2027-05-12T12:30Z",
+   "type": "cpi",
+   "title": "US inflation (CPI)",
+   "note": "Apr figures"
+  },
+  {
+   "t": "2027-06-04T12:30Z",
+   "type": "jobs",
+   "title": "US jobs report",
+   "note": "May payrolls"
+  },
+  {
+   "t": "2027-06-09T18:00Z",
+   "type": "fed",
+   "title": "Fed rate decision",
+   "note": "FOMC meeting Jun 8\u20139"
+  },
+  {
+   "t": "2027-06-10T12:30Z",
+   "type": "cpi",
+   "title": "US inflation (CPI)",
+   "note": "May figures"
+  },
+  {
+   "t": "2027-07-02T12:30Z",
+   "type": "jobs",
+   "title": "US jobs report",
+   "note": "Jun payrolls"
+  },
+  {
+   "t": "2027-07-14T12:30Z",
+   "type": "cpi",
+   "title": "US inflation (CPI)",
+   "note": "Jun figures"
+  },
+  {
+   "t": "2027-07-28T18:00Z",
+   "type": "fed",
+   "title": "Fed rate decision",
+   "note": "FOMC meeting Jul 27\u201328"
+  },
+  {
+   "t": "2027-08-06T12:30Z",
+   "type": "jobs",
+   "title": "US jobs report",
+   "note": "Jul payrolls"
+  },
+  {
+   "t": "2027-08-11T12:30Z",
+   "type": "cpi",
+   "title": "US inflation (CPI)",
+   "note": "Jul figures"
+  },
+  {
+   "t": "2027-09-03T12:30Z",
+   "type": "jobs",
+   "title": "US jobs report",
+   "note": "Aug payrolls"
+  },
+  {
+   "t": "2027-09-14T12:30Z",
+   "type": "cpi",
+   "title": "US inflation (CPI)",
+   "note": "Aug figures"
+  },
+  {
+   "t": "2027-09-15T18:00Z",
+   "type": "fed",
+   "title": "Fed rate decision",
+   "note": "FOMC meeting Sep 14\u201315"
+  },
+  {
+   "t": "2027-10-08T12:30Z",
+   "type": "jobs",
+   "title": "US jobs report",
+   "note": "Sep payrolls"
+  },
+  {
+   "t": "2027-10-14T12:30Z",
+   "type": "cpi",
+   "title": "US inflation (CPI)",
+   "note": "Sep figures"
+  },
+  {
+   "t": "2027-10-27T18:00Z",
+   "type": "fed",
+   "title": "Fed strategy meeting",
+   "note": "Oct 26\u201327, no rate decision"
+  },
+  {
+   "t": "2027-11-05T12:30Z",
+   "type": "jobs",
+   "title": "US jobs report",
+   "note": "Oct payrolls"
+  },
+  {
+   "t": "2027-11-10T13:30Z",
+   "type": "cpi",
+   "title": "US inflation (CPI)",
+   "note": "Oct figures"
+  },
+  {
+   "t": "2027-11-17T19:00Z",
+   "type": "fed",
+   "title": "Fed rate decision",
+   "note": "FOMC meeting Nov 16\u201317"
+  },
+  {
+   "t": "2027-12-03T13:30Z",
+   "type": "jobs",
+   "title": "US jobs report",
+   "note": "Nov payrolls"
+  },
+  {
+   "t": "2027-12-10T13:30Z",
+   "type": "cpi",
+   "title": "US inflation (CPI)",
+   "note": "Nov figures"
+  },
+  {
+   "t": "2028-01-26T19:00Z",
+   "type": "fed",
+   "title": "Fed rate decision",
+   "note": "FOMC meeting Jan 25\u201326, 2028"
+  }
+ ]
+}
