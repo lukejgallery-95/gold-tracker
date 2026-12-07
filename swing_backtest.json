@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04",
+ "generated": "2026-12-07",
  "cost_pct": 0.03,
  "robust_count": 14,
  "robust": [
@@ -656,12 +656,12 @@
  ],
  "all_tested": 72,
  "today": {
-  "date": "2026-12-04",
-  "close": 3820.1,
-  "rsi2": 94.7,
-  "rsi5": 70.5,
-  "ibs": 0.99,
-  "sma200": 4383.96,
+  "date": "2026-12-07",
+  "close": 3814.0,
+  "rsi2": 95.6,
+  "rsi5": 70.6,
+  "ibs": 0.77,
+  "sma200": 4377.44,
   "filters": {
    "above 200MA": false,
    "above 200MA & 50>200": false,
