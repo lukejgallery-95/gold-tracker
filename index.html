@@ -187,6 +187,9 @@
   .ev-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
   .ev-when { color: var(--muted); font-size: 12px; }
   .ev-soon { color: var(--gold); font-weight: 600; }
+  .ev-row.done { opacity: .6; }
+  .ev-done { color: var(--bull); font-weight: 600; }
+  .sc-note { color: var(--muted); font-size: 12.5px; margin: 8px 2px 0; }
   @media (min-width: 1600px) {
     .layout { display: grid; grid-template-columns: 250px minmax(0, 960px) 250px; gap: 28px; justify-content: center; }
     .layout > main { margin: 0; max-width: none; }
@@ -256,6 +259,7 @@
     <div id="spark"></div>
   </div>
   <div id="warn"></div>
+  <div id="evWarn"></div>
 
   <nav class="tabbar" id="tabbar"></nav>
 
@@ -359,8 +363,19 @@ function renderScorecard(data) {
       <div class="sc-num" data-v="${s == null ? "" : s}" style="color:${color(s)}">${s == null ? "–" : s.toFixed(1)}</div>
     </div>`;
   }).join("")}</div>`;
+  let note = "";
+  const g = data.gold, ta = data.ta && data.ta.totals;
+  if (g && ta && g.ma50 > 0 && g.ma200 > 0) {
+    const shortTA = [ta.daily, ta.weekly].filter(v => v != null);
+    const below = g.price < g.ma50 && g.price < g.ma200, above = g.price > g.ma50 && g.price > g.ma200;
+    if (below && shortTA.some(v => v >= 6))
+      note = "Daily and weekly technicals measure short-term momentum, so they can read bullish while gold is still below its 50- and 200-day averages (the longer trend is down).";
+    else if (above && shortTA.some(v => v <= 4))
+      note = "Daily and weekly technicals measure short-term momentum, so they can read bearish while gold is still above its 50- and 200-day averages (the longer trend is up).";
+  }
   document.getElementById("scoreCard").innerHTML =
-    row("Fundamental", data.totals) + (data.ta ? row("Technical", data.ta.totals) : "");
+    row("Fundamental", data.totals) + (data.ta ? row("Technical", data.ta.totals) : "") +
+    (note ? `<div class="sc-note">${note}</div>` : "");
   animateDials();
 }
 // 4. needles sweep in from "bear", numbers count up to their value
@@ -462,20 +477,28 @@ async function loadEvents() {
 function renderEvents() {
   if (!EVENTS) return;
   const now = Date.now(), DOT = {fed: "var(--gold)", cpi: "var(--bear)", jobs: "var(--bull)"};
-  const up = EVENTS.events.filter(e => Date.parse(e.t) > now - 2 * 36e5).slice(0, 6);
+  const up = EVENTS.events.filter(e => Date.parse(e.t) > now - 12 * 36e5).slice(0, 6);   // keep today's finished ones, marked done
   const day = 864e5, today0 = new Date(); today0.setHours(0, 0, 0, 0);
   const rows = up.map(e => {
     const t = new Date(e.t), d0 = new Date(t); d0.setHours(0, 0, 0, 0);
     const dd = Math.round((d0 - today0) / day);
-    const when = dd <= 0 ? "Today" : dd === 1 ? "Tomorrow" : dd < 7 ? `In ${dd} days` : "";
+    const done = t.getTime() <= now;
+    const when = done ? "" : dd <= 0 ? "Today" : dd === 1 ? "Tomorrow" : dd < 7 ? `In ${dd} days` : "";
     const time = t.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
-    return `<div class="ev-row"><div class="ev-date"><span>${t.toLocaleDateString([], {month: "short"})}</span><b>${t.getDate()}</b></div>
+    return `<div class="ev-row${done ? " done" : ""}"><div class="ev-date"><span>${t.toLocaleDateString([], {month: "short"})}</span><b>${t.getDate()}</b></div>
       <div><div class="ev-title"><span class="ev-dot" style="background:${DOT[e.type] || "var(--muted)"}"></span>${esc(e.title)}</div>
-      <div class="ev-when">${when ? `<span class="ev-soon">${when}</span> · ` : ""}${t.toLocaleDateString([], {weekday: "short"})} ${time} · ${esc(e.note)}</div></div></div>`;
+      <div class="ev-when">${done ? `<span class="ev-done">✓ Done</span> · ` : when ? `<span class="ev-soon">${when}</span> · ` : ""}${t.toLocaleDateString([], {weekday: "short"})} ${time} · ${esc(e.note)}</div></div></div>`;
   }).join("");
   const note = up.length < 3 ? `<div class="meta" style="padding:6px 0">Calendar needs updating.</div>`
     : `<div class="meta" style="padding:6px 0 4px">Times in your time zone. These releases often move gold sharply.</div>`;
   putSide("R", sideHTML("Upcoming events", (rows || "") + note));
+  // scores are calculated once a day; say so when a big release has landed since then
+  const updT = DATA ? Date.parse(String(DATA.updated).replace(" UTC", "Z").replace(" ", "T")) : NaN;
+  const since = isNaN(updT) ? [] : EVENTS.events.filter(e => { const t = Date.parse(e.t); return t > updT && t <= now; });
+  const ev = since[since.length - 1];
+  document.getElementById("evWarn").innerHTML = ev
+    ? `<div class="warn">Scores are from before ${esc(since.length > 1 ? "recent releases, including the " : "the ")}${esc(ev.title)} (${esc(new Date(ev.t).toLocaleString([], {weekday: "short", hour: "2-digit", minute: "2-digit"}))}). They update after the US close (22:30 UTC). Live price, key levels and intraday are current.</div>`
+    : "";
 }
 // 30-day sparkline + today's change, from PAXG daily candles (tracks spot, trades 24/7)
 async function loadSpark() {
