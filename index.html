@@ -70,6 +70,7 @@
   .hero .price { grid-area: price; } #read { grid-area: read; } #spark { grid-area: spark; }
   #read .line { font-size: 16px; font-weight: 500; line-height: 1.4; margin-bottom: 8px; }
   .chips { display: flex; gap: 6px; flex-wrap: nowrap; }
+  .chips + .chips { margin-top: 6px; }
   .chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
   .chip .short { display: none; }
   @media (max-width: 1200px) { .chip { font-size: 11px; padding: 3px 8px; } .chips { gap: 4px; } }
@@ -695,12 +696,12 @@ function renderRead() {
       } else line += ` ${DRIVER_SUBJ[top[0]] || top[0] + " is"} the main ${down ? "drag" : "support"}.`;
     }
   }
-  const chips = [
-    `<span class="chip" style="${chipStyle(fa)}">FA<span class="long"> monthly:</span> ${lab(fa)} ${fa == null ? "" : fa.toFixed(1)}</span>`,
-    `<span class="chip" style="${chipStyle(ta)}">TA<span class="long"> monthly:</span> ${lab(ta)} ${ta == null ? "" : ta.toFixed(1)}</span>`,
-  ];
+  const chip = (kind, tf, s) => `<span class="chip" style="${chipStyle(s)}">${kind}<span class="long"> ${tf}:</span><span class="short"> ${tf[0].toUpperCase()}</span> ${lab(s)} ${s == null ? "" : s.toFixed(1)}</span>`;
+  const faW = DATA.totals.weekly, taW = DATA.ta ? DATA.ta.totals.weekly : null;
+  const chips = [chip("FA", "monthly", fa), chip("TA", "monthly", ta)];
   if (SWING) chips.push(`<span class="chip" style="${SWING[1]}">Swing: <span class="long">${SWING[0]}</span><span class="short">${SWING[2]}</span></span>`);
-  el.innerHTML = `<div class="line">${esc(line)}</div><div class="chips">${chips.join("")}</div>`;
+  const weekly = [chip("FA", "weekly", faW), chip("TA", "weekly", taW)];
+  el.innerHTML = `<div class="line">${esc(line)}</div><div class="chips">${chips.join("")}</div><div class="chips">${weekly.join("")}</div>`;
 }
 
 // ---------------------------------------------------------------- group heatmap
