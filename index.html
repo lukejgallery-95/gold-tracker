@@ -428,7 +428,12 @@ function renderLevels() {
   const price = LAST_PRICE != null ? LAST_PRICE : GOLD.price;
   const money = v => "$" + Math.round(v).toLocaleString();
   const dist = v => { const d = (v / price - 1) * 100; return `<span class="lv-dist">${d > 0 ? "+" : ""}${d.toFixed(1)}%</span>`; };
-  const hl = arr => arr && arr.length ? [Math.max(...arr.map(x => x.h)), Math.min(...arr.map(x => x.l))] : null;
+  // PAXG can trade a little away from spot (it lags in fast moves), so convert its highs/lows to spot terms
+  // using the current gap; the current price is always inside every lookback, so clamp to it.
+  const paxgNow = KLINES && KLINES.length ? KLINES[KLINES.length - 1].c : null;
+  const basis = paxgNow && LAST_PRICE != null ? price / paxgNow : 1;
+  const hl = arr => arr && arr.length ? [Math.max(price, basis * Math.max(...arr.map(x => x.h))),
+                                         Math.min(price, basis * Math.min(...arr.map(x => x.l)))] : null;
   // high / low over each lookback, from PAXG candles (hourly for 4h and 1 day, daily for the rest)
   const P = [
     ["4 hours", HOURLY && hl(HOURLY.slice(-4))],
@@ -445,7 +450,7 @@ function renderLevels() {
   putSide("L", sideHTML("Key levels",
     `<div class="lv-row lv-now"><span class="lv-name">Gold now</span><span class="lv-val">${money(price)}</span></div>` +
     table + ma +
-    (P.length ? `<div class="meta" style="padding:6px 0 4px">Highs and lows from PAXG, which tracks spot. % = distance from now.</div>` : "")));
+    (P.length ? `<div class="meta" style="padding:6px 0 4px">Highs and lows from PAXG candles, adjusted to spot. % = distance from now.</div>` : "")));
 }
 async function loadEvents() {
   const j = await fetch("events.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -480,7 +485,7 @@ async function loadSpark() {
       KLINES = kAll.map(x => ({h: parseFloat(x[2]), l: parseFloat(x[3]), c: parseFloat(x[4])}));
       const kH = await fetch(`${h}/api/v3/klines?symbol=PAXGUSDT&interval=1h&limit=24`, {cache: "no-store"}).then(r => r.json()).catch(() => null);
       if (Array.isArray(kH)) HOURLY = kH.map(x => ({h: parseFloat(x[2]), l: parseFloat(x[3])}));
-      const c = KLINES.slice(-31).map(x => x.c);
+      const c = KLINES.slice(-30).map(x => x.c);  // same 30 candles as the 30-day high/low
       if (c.length < 3) continue;
       DAY_CHG = (c[c.length - 1] / c[c.length - 2] - 1) * 100;
       const W = 120, H = 44, lo = Math.min(...c), hi = Math.max(...c);
@@ -585,7 +590,7 @@ async function load() {
     renderPrice(GOLD.price, null);
     startLive();
     loadSpark();
-    setInterval(() => { if (!document.hidden) loadSpark(); }, 300000);
+    setInterval(() => { if (!document.hidden) loadSpark(); }, 60000);   // keep PAXG candles close to the live price
   }
   const warns = [];
   const missed = missedUpdates(data.updated);
@@ -899,7 +904,7 @@ async function candles(interval) {
 }
 let INTRA_BT = null;
 async function renderIntraday() {
-  const ivs = [["15m", "15 min"], ["1h", "1 hour"], ["4h", "4 hour"], ["1d", "Daily"]];
+  const ivs = [["15m", "15 min"], ["1h", "1 hour"], ["4h", "4 hour"], ["1d", "Daily (PAXG)"]];
   const res = await Promise.all(ivs.map(([iv]) => candles(iv).then(c => c && c.length > 300 ? intradayScore(c) : null).catch(() => null)));
   const el = document.getElementById("intraWrap");
   if (res.every(r => !r)) { el.innerHTML = ""; return; }
@@ -919,7 +924,7 @@ async function renderIntraday() {
   const open = new Set([...el.querySelectorAll("tr.x.open .fname")].map(n => n.firstChild.textContent.trim()));
   el.innerHTML = `<h2>Live intraday <span class="muted" style="text-transform:none;letter-spacing:0">(${new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})})</span></h2>
     <div class="card" style="padding:4px 10px"><table><tbody>${rows}</tbody></table>
-    <div class="meta" style="padding:8px 0">Technical score on closed PAXG candles (gold-backed token, trades 24/7, so weekends can differ from futures). Refreshes every minute.</div></div>`;
+    <div class="meta" style="padding:8px 0">Quick technical score on closed PAXG candles (gold-backed token, trades 24/7, so weekends can differ from futures). Refreshes every minute. The daily row here is a simpler score than the Daily Technical reading above, which uses the full model on the last gold close, so the two can differ.</div></div>`;
   el.querySelectorAll("tr.x").forEach(tr => { if (open.has(tr.querySelector(".fname").firstChild.textContent.trim())) tr.classList.add("open"); });
 }
 function label_(s) {
