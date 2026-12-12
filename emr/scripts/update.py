@@ -2,7 +2,7 @@
 
 Pulls free data (Yahoo Finance, the Gold Desk site) plus the hand-updated
 company.json, scores fundamentals and technicals 0-10 (0 = very bearish,
-5 = neutral, 10 = very bullish) on daily, weekly, monthly and yearly
+5 = neutral, 10 = very bullish) on weekly, monthly, yearly and 3-5 year
 timeframes, then writes data.json and appends to history.json.
 
 Scoring is the same as the Gold Desk: the change over each timeframe is
@@ -28,9 +28,14 @@ import model as M  # noqa: E402  (shared scoring helpers, same file as the Gold 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = {"User-Agent": "Mozilla/5.0 (emr-desk)"}
-YEARS = int(os.environ.get("HISTORY_YEARS", "9"))
+YEARS = int(os.environ.get("HISTORY_YEARS", "20"))
 START = (datetime.now(timezone.utc) - timedelta(days=365 * YEARS)).strftime("%Y-%m-%d")
-TIMEFRAMES = M.TF_H                      # daily 1, weekly 5, monthly 21, yearly 252 trading days
+TIMEFRAMES = {"weekly": 5, "monthly": 21, "yearly": 252, "long": 1008}   # trading days; long = 3-5 years (~4)
+LONG = "long"
+# technical settings per timeframe (weekly/monthly/yearly match the Gold Desk)
+TA_PARAMS = {k: M.TA_PARAMS[k] for k in ("weekly", "monthly", "yearly")}
+TA_PARAMS[LONG] = {"ma": (100, 200, 400), "don": 504, "rsi": 120, "macd": (100, 200, 72), "bb": 200}
+ER_N = {"weekly": 63, "monthly": 126, "yearly": 252, LONG: 504}
 BT_FROM = "2019-01-01"                   # backtest window start (EMR was a developer before 2021)
 GOLD_DESK_URLS = [
     "https://raw.githubusercontent.com/lukejgallery-95/gold-tracker/main/data.json",
@@ -39,19 +44,19 @@ GOLD_DESK_URLS = [
 
 # id, name, kind, direction, weight (number or per-timeframe dict), why
 FACTORS = [
-    ("gold_aud", "Gold price in A$", "pct", 1, 2.0,
+    ("gold_aud", "Gold price in A$", "pct", 1, {"weekly": 2.0, "monthly": 2.0, "yearly": 2.0, LONG: 1.5},
      "Emerald sells gold in US$ and reports in A$. A higher A$ gold price feeds straight into margins and cash flow."),
-    ("gold_desk", "Gold Desk outlook", "external", 1, 1.5,
-     "The Gold Desk's combined bias for gold (fundamentals + technicals) on the same timeframe."),
-    ("miners", "Gold miners vs gold (GDX ÷ gold)", "pct", 1, 1.0,
+    ("gold_desk", "Gold Desk outlook", "external", 1, {"weekly": 1.5, "monthly": 1.5, "yearly": 1.5, LONG: 1.0},
+     "The Gold Desk's combined bias for gold (fundamentals + technicals) on the same timeframe. The 3-5 year view uses its yearly reading."),
+    ("miners", "Gold miners vs gold (GDX ÷ gold)", "pct", 1, {"weekly": 1.0, "monthly": 1.0, "yearly": 1.0, LONG: 0.5},
      "When miners beat the metal, investors are paying up for gold equities. When they lag, money is leaving the sector."),
-    ("valuation", "EMR valuation vs A$ gold", "zscore", -1, 1.0,
+    ("valuation", "EMR valuation vs A$ gold", "zscore", -1, {"weekly": 1.0, "monthly": 1.0, "yearly": 1.5, LONG: 2.0},
      "EMR's price vs its own 3-year relationship with the A$ gold price. Cheap vs gold = bullish, rich = bearish."),
-    ("flows", "EMR money flow (OBV, m shares)", "diff", 1, 1.0,
+    ("flows", "EMR money flow (OBV, m shares)", "diff", 1, {"weekly": 1.0, "monthly": 1.0, "yearly": 1.0, LONG: 0.0},
      "On-balance volume: shares traded on up days minus down days. Rising = buyers in control."),
-    ("asx", "ASX 200 risk appetite", "pct", 1, 0.5,
+    ("asx", "ASX 200 risk appetite", "pct", 1, {"weekly": 0.5, "monthly": 0.5, "yearly": 0.5, LONG: 0.0},
      "A firm Australian market makes it easier for mid-caps like EMR to attract buyers."),
-    ("company", "Company scorecard", "external", 1, {"daily": 0.5, "weekly": 1.0, "monthly": 1.5, "yearly": 2.0},
+    ("company", "Company scorecard", "external", 1, {"weekly": 1.0, "monthly": 1.5, "yearly": 2.0, LONG: 3.0},
      "Production, costs, cash build and guidance tracking from the latest quarterly reports (company.json)."),
 ]
 MARKET_FACTORS = ["gold_aud", "miners", "valuation", "flows", "asx"]   # have full price history
@@ -177,6 +182,15 @@ def valuation_z(emr, gold_aud, window=756, step=5):
         res = y[i - window:i + 1] - X[i - window:i + 1] @ coef
         out.iloc[i] = (res[-1] - res[:-1].mean()) / res[:-1].std()
     return out.ffill(limit=step)
+
+
+def change_score_tf(s, direction, kind, h, tf):
+    """Gold Desk scoring; the 3-5 year view compares with all history (3 years of 4-year moves is too few)."""
+    if tf != LONG:
+        return M.change_score(s, direction, kind, h)
+    ch = s.pct_change(h, fill_method=None) * 100 if kind == "pct" else s.diff(h)
+    sd = ch.expanding(min_periods=252).std()
+    return (5 + 2 * direction * ch / sd).clip(0, 10)
 
 
 def tf_weight(w, tf):
@@ -367,9 +381,10 @@ def main():
                     raise RuntimeError("no Gold Desk data")
                 src = desk.get("combined") or desk.get("totals") or {}
                 for tf in TIMEFRAMES:
-                    v = src.get(tf)
+                    dtf = "yearly" if tf == LONG else tf
+                    v = src.get(dtf)
                     if v is None:
-                        v = (desk.get("totals") or {}).get(tf)
+                        v = (desk.get("totals") or {}).get(dtf)
                     scores[tf] = r1(v)
                 g = desk.get("gold") or {}
                 value, date = g.get("price"), (desk.get("updated") or "")[:10]
@@ -389,7 +404,7 @@ def main():
                         sc = (5 + 2 * direction * s).clip(0, 10)
                         ch = None
                     else:
-                        sc = M.change_score(s, direction, kind, h)
+                        sc = change_score_tf(s, direction, kind, h, tf)
                         c = s.pct_change(h, fill_method=None) * 100 if kind == "pct" else s.diff(h)
                         ch = r1(c.iloc[-1]) if len(c.dropna()) else None
                     hist_scores[tf][fid] = sc.reindex(idx)
@@ -408,12 +423,19 @@ def main():
             print(f"[{fid}] failed: {e}", file=sys.stderr)
             errors.append(f"{name}: {type(e).__name__}")
 
+    for f in factors_out:   # a factor with no weight on a timeframe shows no score there
+        for tf in TIMEFRAMES:
+            if not f["weights"][tf]:
+                f["scores"][tf] = None
+                if f["changes"]:
+                    f["changes"][tf] = None
     fa_totals, fa_mkt_hist = {}, {}
     for tf in TIMEFRAMES:
         num = sum(f["scores"][tf] * f["weights"][tf] for f in factors_out if f["scores"].get(tf) is not None)
         den = sum(f["weights"][tf] for f in factors_out if f["scores"].get(tf) is not None)
         fa_totals[tf] = round(num / den, 1) if den else None
         w = {f: tf_weight(next(x[4] for x in FACTORS if x[0] == f), tf) for f in hist_scores[tf]}
+        w = {f: v for f, v in w.items() if v > 0}
         fa_mkt_hist[tf] = M.weighted_total(hist_scores[tf], w) if w else pd.Series(np.nan, index=idx)
 
     # ---- technicals on EMR's own chart (Gold Desk regime switch) + relative strength
@@ -426,12 +448,15 @@ def main():
                       "scores": {}, "values": {}, "active": {}}
         ta_tot, regime = {}, {}
         for tf, h in TIMEFRAMES.items():
-            sc, rawv = M.ta_scores(emr, tf)
-            sw, trending = M.ta_regime_switch(sc, emr, M.ER_N[tf])
-            er = M.efficiency_ratio(emr, M.ER_N[tf])
+            sc, rawv = M.ta_scores_p(emr, TA_PARAMS[tf])
+            if tf == LONG:
+                sw, trending = M.ta_regime_switch(sc, emr, ER_N[tf], med_window=1512, med_min=504)
+            else:
+                sw, trending = M.ta_regime_switch(sc, emr, ER_N[tf])
+            er = M.efficiency_ratio(emr, ER_N[tf])
             total = sw
             if "rs" in series:
-                rs_sc = M.change_score(series["rs"], 1, "pct", h).reindex(idx)
+                rs_sc = change_score_tf(series["rs"], 1, "pct", h, tf).reindex(idx)
                 total = (sw * (1 - RS_WEIGHT) + rs_sc * RS_WEIGHT).where(rs_sc.notna(), sw)
                 inds["rs"]["scores"][tf] = r1(rs_sc.iloc[-1])
                 ch = series["rs"].pct_change(h, fill_method=None).iloc[-1] * 100
@@ -449,7 +474,7 @@ def main():
         if not inds["rs"]["scores"]:
             del inds["rs"]
         ta_out = {"totals": ta_tot, "labels": {tf: label(v) for tf, v in ta_tot.items()}, "regime": regime,
-                  "indicators": list(inds.values()), "params": M.TA_PARAMS, "rs_weight": RS_WEIGHT}
+                  "indicators": list(inds.values()), "params": TA_PARAMS, "rs_weight": RS_WEIGHT}
     except Exception as e:
         print("technicals failed:", e, file=sys.stderr)
         errors.append(f"Technicals: {type(e).__name__}")
@@ -535,8 +560,8 @@ def main():
         prev = history[-2]
         data["previous"] = {"date": prev["date"], "combined": prev.get("combined", {})}
         for f in factors_out:
-            p = prev.get("factors", {}).get(f["id"], {}).get("daily")
-            c = f["scores"].get("daily")
+            p = prev.get("factors", {}).get(f["id"], {}).get("weekly")
+            c = f["scores"].get("weekly")
             if p is not None and c is not None and abs(c - p) >= 0.5:
                 changes.append({"name": f["name"], "from": p, "to": c})
         changes.sort(key=lambda x: -abs(x["to"] - x["from"]))

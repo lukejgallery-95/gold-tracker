@@ -8,16 +8,19 @@ This folder sits inside the gold-tracker repo, so GitHub Pages serves it at
 "Update EMR data" workflow (`.github/workflows/emr-update.yml`), which runs every
 weekday at 07:40 UTC and only touches files in this folder. No API keys needed.
 
+## Timeframes
+Weekly, monthly, yearly and 3-5 year (scored on ~4-year moves, 1008 trading days).
+
 ## Fundamental factors
-| Factor | Bullish when | Weight |
+| Factor | Bullish when | Weight (week · month · year · 3-5y) |
 |---|---|---|
-| Gold price in A$ (gold ÷ AUD/USD) | rising | 2 |
-| Gold Desk outlook (its combined score) | high | 1.5 |
-| Gold miners vs gold (GDX ÷ gold) | rising | 1 |
-| EMR valuation vs A$ gold (3-year fit) | cheap | 1 |
-| EMR money flow (on-balance volume) | rising | 1 |
-| ASX 200 | rising | 0.5 |
-| Company scorecard (company.json) | strong quarter | 0.5 day · 1 week · 1.5 month · 2 year |
+| Gold price in A$ (gold ÷ AUD/USD) | rising | 2 · 2 · 2 · 1.5 |
+| Gold Desk outlook (its combined score; 3-5y uses its yearly) | high | 1.5 · 1.5 · 1.5 · 1 |
+| Gold miners vs gold (GDX ÷ gold) | rising | 1 · 1 · 1 · 0.5 |
+| EMR valuation vs A$ gold (3-year fit) | cheap | 1 · 1 · 1.5 · 2 |
+| EMR money flow (on-balance volume) | rising | 1 · 1 · 1 · 0 |
+| ASX 200 | rising | 0.5 · 0.5 · 0.5 · 0 |
+| Company scorecard incl. growth pipeline (company.json) | strong | 1 · 1.5 · 2 · 3 |
 
 ## Technicals
 Same regime-switching set as the Gold Desk (`scripts/model.py` is the same file), run on EMR's own chart, plus relative strength vs GDX in A$ (20% of the technical total).

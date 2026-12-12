@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EMR Desk</title>
-<meta name="description" content="Daily bias for Emerald Resources (ASX: EMR) from fundamentals and technicals, across four timeframes.">
+<meta name="description" content="Daily bias for Emerald Resources (ASX: EMR) from fundamentals and technicals, across weekly, monthly, yearly and 3–5 year timeframes.">
 <meta name="theme-color" content="#0f1115">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EMR Desk">
@@ -233,7 +233,7 @@
     <div id="changedWrap"></div>
     <h2>Fundamental factors <span class="muted">(0 bearish · 5 neutral · 10 bullish · tap for details)</span></h2>
     <div class="card"><table>
-      <thead><tr><th>Factor</th><th class="s">Day</th><th class="s">Week</th><th class="s">Month</th><th class="s">Year</th></tr></thead>
+      <thead><tr><th>Factor</th><th class="s">Week</th><th class="s">Month</th><th class="s">Year</th><th class="s">3–5Y</th></tr></thead>
       <tbody id="faRows"></tbody>
     </table></div>
     <div class="sc-note" id="faNote"></div>
@@ -260,7 +260,7 @@
   <footer>
     <details>
       <summary>How the scores work</summary>
-      <p><b>Fundamentals</b> blend the things that move a gold miner's share price: the gold price in Australian dollars, the Gold Desk's read on gold itself, whether gold miners are beating or lagging the metal, EMR's valuation against A$ gold, money flow into EMR, the ASX 200, and a company scorecard built from Emerald's quarterly reports. Each market factor is scored by how big its move over the timeframe is compared with its normal moves over the last three years (5 = neutral, each standard deviation moves it 2 points).</p>
+      <p><b>Fundamentals</b> blend the things that move a gold miner's share price: the gold price in Australian dollars, the Gold Desk's read on gold itself, whether gold miners are beating or lagging the metal, EMR's valuation against A$ gold, money flow into EMR, the ASX 200, and a company scorecard built from Emerald's quarterly reports. Each market factor is scored by how big its move over the timeframe is compared with its normal moves over the last three years (5 = neutral, each standard deviation moves it 2 points). The 3–5 year view looks at ~4-year moves against all available history, and puts most weight on valuation and the company scorecard (results plus the growth pipeline).</p>
       <p><b>Technicals</b> use the same regime-switching set as the Gold Desk, run on EMR's own chart: trend indicators (MA stack, range breakout, MACD, RSI momentum) when EMR is trending more than usual, mean-reversion indicators (RSI, Bollinger %B) when it's choppy, plus relative strength against the GDX miners ETF (20%). The <b>overall</b> score is the average of the two.</p>
       <p>US-traded inputs (gold, GDX, AUD/USD) close after the ASX, so each EMR close is compared with the previous US session to avoid using information the market didn't have yet. Data updates every weekday after the ASX close. Company figures come from Emerald's ASX quarterly reports and are updated by hand in <code>company.json</code>.</p>
       <p>This is a research tool, not financial advice.</p>
@@ -269,9 +269,9 @@
 </main>
 
 <script>
-const TF = [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"], ["yearly", "Yearly"]];
-const TF_SHORT = {daily: "Day", weekly: "Week", monthly: "Month", yearly: "Year"};
-const TF_H_TXT = {daily: "next day", weekly: "next week", monthly: "next month", yearly: "next year"};
+const TF = [["weekly", "Weekly"], ["monthly", "Monthly"], ["yearly", "Yearly"], ["long", "3–5 Year"]];
+const TF_SHORT = {weekly: "Week", monthly: "Month", yearly: "Year", long: "3–5Y"};
+const TF_H_TXT = {weekly: "next week", monthly: "next month", yearly: "next year", long: "next ~4 years"};
 let D = null, HIST_TF = "monthly";
 
 function color(s) { if (s == null) return "var(--neutral)"; if (s >= 6) return "var(--bull)"; if (s <= 4) return "var(--bear)"; return "var(--neutral)"; }
@@ -359,9 +359,9 @@ function renderScorecard() {
   const e = D.emr, tt = ta;
   if (e && tt) {
     const below = e.price < e.ma50 && e.price < e.ma200, above = e.price > e.ma50 && e.price > e.ma200;
-    const shortTA = [tt.daily, tt.weekly].filter(v => v != null);
-    if (below && shortTA.some(v => v >= 6)) note = "Daily and weekly technicals measure short-term momentum, so they can read bullish while EMR is still below its 50- and 200-day averages.";
-    else if (above && shortTA.some(v => v <= 4)) note = "Daily and weekly technicals measure short-term momentum, so they can read bearish while EMR is still above its 50- and 200-day averages.";
+    const shortTA = [tt.weekly].filter(v => v != null);
+    if (below && shortTA.some(v => v >= 6)) note = "Weekly technicals measure short-term momentum, so they can read bullish while EMR is still below its 50- and 200-day averages.";
+    else if (above && shortTA.some(v => v <= 4)) note = "Weekly technicals measure short-term momentum, so they can read bearish while EMR is still above its 50- and 200-day averages.";
   }
   document.getElementById("scoreCard").innerHTML = `<div class="sc-title">Overall bias <span class="muted" style="text-transform:none;letter-spacing:0">(average of fundamentals and technicals)</span></div>
     <div class="sc-grid">${cards}</div>${note ? `<div class="sc-note">${note}</div>` : ""}`;
@@ -386,10 +386,10 @@ function renderHero() {
   const c = D.combined;
   const order = TF.map(([k]) => c[k]).filter(v => v != null);
   const avg = order.length ? order.reduce((a, b) => a + b, 0) / order.length : null;
-  const shortB = label_(c.daily), longB = label_(c.monthly);
+  const shortB = label_(c.weekly), longB = label_(c.long);
   let line;
-  if (shortB === longB) line = `${shortB} on both the short and long view.`;
-  else line = `${shortB} short term, ${longB.toLowerCase()} on the monthly view.`;
+  if (shortB === longB) line = `${shortB} on both the weekly and the 3–5 year view.`;
+  else line = `${shortB} this week, ${longB.toLowerCase()} on the 3–5 year view.`;
   document.getElementById("read").innerHTML = `<div class="line">${esc(line)}</div>
     <div class="chips">${TF.map(([k, n]) => `<span class="chip" style="${chipStyle(c[k])}">${n} ${c[k] == null ? "–" : c[k].toFixed(1)}</span>`).join("")}</div>`;
   document.getElementById("spark").innerHTML = sparkSVG(e.spark);
@@ -493,9 +493,9 @@ function renderFund() {
   document.querySelectorAll("#faRows tr.x").forEach(r => r.onclick = () => r.classList.toggle("open"));
   const gd = D.gold_desk;
   document.getElementById("faNote").innerHTML = (gd ? `Gold Desk reading taken from its ${esc(gd.updated)} update. ` : "") +
-    `Weighted average; weights shown when you tap a row. The company scorecard counts more on longer timeframes because quarterly results drive the multi-month trend.`;
+    `Weighted average; weights shown when you tap a row. The company scorecard counts more on longer timeframes because results and the expansion drive the multi-year trend. The 3–5 year view leans on valuation and the company scorecard, and leaves out money flow and the ASX 200 (short-term inputs).`;
   const ch = D.what_changed || [];
-  document.getElementById("changedWrap").innerHTML = ch.length ? `<h2>What moved the daily score <span class="muted">(since ${esc(D.previous.date)})</span></h2>
+  document.getElementById("changedWrap").innerHTML = ch.length ? `<h2>What moved the weekly score <span class="muted">(since ${esc(D.previous.date)})</span></h2>
     <div class="card"><ul style="margin:0;padding-left:18px">${ch.map(c => `<li>${esc(c.name)}: ${c.from.toFixed(1)} → <b style="color:${color(c.to)}">${c.to.toFixed(1)}</b></li>`).join("")}</ul></div>` : "";
 }
 
@@ -608,7 +608,9 @@ function renderBacktest() {
   const b = B[BT_TF];
   const cell = g => g && g.avg != null ? `<b style="color:${g.avg >= 0 ? "var(--bull)" : "var(--bear)"}">${sgn(g.avg, 1)}</b><div class="muted">${g.up}% up · ${fmtN(g.n)} days</div>` : `<span class="muted">${g ? g.n + " days" : "–"}</span>`;
   const row = (name, s) => s ? `<tr><td class="fname">${name}</td><td>${cell(s.bull)}</td><td>${cell(s.neutral)}</td><td>${cell(s.bear)}</td><td>${cell(s.all)}</td></tr>` : "";
-  const s = b.combined || b.ta;
+  const s = b.combined || b.ta || b.fa;
+  if (!s) { el.innerHTML = `<h2>What happened next</h2><div class="tabs" id="btTabs">${TF.map(([k, n]) => `<button data-k="${k}" class="${k === BT_TF ? "on" : ""}">${n}</button>`).join("")}</div><div class="card bt-explain">Not enough price history to test this timeframe yet.</div>`;
+    document.querySelectorAll("#btTabs button").forEach(b => b.onclick = () => { BT_TF = b.dataset.k; renderBacktest(); }); return; }
   let verdict = "";
   if (s && s.bull.avg != null && s.bear.avg != null) {
     const edge = s.bull.avg - s.bear.avg;
@@ -623,6 +625,7 @@ function renderBacktest() {
       <div class="sc-note">Average EMR return over the ${TF_H_TXT[BT_TF]} (${b.h} trading day${b.h > 1 ? "s" : ""}) after each reading, and how often it was up.</div></div>
     <div class="card bt-explain" style="margin-top:12px">
       ${verdict ? `<p style="margin-top:0">${verdict}</p>` : ""}
+      ${BT_TF === "long" ? `<p><b>3–5 year view:</b> only readings from ${esc(s.from.slice(0, 4))} to ${esc(s.to.slice(0, 4))} have four years of results after them, and every one of those windows overlaps EMR's run from developer to producer. Treat it as a rough check, not proof.</p>` : ""}
       <p>Nothing here was fitted to the past: the weights and rules are fixed, so this is an honest check rather than a tuned result. Two caveats: the windows overlap (a monthly reading taken every day counts the same month many times), and EMR only became a producer in mid-2021, so earlier years are a developer story.</p>
       <p style="margin-bottom:0">*Fundamentals here use the market factors only. The Gold Desk reading and the company scorecard don't have enough history to test.</p>
     </div>`;
