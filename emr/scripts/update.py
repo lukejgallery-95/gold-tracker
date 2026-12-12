@@ -226,6 +226,14 @@ def company_scorecard(co, gold_usd, today):
         items.append({"id": "cash", "name": "Cash build", "score": clip10(5 + pct / 3),
                       "detail": f"Cash, bullion & investments A${last['cash_total']:,.1f}M vs A${prev['cash_total']:,.1f}M a quarter earlier ({pct:+.1f}%), while funding two new mines",
                       "why": "Self-funded growth without new shares or debt protects existing holders."})
+    pipe = growth_pipeline(co.get("milestones", []), today)
+    if pipe:
+        items.append({"id": "growth", "name": "Growth pipeline", "score": pipe["score"],
+                      "detail": f"{pipe['done']} of {pipe['total']} milestones done"
+                                + (f", {pipe['at_risk']} at risk" if pipe["at_risk"] else "")
+                                + (f", {pipe['delayed']} delayed" if pipe["delayed"] else "")
+                                + (f". Next: {pipe['next']}" if pipe.get("next") else ""),
+                      "why": "Progress on the expansion (Dingo Range, Memot, 300koz+ target). Milestones hit lift it; slips and delays cut it."})
     score = round(sum(i["score"] for i in items) / len(items), 1) if items else None
 
     # how old the latest quarter is (quarter end + ~30 days to publication)
@@ -235,7 +243,34 @@ def company_scorecard(co, gold_usd, today):
         stale = int((pd.Timestamp(today) - q_end).days)
     except Exception:
         pass
-    return {"score": score, "items": items, "latest": last["q"], "days_since_quarter_end": stale}
+    return {"score": score, "items": items, "latest": last["q"], "days_since_quarter_end": stale,
+            "milestones": pipe["list"] if pipe else []}
+
+
+def growth_pipeline(ms, today):
+    """Milestones -> 0-10. Nothing done = 5, everything done = 10, delays pull it below 5.
+    A dated target that has passed (plus a month's grace) without being done counts as delayed."""
+    if not ms:
+        return None
+    pts = {"done": 1.0, "on_track": 0.0, "pending": 0.0, "at_risk": -0.5, "delayed": -1.5}
+    out, total = [], 0.0
+    for m in ms:
+        st = m.get("status", "pending")
+        if st != "done":
+            try:
+                due = pd.Timestamp(m["target"] + "-01") + pd.offsets.MonthEnd(0) + pd.Timedelta(days=31)
+                if pd.Timestamp(today) > due:
+                    st = "delayed"
+            except Exception:
+                pass
+        total += pts.get(st, 0.0)
+        out.append(dict(m, status=st))
+    n = len(out)
+    nxt = next((m for m in out if m["status"] != "done"), None)
+    return {"score": clip10(5 + 5 * total / n), "total": n,
+            "done": sum(m["status"] == "done" for m in out), "at_risk": sum(m["status"] == "at_risk" for m in out),
+            "delayed": sum(m["status"] == "delayed" for m in out),
+            "next": f"{nxt['project']}: {nxt['title']}" if nxt else None, "list": out}
 
 
 def company_valuation(co, price, gold_usd):

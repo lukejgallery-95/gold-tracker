@@ -146,6 +146,15 @@
   .ev-date b { display: block; font-size: 14px; color: var(--text); letter-spacing: 0; }
   .ev-title { font-weight: 600; font-size: 13.5px; }
   .ev-detail { color: var(--muted); font-size: 12.5px; }
+  .st { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+  .st-done { background: rgba(47,179,109,.2); color: var(--bull); }
+  .st-on_track { background: rgba(60,199,154,.15); color: var(--emerald); }
+  .st-pending { background: var(--chip); color: var(--muted); }
+  .st-at_risk { background: var(--warn-bg); color: var(--warn-text); }
+  .st-delayed { background: rgba(224,86,79,.2); color: var(--bear); }
+  .ev-row.done { opacity: .62; }
+  .prog { height: 8px; border-radius: 999px; background: var(--chip); overflow: hidden; margin: 6px 0 2px; }
+  .prog i { display: block; height: 100%; background: var(--emerald); }
 
   /* ---------- company ---------- */
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -423,12 +432,34 @@ function catDate(w) {
   const mon = new Date(+m[1], +m[2] - 1, 1).toLocaleString("en-GB", {month: "short"});
   return `<div class="ev-date"><b>${m[3] ? +m[3] + " " + mon : mon}</b>${m[1]}</div>`;
 }
-function renderCatalysts(target, limit) {
-  const cs = (D.company && D.company.catalysts) || [];
-  const el = document.getElementById(target);
-  if (!cs.length) { el.innerHTML = ""; return; }
-  el.innerHTML = `<h2>Catalysts</h2><div class="card" style="padding:8px 14px">${cs.slice(0, limit || cs.length).map(c =>
-    `<div class="ev-row">${catDate(c.when)}<div><div class="ev-title">${esc(c.title)}</div><div class="ev-detail">${esc(c.detail || "")}</div></div></div>`).join("")}</div>`;
+const ST_TXT = {done: "Done", on_track: "On track", pending: "Pending", at_risk: "At risk", delayed: "Delayed"};
+function msRow(m) {
+  const st = m.status || "pending";
+  return `<div class="ev-row${st === "done" ? " done" : ""}">${catDate(st === "done" ? (m.done || m.target) : m.target)}<div>
+    <div class="ev-title">${esc(m.title)}<span class="st st-${esc(st)}">${ST_TXT[st] || esc(st)}</span></div>
+    <div class="ev-detail">${esc(m.project || "")}${m.note ? " · " + esc(m.note) : ""}</div></div></div>`;
+}
+function evRow(c) {
+  return `<div class="ev-row">${catDate(c.when)}<div><div class="ev-title">${esc(c.title)}</div><div class="ev-detail">${esc(c.detail || "")}</div></div></div>`;
+}
+function milestones() { return (D.company && D.company.card && D.company.card.milestones) || []; }
+function renderComing(target, limit) {
+  // next open milestones first (in the order listed), then reporting dates
+  const open = milestones().filter(m => m.status !== "done").map(msRow);
+  const ev = ((D.company && D.company.catalysts) || []).map(evRow);
+  const rows = open.slice(0, Math.max(0, limit - Math.min(ev.length, 2))).concat(ev).slice(0, limit);
+  document.getElementById(target).innerHTML = rows.length ? `<h2>Coming up</h2><div class="card" style="padding:8px 14px">${rows.join("")}</div>` : "";
+}
+function pipelineHTML() {
+  const ms = milestones();
+  if (!ms.length) return "";
+  const done = ms.filter(m => m.status === "done").length;
+  const g = (D.company.card.items || []).find(i => i.id === "growth");
+  const ev = (D.company.catalysts || []);
+  return `<h2>Growth pipeline <span class="muted">(${done} of ${ms.length} milestones done${g ? ` · scores ${g.score.toFixed(1)}` : ""})</span></h2>
+    <div class="card" style="padding:10px 14px"><div class="prog"><i style="width:${(100 * done / ms.length).toFixed(0)}%"></i></div>
+      ${ms.map(msRow).join("")}</div>
+    ${ev.length ? `<h2>Reporting dates</h2><div class="card" style="padding:8px 14px">${ev.map(evRow).join("")}</div>` : ""}`;
 }
 
 // ---------------------------------------------------------------- fundamentals tab
@@ -547,6 +578,7 @@ function renderCompany() {
   el.innerHTML = `${stale}
     <h2>Company scorecard <span class="muted">(from the ${esc(card.latest)} quarter · tap for details)</span></h2>
     <div class="card"><table><tbody>${items}<tr class="total"><td>Scorecard total <span class="muted" style="font-weight:400">(feeds the fundamentals)</span></td><td class="s">${pill(card.score)}</td></tr></tbody></table></div>
+    ${pipelineHTML()}
     <h2>Valuation <span class="muted">(at the last close)</span></h2>
     <div class="kpis">
       ${kpi("Market cap", `A$${fmtN(v.mcap_m / 1000, 2)}B`, `${C.debt_free ? "Debt-free" : ""}${C.hedged === false ? " · unhedged" : ""}`)}
@@ -565,10 +597,8 @@ function renderCompany() {
     </div>
     <h2>Quarterly figures</h2>
     <div class="card"><table><thead><tr><th>Quarter</th><th class="r">Produced (oz)</th><th class="r">AISC (US$/oz)</th><th class="r">Cash+ (A$M)</th></tr></thead><tbody>${qrows}</tbody></table>
-      <div class="sc-note">Cash+ = cash, bullion and listed investments. Source: Emerald's ASX quarterly reports.</div></div>
-    <div id="catFull"></div>`;
+      <div class="sc-note">Cash+ = cash, bullion and listed investments. Source: Emerald's ASX quarterly reports.</div></div>`;
   document.querySelectorAll("#companyWrap tr.x").forEach(r => r.onclick = () => r.classList.toggle("open"));
-  renderCatalysts("catFull");
 }
 
 // ---------------------------------------------------------------- backtest tab
@@ -609,7 +639,7 @@ function renderWarn() {
   document.getElementById("warn").innerHTML = w.map(x => `<div class="warn">${x}</div>`).join("");
 }
 function render() {
-  renderHero(); renderWarn(); renderScorecard(); renderDrivers(); renderLevels(); renderCatalysts("catWrap", 4);
+  renderHero(); renderWarn(); renderScorecard(); renderDrivers(); renderLevels(); renderComing("catWrap", 5);
   renderFund(); renderTA(); renderChart(); renderCompany(); renderBacktest();
   const start = (location.hash || "#overview").slice(1);
   showTab(TABS.some(t => t[0] === start) ? start : "overview");

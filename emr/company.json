@@ -1,5 +1,5 @@
 {
- "_how_to_update": "After each quarterly report (late Jan, Apr, Jul, Oct) add a new entry at the END of 'quarters'. Update 'guidance', 'fy_quarters_reported', 'shares_on_issue' and 'catalysts' if they changed. Figures: production in ounces, AISC in US$/oz, cash_total = cash + bullion + listed investments in A$ millions.",
+ "_how_to_update": "After each quarterly report (late Jan, Apr, Jul, Oct) add a new entry at the END of 'quarters'. Update 'guidance', 'fy_quarters_reported', 'shares_on_issue' and 'catalysts' if they changed. Figures: production in ounces, AISC in US$/oz, cash_total = cash + bullion + listed investments in A$ millions. Milestones: set status to done (with 'done' date), on_track, at_risk or delayed. A milestone whose target month has passed (plus a month's grace) without being done counts as delayed automatically.",
  "name": "Emerald Resources NL",
  "ticker": "EMR.AX",
  "shares_on_issue": 663443701,
@@ -16,18 +16,129 @@
  },
  "fy_quarters_reported": 1,
  "quarters": [
-  {"q": "Sep 2025", "produced": 22035, "aisc": 1186, "cash_total": 303.6, "note": "Heavy rain delayed access to high-grade ore"},
-  {"q": "Dec 2025", "produced": 25030, "aisc": 1032, "cash_total": 372.7, "note": ""},
-  {"q": "Mar 2026", "produced": 26269, "aisc": 897, "cash_total": 399.3, "note": "Record cash flow; after US$49.8M Cambodian tax payment"},
-  {"q": "Jun 2026", "produced": 27072, "aisc": 818, "cash_total": 481.1, "note": ""},
-  {"q": "Sep 2026", "produced": 20280, "aisc": 1210, "cash_total": 540.9, "note": "Stage 6 cutback sequencing, lower head grade (1.23 g/t); guidance kept"}
+  {
+   "q": "Sep 2025",
+   "produced": 22035,
+   "aisc": 1186,
+   "cash_total": 303.6,
+   "note": "Heavy rain delayed access to high-grade ore"
+  },
+  {
+   "q": "Dec 2025",
+   "produced": 25030,
+   "aisc": 1032,
+   "cash_total": 372.7,
+   "note": ""
+  },
+  {
+   "q": "Mar 2026",
+   "produced": 26269,
+   "aisc": 897,
+   "cash_total": 399.3,
+   "note": "Record cash flow; after US$49.8M Cambodian tax payment"
+  },
+  {
+   "q": "Jun 2026",
+   "produced": 27072,
+   "aisc": 818,
+   "cash_total": 481.1,
+   "note": ""
+  },
+  {
+   "q": "Sep 2026",
+   "produced": 20280,
+   "aisc": 1210,
+   "cash_total": 540.9,
+   "note": "Stage 6 cutback sequencing, lower head grade (1.23 g/t); guidance kept"
+  }
  ],
  "catalysts": [
-  {"when": "2026-12", "title": "Dingo Range fleet mobilisation (MACA)", "detail": "Mining contractor mobilising in WA; contract worth about A$562.5M.", "status": "due"},
-  {"when": "near term", "title": "Dingo Range maiden Ore Reserve + DFS", "detail": "Reserve, feasibility study and updated development timeline.", "status": "pending"},
-  {"when": "near term", "title": "Memot maiden Ore Reserve", "detail": "Second Cambodian mine; development update after final infill assays.", "status": "pending"},
-  {"when": "2026-11-18", "title": "Manda Resources IPO", "detail": "Prospectus lodged 18 Nov 2026; Emerald holds 49%.", "status": "pending"},
-  {"when": "2027-01", "title": "December quarter report", "detail": "Expected late January. Production needs to recover after the soft Sep quarter to stay on FY27 guidance.", "status": "due"},
-  {"when": "2027-02", "title": "Half-year results", "detail": "Expected late February.", "status": "due"}
+  {
+   "when": "2027-01",
+   "title": "December quarter report",
+   "detail": "Expected late January. Production needs to recover after the soft Sep quarter to stay on FY27 guidance.",
+   "status": "due"
+  },
+  {
+   "when": "2027-02",
+   "title": "Half-year results",
+   "detail": "Expected late February.",
+   "status": "due"
+  }
+ ],
+ "milestones": [
+  {
+   "project": "Dingo Range",
+   "title": "Mining approvals and full permitting",
+   "target": "2026-07",
+   "status": "done",
+   "done": "2026-07"
+  },
+  {
+   "project": "Dingo Range + Memot",
+   "title": "SAG mills ordered (long-lead items)",
+   "target": "2026-05",
+   "status": "done",
+   "done": "2026-05",
+   "note": "12-13 month delivery sets the timing of first gold at both projects"
+  },
+  {
+   "project": "Dingo Range",
+   "title": "Mining contract awarded to MACA",
+   "target": "2026-07",
+   "status": "done",
+   "done": "2026-07"
+  },
+  {
+   "project": "Manda Resources",
+   "title": "IPO prospectus lodged (EMR 49%)",
+   "target": "2026-11",
+   "status": "done",
+   "done": "2026-11"
+  },
+  {
+   "project": "Dingo Range",
+   "title": "Mining fleet mobilisation",
+   "target": "2026-12",
+   "status": "on_track"
+  },
+  {
+   "project": "Dingo Range",
+   "title": "Maiden Ore Reserve + feasibility study",
+   "target": "near term",
+   "status": "pending"
+  },
+  {
+   "project": "Memot",
+   "title": "Maiden Ore Reserve + development update",
+   "target": "near term",
+   "status": "pending"
+  },
+  {
+   "project": "Dingo Range + Memot",
+   "title": "SAG mills delivered",
+   "target": "2027-06",
+   "status": "pending"
+  },
+  {
+   "project": "Dingo Range",
+   "title": "First gold",
+   "target": "TBA",
+   "status": "pending"
+  },
+  {
+   "project": "Memot",
+   "title": "First gold",
+   "target": "TBA",
+   "status": "at_risk",
+   "note": "Canaccord's model assumes delayed commissioning (Oct 2026)"
+  },
+  {
+   "project": "Group",
+   "title": "300koz+ a year across two continents",
+   "target": "TBA",
+   "status": "pending",
+   "note": "vs 100-115koz guided from Okvau in FY27"
+  }
  ]
 }
