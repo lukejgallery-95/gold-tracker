@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12 23:00 UTC",
+ "updated": "2026-12-12 23:17 UTC",
  "mock": false,
  "emr": {
   "price": 7.32,
@@ -92,9 +92,9 @@
  "fa": {
   "totals": {
    "daily": 2.7,
-   "weekly": 4.1,
+   "weekly": 4.2,
    "monthly": 3.9,
-   "yearly": 4.1
+   "yearly": 4.2
   },
   "labels": {
    "daily": "Bearish",
@@ -279,13 +279,13 @@
      "yearly": 2.0
     },
     "scores": {
-     "daily": 3.9,
-     "weekly": 3.9,
-     "monthly": 3.9,
-     "yearly": 3.9
+     "daily": 4.3,
+     "weekly": 4.3,
+     "monthly": 4.3,
+     "yearly": 4.3
     },
     "changes": {},
-    "value": 3.9,
+    "value": 4.3,
     "date": "Sep 2026",
     "note": "Based on the Sep 2026 quarter"
    }
@@ -559,7 +559,7 @@
   "daily": 3.9,
   "weekly": 4.2,
   "monthly": 3.8,
-  "yearly": 3.9
+  "yearly": 4.0
  },
  "combined_labels": {
   "daily": "Bearish",
@@ -569,7 +569,7 @@
  },
  "company": {
   "card": {
-   "score": 3.9,
+   "score": 4.3,
    "items": [
     {
      "id": "prod_trend",
@@ -605,10 +605,92 @@
      "score": 9.1,
      "detail": "Cash, bullion & investments A$540.9M vs A$481.1M a quarter earlier (+12.4%), while funding two new mines",
      "why": "Self-funded growth without new shares or debt protects existing holders."
+    },
+    {
+     "id": "growth",
+     "name": "Growth pipeline",
+     "score": 6.6,
+     "detail": "4 of 11 milestones done, 1 at risk. Next: Dingo Range: Mining fleet mobilisation",
+     "why": "Progress on the expansion (Dingo Range, Memot, 300koz+ target). Milestones hit lift it; slips and delays cut it."
     }
    ],
    "latest": "Sep 2026",
-   "days_since_quarter_end": 73
+   "days_since_quarter_end": 73,
+   "milestones": [
+    {
+     "project": "Dingo Range",
+     "title": "Mining approvals and full permitting",
+     "target": "2026-07",
+     "status": "done",
+     "done": "2026-07"
+    },
+    {
+     "project": "Dingo Range + Memot",
+     "title": "SAG mills ordered (long-lead items)",
+     "target": "2026-05",
+     "status": "done",
+     "done": "2026-05",
+     "note": "12-13 month delivery sets the timing of first gold at both projects"
+    },
+    {
+     "project": "Dingo Range",
+     "title": "Mining contract awarded to MACA",
+     "target": "2026-07",
+     "status": "done",
+     "done": "2026-07"
+    },
+    {
+     "project": "Manda Resources",
+     "title": "IPO prospectus lodged (EMR 49%)",
+     "target": "2026-11",
+     "status": "done",
+     "done": "2026-11"
+    },
+    {
+     "project": "Dingo Range",
+     "title": "Mining fleet mobilisation",
+     "target": "2026-12",
+     "status": "on_track"
+    },
+    {
+     "project": "Dingo Range",
+     "title": "Maiden Ore Reserve + feasibility study",
+     "target": "near term",
+     "status": "pending"
+    },
+    {
+     "project": "Memot",
+     "title": "Maiden Ore Reserve + development update",
+     "target": "near term",
+     "status": "pending"
+    },
+    {
+     "project": "Dingo Range + Memot",
+     "title": "SAG mills delivered",
+     "target": "2027-06",
+     "status": "pending"
+    },
+    {
+     "project": "Dingo Range",
+     "title": "First gold",
+     "target": "TBA",
+     "status": "pending"
+    },
+    {
+     "project": "Memot",
+     "title": "First gold",
+     "target": "TBA",
+     "status": "at_risk",
+     "note": "Canaccord's model assumes delayed commissioning (Oct 2026)"
+    },
+    {
+     "project": "Group",
+     "title": "300koz+ a year across two continents",
+     "target": "TBA",
+     "status": "pending",
+     "note": "vs 100-115koz guided from Okvau in FY27"
+    }
+   ]
   },
   "valuation": {
    "mcap_m": 4856,
@@ -663,30 +745,6 @@
    }
   ],
   "catalysts": [
-   {
-    "when": "2026-12",
-    "title": "Dingo Range fleet mobilisation (MACA)",
-    "detail": "Mining contractor mobilising in WA; contract worth about A$562.5M.",
-    "status": "due"
-   },
-   {
-    "when": "near term",
-    "title": "Dingo Range maiden Ore Reserve + DFS",
-    "detail": "Reserve, feasibility study and updated development timeline.",
-    "status": "pending"
-   },
-   {
-    "when": "near term",
-    "title": "Memot maiden Ore Reserve",
-    "detail": "Second Cambodian mine; development update after final infill assays.",
-    "status": "pending"
-   },
-   {
-    "when": "2026-11-18",
-    "title": "Manda Resources IPO",
-    "detail": "Prospectus lodged 18 Nov 2026; Emerald holds 49%.",
-    "status": "pending"
-   },
    {
     "when": "2027-01",
     "title": "December quarter report",
