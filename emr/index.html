@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMR Desk</title>
+<meta name="description" content="Daily bias for Emerald Resources (ASX: EMR) from fundamentals and technicals, across four timeframes.">
+<meta name="theme-color" content="#0f1115">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EMR Desk">
+<meta property="og:title" content="EMR Desk: daily Emerald Resources bias">
+<meta property="og:description" content="Gold drivers, company fundamentals and technicals for Emerald Resources (ASX: EMR), scored bullish to bearish on four timeframes.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 4 L22 4 L28 12 L16 29 L4 12 Z' fill='%2321a67a'/%3E%3Cpath d='M10 4 L22 4 L19 12 L13 12 Z' fill='%238fe8c4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+  /* ---------- theme (same palette as the Gold Desk, plus an emerald brand colour) ---------- */
+  :root {
+    --bg: #0f1115; --panel: #171a21; --line: #262b35; --text: #e7e9ee; --muted: #8b93a3;
+    --gold: #d4a94a; --emerald: #3cc79a; --bull: #2fb36d; --bear: #e0564f; --neutral: #9aa3b2;
+    --chip: #2a303b; --chip2: #3a404c; --info: #1d212a;
+    --warn-bg: #2a1d10; --warn-line: #5c3d14; --warn-text: #f0c27a;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #f5f6f8; --panel: #ffffff; --line: #e2e5ea; --text: #161a22; --muted: #5f6878;
+    --gold: #b07f22; --emerald: #17936b; --bull: #1f9a5a; --bear: #cf4038; --neutral: #687182;
+    --chip: #e8ebf0; --chip2: #d9dde5; --info: #f1f3f6;
+    --warn-bg: #fff6e6; --warn-line: #f0d39a; --warn-text: #7a5410;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "tnum" 1, "cv11" 1; -webkit-font-smoothing: antialiased; transition: background .2s, color .2s; }
+  main { max-width: 960px; margin: 0 auto; padding: 22px 16px 56px; position: relative; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  h1 { font-family: "Fraunces", Georgia, serif; font-size: 24px; margin: 0; letter-spacing: -.2px; font-weight: 600;
+    display: flex; align-items: center; gap: 10px; }
+  .logo { width: 30px; height: 30px; flex: 0 0 auto; }
+  .sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  h2, .sc-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--muted);
+    margin: 32px 0 10px; font-weight: 600; }
+  h2 .muted { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .why { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .note { color: var(--gold); font-size: 12.5px; margin-top: 4px; }
+  .fname { font-weight: 600; }
+  a { color: var(--gold); }
+
+  /* ---------- header & price ---------- */
+  .hdr-right { display: flex; align-items: center; gap: 10px; }
+  .hdr-right a.desk { font-size: 12.5px; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 11px;
+    background: var(--panel); white-space: nowrap; }
+  #themeBtn { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px;
+    width: 34px; height: 34px; font-size: 16px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "price read spark";
+    align-items: center; gap: 28px; margin-top: 16px; }
+  .hero .price { grid-area: price; } #read { grid-area: read; } #spark { grid-area: spark; text-align: right; }
+  #read .line { font-size: 16px; font-weight: 500; line-height: 1.4; margin-bottom: 8px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .price { font-size: 13px; color: var(--muted); }
+  .price b { color: var(--text); font-size: 30px; font-weight: 700; letter-spacing: -.5px; line-height: 1.15; }
+  .chg { font-weight: 700; font-size: 15px; margin-left: 6px; }
+  #spark svg { display: block; }
+
+  /* ---------- tabs ---------- */
+  nav.tabbar { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; gap: 4px;
+    padding: 10px 0; margin-top: 16px; border-bottom: 1px solid var(--line); }
+  nav.tabbar button { flex: 1; background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px;
+    font-weight: 500; padding: 8px 4px; border-radius: 8px; cursor: pointer; }
+  nav.tabbar button.on { color: var(--text); background: var(--panel); box-shadow: inset 0 -2px 0 var(--emerald); }
+  section[data-tab] { display: none; }
+  section[data-tab].on { display: block; }
+  section > h2:first-child, section > div:first-child > h2:first-child, section > div:first-child > .sc-title:first-child { margin-top: 20px; }
+
+  /* ---------- cards & tables ---------- */
+  .card { background: linear-gradient(90deg, transparent 8%, rgba(60,199,154,.5) 50%, transparent 92%) top / 100% 1px no-repeat, var(--panel);
+    border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  @media (hover: hover) { .sc:hover { transform: translateY(-2px); border-color: rgba(60,199,154,.35); box-shadow: 0 8px 24px rgba(0,0,0,.28); } }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 11px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .7px; }
+  td.s, th.s { text-align: center; width: 64px; }
+  td.r, th.r { text-align: right; }
+  .pill { display: inline-block; min-width: 42px; padding: 3px 0; border-radius: 6px; font-weight: 700; text-align: center; font-size: 13.5px; }
+  .total td { font-weight: 700; border-top: 2px solid var(--line); }
+  tr.x { cursor: pointer; }
+  tr.x .more { display: none; }
+  tr.x.open .more { display: block; }
+  tr.x .fname::after { content: " ▸"; color: var(--muted); font-size: 11px; font-weight: 400; }
+  tr.x.open .fname::after { content: " ▾"; }
+  .warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text);
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 14px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tabs button { background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 8px;
+    padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .tabs button.on { color: var(--text); border-color: var(--emerald); }
+  svg text { fill: var(--muted); font-size: 11px; }
+  .legend { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .off { opacity: .45; }
+  .tag { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; padding: 1px 6px; border-radius: 4px;
+    background: var(--chip); color: var(--muted); margin-left: 6px; vertical-align: 1px; }
+  .tag.on { background: rgba(60,199,154,.18); color: var(--emerald); }
+
+  /* ---------- dials ---------- */
+  .sc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .sc { padding: 8px 6px 10px; text-align: center; }
+  .sc .tf { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .sc-band { border-radius: 6px; font-weight: 700; font-size: 12px; padding: 3px 2px; margin: 4px 0 2px; white-space: nowrap; }
+  .sc svg { width: 70% !important; }
+  .sc-num { font-size: 18px; font-weight: 700; margin-top: -2px; }
+  .sc-split { display: flex; justify-content: center; gap: 10px; font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .sc-split b { font-weight: 700; }
+  .sc-note { color: var(--muted); font-size: 12.5px; margin: 8px 2px 0; }
+
+  /* ---------- drivers grid ---------- */
+  .heat table { border-collapse: separate; border-spacing: 3px; }
+  .heat th, .heat td { border: 0; padding: 6px 2px; text-align: center; vertical-align: middle; }
+  .heat td.n { text-align: left; font-size: 14px; padding-left: 4px; }
+  .heat td.c { border-radius: 5px; font-weight: 700; font-size: 13px; width: 15%; }
+  .heat tr.gap td { padding: 0; height: 8px; border-bottom: 1px solid var(--line); }
+  .heat tr.dx { cursor: pointer; }
+  .heat tr.dx td.n::after { content: " ▸"; color: var(--muted); font-size: 11px; }
+  .heat tr.dx.open td.n::after { content: " ▾"; }
+  .heat tr.dinfo { display: none; }
+  .heat tr.dx.open + tr.dinfo { display: table-row; }
+  .heat tr.dinfo td { text-align: left; font-size: 13px; line-height: 1.5; background: var(--info); border-radius: 8px; padding: 10px 12px; }
+
+  /* ---------- side panels ---------- */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .lv-row, .ev-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 7px 0;
+    border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .lv-row:last-child, .ev-row:last-child { border-bottom: 0; }
+  .lv-name { color: var(--muted); }
+  .lv-val { font-weight: 600; white-space: nowrap; }
+  .lv-dist { color: var(--muted); font-size: 11.5px; font-weight: 400; margin-left: 4px; }
+  .lv-now { margin: 2px -8px; padding: 7px 8px; border-radius: 8px; border-bottom: 0; background: rgba(60,199,154,.13); }
+  .lv-now .lv-name, .lv-now .lv-val { color: var(--emerald); font-weight: 700; }
+  .ev-row { display: grid; grid-template-columns: 62px 1fr; align-items: start; gap: 10px; }
+  .ev-date { text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: 3px 2px; line-height: 1.15;
+    font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; font-weight: 600; }
+  .ev-date b { display: block; font-size: 14px; color: var(--text); letter-spacing: 0; }
+  .ev-title { font-weight: 600; font-size: 13.5px; }
+  .ev-detail { color: var(--muted); font-size: 12.5px; }
+
+  /* ---------- company ---------- */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .kpi { padding: 12px 14px; }
+  .kpi .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .7px; font-weight: 600; }
+  .kpi .v { font-size: 20px; font-weight: 700; margin-top: 2px; }
+  .kpi .d { font-size: 12px; color: var(--muted); }
+  .bars { display: flex; align-items: flex-end; gap: 10px; height: 120px; padding: 8px 4px 0; }
+  .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .bar i { display: block; width: 100%; max-width: 54px; border-radius: 6px 6px 2px 2px; background: rgba(60,199,154,.45); }
+  .bar.last i { background: var(--emerald); }
+  .bar span { font-size: 11px; color: var(--muted); margin-top: 4px; white-space: nowrap; }
+  .bar b { font-size: 11.5px; margin-bottom: 3px; }
+  .bt-explain { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+  .bt-explain b { color: var(--text); }
+
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  footer details summary { cursor: pointer; color: var(--text); font-size: 13px; }
+  footer details p { margin: 8px 0 0; line-height: 1.55; }
+
+  @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) {
+    main { padding: 18px 14px 48px; }
+    .card { padding: 10px 8px; }
+    td.s, th.s { width: 42px; padding: 11px 1px; } .pill { min-width: 36px; font-size: 12.5px; }
+    nav.tabbar button { font-size: 12px; padding: 8px 1px; }
+    .price b { font-size: 26px; }
+    .hero { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "price spark" "read read"; gap: 12px; }
+    #read .line { font-size: 14.5px; }
+    .sc-grid { gap: 5px; } .sc { padding: 6px 2px 8px; }
+    .sc .tf { font-size: 9.5px; letter-spacing: .4px; } .sc-band { font-size: 9.5px; padding: 2px 1px; }
+    .sc-num { font-size: 14px; } .sc svg text { display: none; } .sc-split { flex-direction: column; gap: 0; font-size: 10.5px; }
+    .two { grid-template-columns: 1fr; gap: 0; }
+    .hdr-right a.desk { display: none; }
+    .heat td.n { font-size: 12.5px; }
+  }
+</style>
+<script>
+  (function () {
+    let t = null;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ff0cf"/><stop offset=".5" stop-color="#2fb58a"/><stop offset="1" stop-color="#11684d"/></linearGradient></defs><path d="M10 4 L22 4 L28 12 L16 29 L4 12 Z" fill="url(#lg)"/><path d="M10 4 L22 4 L19 12 L13 12 Z" fill="#fff" opacity=".3"/><path d="M4 12 L28 12 L16 29 Z" fill="#000" opacity=".12"/><path d="M13 12 L19 12 L16 29 Z" fill="#fff" opacity=".12"/></svg><span><span style="color:var(--emerald)">EMR</span> Desk</span></h1>
+      <div class="sub">Emerald Resources (ASX: EMR) · <span id="updated">Loading…</span></div>
+    </div>
+    <div class="hdr-right">
+      <a class="desk" href="https://lukejgallery-95.github.io/gold-tracker/">Gold Desk ↗</a>
+      <button id="themeBtn" aria-label="Switch light/dark" title="Switch light/dark"></button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="price" id="price"></div>
+    <div id="read"></div>
+    <div id="spark"></div>
+  </div>
+  <div id="warn"></div>
+
+  <nav class="tabbar" id="tabbar"></nav>
+
+  <section data-tab="overview">
+    <div id="scoreCard"></div>
+    <div id="driversWrap"></div>
+    <div class="two"><div id="levelsWrap"></div><div id="catWrap"></div></div>
+  </section>
+
+  <section data-tab="fund">
+    <div id="changedWrap"></div>
+    <h2>Fundamental factors <span class="muted">(0 bearish · 5 neutral · 10 bullish · tap for details)</span></h2>
+    <div class="card"><table>
+      <thead><tr><th>Factor</th><th class="s">Day</th><th class="s">Week</th><th class="s">Month</th><th class="s">Year</th></tr></thead>
+      <tbody id="faRows"></tbody>
+    </table></div>
+    <div class="sc-note" id="faNote"></div>
+  </section>
+
+  <section data-tab="tech">
+    <div id="taWrap"></div>
+    <h2>Score history <span class="muted">(rebuilt from price data, last 2 years)</span></h2>
+    <div class="card">
+      <div class="tabs" id="histTabs"></div>
+      <div id="chart"></div>
+      <div class="legend" id="chartLegend"></div>
+    </div>
+  </section>
+
+  <section data-tab="company">
+    <div id="companyWrap"></div>
+  </section>
+
+  <section data-tab="bt">
+    <div id="btWrap"></div>
+  </section>
+
+  <footer>
+    <details>
+      <summary>How the scores work</summary>
+      <p><b>Fundamentals</b> blend the things that move a gold miner's share price: the gold price in Australian dollars, the Gold Desk's read on gold itself, whether gold miners are beating or lagging the metal, EMR's valuation against A$ gold, money flow into EMR, the ASX 200, and a company scorecard built from Emerald's quarterly reports. Each market factor is scored by how big its move over the timeframe is compared with its normal moves over the last three years (5 = neutral, each standard deviation moves it 2 points).</p>
+      <p><b>Technicals</b> use the same regime-switching set as the Gold Desk, run on EMR's own chart: trend indicators (MA stack, range breakout, MACD, RSI momentum) when EMR is trending more than usual, mean-reversion indicators (RSI, Bollinger %B) when it's choppy, plus relative strength against the GDX miners ETF (20%). The <b>overall</b> score is the average of the two.</p>
+      <p>US-traded inputs (gold, GDX, AUD/USD) close after the ASX, so each EMR close is compared with the previous US session to avoid using information the market didn't have yet. Data updates every weekday after the ASX close. Company figures come from Emerald's ASX quarterly reports and are updated by hand in <code>company.json</code>.</p>
+      <p>This is a research tool, not financial advice.</p>
+    </details>
+  </footer>
+</main>
+
+<script>
+const TF = [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"], ["yearly", "Yearly"]];
+const TF_SHORT = {daily: "Day", weekly: "Week", monthly: "Month", yearly: "Year"};
+const TF_H_TXT = {daily: "next day", weekly: "next week", monthly: "next month", yearly: "next year"};
+let D = null, HIST_TF = "monthly";
+
+function color(s) { if (s == null) return "var(--neutral)"; if (s >= 6) return "var(--bull)"; if (s <= 4) return "var(--bear)"; return "var(--neutral)"; }
+function pillBg(s) {
+  if (s == null) return "transparent";
+  if (s >= 8) return "rgba(47,179,109,.78)"; if (s >= 6) return "rgba(47,179,109,.34)";
+  if (s <= 2) return "rgba(224,86,79,.78)"; if (s <= 4) return "rgba(224,86,79,.34)";
+  return "var(--chip)";
+}
+function pillFg(s) { return s != null && (s >= 8 || s <= 2) ? "#fff" : "var(--text)"; }
+function chipStyle(s) { return `background:${pillBg(s)};color:${pillFg(s)}`; }
+function label_(s) {
+  if (s == null) return "No data";
+  if (s >= 8) return "Strongly bullish"; if (s >= 6) return "Bullish"; if (s > 4) return "Neutral"; if (s > 2) return "Bearish";
+  return "Strongly bearish";
+}
+function pill(s) { return `<span class="pill" style="${chipStyle(s)}">${s == null ? "–" : s.toFixed(1)}</span>`; }
+function esc(x) { return String(x).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function aud(x, d = 2) { return x == null ? "–" : "A$" + Number(x).toFixed(d); }
+function fmtN(x, d = 0) { return x == null ? "–" : Number(x).toLocaleString("en-GB", {minimumFractionDigits: d, maximumFractionDigits: d}); }
+function sgn(x, d = 1, suf = "%") { return x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(d) + suf; }
+
+// ---------------------------------------------------------------- theme & tabs
+function setThemeBtn() { document.getElementById("themeBtn").textContent = document.documentElement.dataset.theme === "light" ? "☾" : "☀"; }
+document.getElementById("themeBtn").onclick = () => {
+  const t = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("theme", t); } catch (e) {}
+  setThemeBtn();
+};
+setThemeBtn();
+const TABS = [["overview", "Overview"], ["fund", "Fundamentals"], ["tech", "Technicals"], ["company", "Company"], ["bt", "Backtest"]];
+function showTab(id) {
+  document.querySelectorAll("nav.tabbar button").forEach(b => b.classList.toggle("on", b.dataset.t === id));
+  document.querySelectorAll("section[data-tab]").forEach(s => s.classList.toggle("on", s.dataset.tab === id));
+  try { history.replaceState(null, "", "#" + id); } catch (e) {}
+  if (id === "overview") animateDials();
+}
+document.getElementById("tabbar").innerHTML = TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join("");
+document.querySelectorAll("nav.tabbar button").forEach(b => b.onclick = () => showTab(b.dataset.t));
+
+// ---------------------------------------------------------------- dials
+function dialSVG(score) {
+  const cx = 100, cy = 100, r = 78;
+  const pt = (s, rr) => { const a = Math.PI * (1 - s / 10); return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
+  const arc = (a, b, col) => { const [x1, y1] = pt(a, r), [x2, y2] = pt(b, r);
+    return `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)}" stroke="${col}" stroke-width="14" fill="none"/>`; };
+  const ticks = [0, 2, 4, 5, 6, 8, 10].map(s => { const [x1, y1] = pt(s, r - 11), [x2, y2] = pt(s, r - 18);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--muted)" stroke-width="${s === 5 ? 2 : 1}"/>`; }).join("");
+  const needle = score == null ? "" : (() => { const rot = (Math.max(0, Math.min(10, score)) - 5) / 5 * 90;
+    return `<g class="needle" data-rot="${rot.toFixed(1)}" style="transform-origin:${cx}px ${cy}px;transform:rotate(${rot.toFixed(1)}deg)"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - r + 14}" stroke="var(--text)" stroke-width="3.5" stroke-linecap="round"/></g>`; })();
+  return `<svg viewBox="0 -14 200 132" width="100%" style="max-width:260px;display:block;margin:0 auto">
+    ${arc(0, 2, "rgba(224,86,79,.95)")}${arc(2, 4, "rgba(224,86,79,.5)")}${arc(4, 6, "var(--chip2)")}${arc(6, 8, "rgba(47,179,109,.5)")}${arc(8, 10, "rgba(47,179,109,.95)")}
+    ${ticks}
+    <text x="${pt(0.6, r + 2)[0] - 14}" y="114" style="font-size:11px">Bear</text>
+    <text x="100" y="${cy - r - 10}" text-anchor="middle" style="font-size:11px">Neutral</text>
+    <text x="${pt(9.4, r + 2)[0] - 8}" y="114" style="font-size:11px">Bull</text>
+    ${needle}<circle cx="${cx}" cy="${cy}" r="7" fill="var(--emerald)"/></svg>`;
+}
+function animateDials() {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const needles = document.querySelectorAll("#scoreCard .needle");
+  needles.forEach(n => { n.style.transition = "none"; n.style.transform = "rotate(-90deg)"; });
+  requestAnimationFrame(() => requestAnimationFrame(() => needles.forEach(n => {
+    n.style.transition = still ? "none" : "transform 1.1s cubic-bezier(.2,.9,.25,1.08)";
+    n.style.transform = `rotate(${n.dataset.rot}deg)`;
+  })));
+  if (still) return;
+  const nums = [...document.querySelectorAll("#scoreCard .sc-num")].filter(e => e.dataset.v !== "");
+  const t0 = performance.now(), dur = 1000;
+  const step = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    nums.forEach(el => el.textContent = (parseFloat(el.dataset.v) * e).toFixed(1)); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function renderScorecard() {
+  const fa = D.fa.totals, ta = D.ta ? D.ta.totals : {};
+  const cards = TF.map(([k, n]) => { const s = D.combined[k];
+    return `<div class="card sc"><div class="tf">${n}</div>
+      <div class="sc-band" style="${chipStyle(s)}">${esc(label_(s))}</div>
+      ${dialSVG(s)}
+      <div class="sc-num" data-v="${s == null ? "" : s}" style="color:${color(s)}">${s == null ? "–" : s.toFixed(1)}</div>
+      <div class="sc-split"><span>Fund. <b style="color:${color(fa[k])}">${fa[k] == null ? "–" : fa[k].toFixed(1)}</b></span><span>Tech. <b style="color:${color(ta[k])}">${ta[k] == null ? "–" : ta[k].toFixed(1)}</b></span></div>
+    </div>`; }).join("");
+  let note = "";
+  const e = D.emr, tt = ta;
+  if (e && tt) {
+    const below = e.price < e.ma50 && e.price < e.ma200, above = e.price > e.ma50 && e.price > e.ma200;
+    const shortTA = [tt.daily, tt.weekly].filter(v => v != null);
+    if (below && shortTA.some(v => v >= 6)) note = "Daily and weekly technicals measure short-term momentum, so they can read bullish while EMR is still below its 50- and 200-day averages.";
+    else if (above && shortTA.some(v => v <= 4)) note = "Daily and weekly technicals measure short-term momentum, so they can read bearish while EMR is still above its 50- and 200-day averages.";
+  }
+  document.getElementById("scoreCard").innerHTML = `<div class="sc-title">Overall bias <span class="muted" style="text-transform:none;letter-spacing:0">(average of fundamentals and technicals)</span></div>
+    <div class="sc-grid">${cards}</div>${note ? `<div class="sc-note">${note}</div>` : ""}`;
+}
+
+// ---------------------------------------------------------------- hero
+function sparkSVG(vals) {
+  if (!vals || vals.length < 2) return "";
+  const W = 150, H = 46, lo = Math.min(...vals), hi = Math.max(...vals);
+  const x = i => 2 + (W - 4) * i / (vals.length - 1), y = v => H - 3 - (H - 6) * (v - lo) / ((hi - lo) || 1);
+  const up = vals[vals.length - 1] >= vals[0], col = up ? "var(--bull)" : "var(--bear)";
+  const d = vals.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="${d} L${x(vals.length - 1)},${H} L2,${H} Z" fill="${col}" opacity=".08"/><path d="${d}" stroke="${col}" stroke-width="1.8" fill="none"/></svg>
+    <div class="muted" style="font-size:11px">3 months</div>`;
+}
+function renderHero() {
+  const e = D.emr;
+  document.getElementById("updated").textContent = `close ${e.date} · updated ${D.updated}`;
+  document.getElementById("price").innerHTML = `EMR close<br><b>${aud(e.price, 3).replace(/0$/, "")}</b>
+    <span class="chg" style="color:${e.chg_pct >= 0 ? "var(--bull)" : "var(--bear)"}">${sgn(e.chg_pct, 2)}</span>
+    <div style="margin-top:2px">1M ${sgn(e.chg_1m)} · 1Y ${sgn(e.chg_1y)}</div>`;
+  const c = D.combined;
+  const order = TF.map(([k]) => c[k]).filter(v => v != null);
+  const avg = order.length ? order.reduce((a, b) => a + b, 0) / order.length : null;
+  const shortB = label_(c.daily), longB = label_(c.monthly);
+  let line;
+  if (shortB === longB) line = `${shortB} on both the short and long view.`;
+  else line = `${shortB} short term, ${longB.toLowerCase()} on the monthly view.`;
+  document.getElementById("read").innerHTML = `<div class="line">${esc(line)}</div>
+    <div class="chips">${TF.map(([k, n]) => `<span class="chip" style="${chipStyle(c[k])}">${n} ${c[k] == null ? "–" : c[k].toFixed(1)}</span>`).join("")}</div>`;
+  document.getElementById("spark").innerHTML = sparkSVG(e.spark);
+}
+
+// ---------------------------------------------------------------- overview: drivers grid
+function renderDrivers() {
+  const rows = D.fa.factors.map(f => ({name: f.name, scores: f.scores, info: driverInfo(f)}));
+  const ta = D.ta ? [{name: "Technical total", scores: D.ta.totals, info: `EMR's own chart: ${TF.map(([k, n]) => `${n.toLowerCase()} ${D.ta.regime[k].mode}`).join(", ")}. See the Technicals tab.`}] : [];
+  const tr = r => `<tr class="dx"><td class="n">${esc(r.name)}</td>${TF.map(([k]) => `<td class="c" style="${chipStyle(r.scores[k])}">${r.scores[k] == null ? "–" : r.scores[k].toFixed(1)}</td>`).join("")}</tr>
+    <tr class="dinfo"><td colspan="5">${r.info}</td></tr>`;
+  document.getElementById("driversWrap").innerHTML = `<h2>Drivers <span class="muted">(tap for details)</span></h2>
+    <div class="card heat"><table><thead><tr><th></th>${TF.map(([k]) => `<th>${TF_SHORT[k]}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(tr).join("")}<tr class="gap"><td colspan="5"></td></tr>${ta.map(tr).join("")}</tbody></table></div>`;
+  document.querySelectorAll("#driversWrap tr.dx").forEach(r => r.onclick = () => r.classList.toggle("open"));
+}
+function driverInfo(f) {
+  let t = esc(f.why);
+  if (f.note) t += `<div class="note">${esc(f.note)}</div>`;
+  return t;
+}
+
+// ---------------------------------------------------------------- key levels & catalysts
+function renderLevels() {
+  const e = D.emr;
+  const lv = [["52-week high", e.hi52], ["200-day avg", e.ma200], ["50-day avg", e.ma50], ["52-week low", e.lo52]];
+  const all = lv.concat([["Last close", e.price, true]]).sort((a, b) => b[1] - a[1]);
+  const rows = all.map(([n, v, now]) => {
+    const dist = now ? "" : `<span class="lv-dist">${sgn((v / e.price - 1) * 100)}</span>`;
+    return `<div class="lv-row${now ? " lv-now" : ""}"><span class="lv-name">${n}</span><span class="lv-val">${aud(v, 3).replace(/0$/, "")}${dist}</span></div>`;
+  }).join("");
+  const g = D.gold;
+  const extra = `<div class="lv-row"><span class="lv-name">Typical daily move</span><span class="lv-val">${aud(e.atr, 3).replace(/0$/, "")} <span class="lv-dist">${e.atr_pct}% · ${e.atr_pctile}th pct (1y)</span></span></div>` +
+    (g ? `<div class="lv-row"><span class="lv-name">Gold</span><span class="lv-val">US$${fmtN(g.usd)} <span class="lv-dist">A$${fmtN(g.aud)}</span></span></div>` : "");
+  document.getElementById("levelsWrap").innerHTML = `<h2>Key levels</h2><div class="card" style="padding:8px 14px">${rows}${extra}</div>`;
+}
+function catDate(w) {
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(w || "");
+  if (!m) return `<div class="ev-date"><b style="font-size:11.5px">${esc(w || "TBA")}</b></div>`;
+  const mon = new Date(+m[1], +m[2] - 1, 1).toLocaleString("en-GB", {month: "short"});
+  return `<div class="ev-date"><b>${m[3] ? +m[3] + " " + mon : mon}</b>${m[1]}</div>`;
+}
+function renderCatalysts(target, limit) {
+  const cs = (D.company && D.company.catalysts) || [];
+  const el = document.getElementById(target);
+  if (!cs.length) { el.innerHTML = ""; return; }
+  el.innerHTML = `<h2>Catalysts</h2><div class="card" style="padding:8px 14px">${cs.slice(0, limit || cs.length).map(c =>
+    `<div class="ev-row">${catDate(c.when)}<div><div class="ev-title">${esc(c.title)}</div><div class="ev-detail">${esc(c.detail || "")}</div></div></div>`).join("")}</div>`;
+}
+
+// ---------------------------------------------------------------- fundamentals tab
+function factorValue(f) {
+  const v = f.value;
+  if (v == null) return "";
+  switch (f.id) {
+    case "gold_aud": return `A$${fmtN(v)}/oz`;
+    case "gold_desk": return `gold US$${fmtN(v)}`;
+    case "miners": return `GDX/gold ${v.toFixed(3)}`;
+    case "valuation": return `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(2)} σ`;
+    case "flows": return `OBV ${fmtN(v, 1)}m`;
+    case "asx": return fmtN(v, 0);
+    case "company": return `${v.toFixed(1)} / 10`;
+  }
+  return String(v);
+}
+function changeLine(f) {
+  if (!f.changes || !Object.keys(f.changes).length) return "";
+  const unit = f.kind === "pct" ? "%" : "";
+  return `<div class="muted" style="margin-top:4px">Change: ${TF.map(([k]) => f.changes[k] == null ? "" : `${TF_SHORT[k].toLowerCase()} ${sgn(f.changes[k], f.kind === "pct" ? 1 : 2, unit)}`).filter(Boolean).join(" · ")}</div>`;
+}
+function renderFund() {
+  const rows = D.fa.factors.map(f => `<tr class="x"><td><span class="fname">${esc(f.name)}</span>
+      <div class="muted">${esc(factorValue(f))}</div>
+      <div class="more"><div class="why">${esc(f.why)}</div>${f.note ? `<div class="note">${esc(f.note)}</div>` : ""}${changeLine(f)}
+      <div class="muted" style="margin-top:4px">Weight: ${TF.map(([k]) => `${TF_SHORT[k].toLowerCase()} ${f.weights[k]}`).join(" · ")}</div></div></td>
+      ${TF.map(([k]) => `<td class="s">${pill(f.scores[k])}</td>`).join("")}</tr>`).join("");
+  const tot = `<tr class="total"><td>Fundamental total</td>${TF.map(([k]) => `<td class="s">${pill(D.fa.totals[k])}</td>`).join("")}</tr>`;
+  document.getElementById("faRows").innerHTML = rows + tot;
+  document.querySelectorAll("#faRows tr.x").forEach(r => r.onclick = () => r.classList.toggle("open"));
+  const gd = D.gold_desk;
+  document.getElementById("faNote").innerHTML = (gd ? `Gold Desk reading taken from its ${esc(gd.updated)} update. ` : "") +
+    `Weighted average; weights shown when you tap a row. The company scorecard counts more on longer timeframes because quarterly results drive the multi-month trend.`;
+  const ch = D.what_changed || [];
+  document.getElementById("changedWrap").innerHTML = ch.length ? `<h2>What moved the daily score <span class="muted">(since ${esc(D.previous.date)})</span></h2>
+    <div class="card"><ul style="margin:0;padding-left:18px">${ch.map(c => `<li>${esc(c.name)}: ${c.from.toFixed(1)} → <b style="color:${color(c.to)}">${c.to.toFixed(1)}</b></li>`).join("")}</ul></div>` : "";
+}
+
+// ---------------------------------------------------------------- technicals tab
+function taValue(ind, tf) {
+  const v = ind.values[tf];
+  if (v == null) return "";
+  const P = D.ta.params[tf];
+  switch (ind.id) {
+    case "ma_stack": return `${v >= 0 ? "+" : ""}${v} (MAs ${P.ma.join("/")})`;
+    case "breakout": return `${v.toFixed(0)}% of ${P.don}-day range`;
+    case "macd": return `hist ${v.toFixed(3)} (${P.macd.join(",")})`;
+    case "rsi_mom": case "rsi_rev": return `RSI(${P.rsi}) ${v.toFixed(0)}`;
+    case "bb_rev": return `%B ${v.toFixed(0)} (${P.bb}-day)`;
+    case "rs": return `${sgn(v)} vs GDX`;
+  }
+  return String(v);
+}
+let TA_TF = "monthly";
+function renderTA() {
+  const ta = D.ta;
+  if (!ta) { document.getElementById("taWrap").innerHTML = `<div class="warn">Technicals unavailable this update.</div>`; return; }
+  const reg = TF.map(([k, n]) => { const r = ta.regime[k];
+    return `<div class="lv-row"><span class="lv-name">${n}</span><span class="lv-val">${r.mode === "trending" ? "Trending" : "Ranging"} <span class="lv-dist">efficiency ${r.er}</span></span></div>`; }).join("");
+  const rows = ta.indicators.map(ind => {
+    const act = ind.active[TA_TF];
+    return `<tr class="x"><td${act ? "" : ' class="off"'}><span class="fname">${esc(ind.name)}</span>${act ? `<span class="tag on">counted</span>` : `<span class="tag">not used now</span>`}
+      <div class="muted">${esc(taValue(ind, TA_TF))}</div><div class="more"><div class="why">${esc(ind.why)}</div></div></td>
+      ${TF.map(([k]) => `<td class="s"${ind.active[k] ? "" : ' style="opacity:.5"'}>${pill(ind.scores[k])}</td>`).join("")}</tr>`; }).join("");
+  const tot = `<tr class="total"><td>Technical total</td>${TF.map(([k]) => `<td class="s">${pill(ta.totals[k])}</td>`).join("")}</tr>`;
+  document.getElementById("taWrap").innerHTML = `<h2>Market regime</h2><div class="card" style="padding:8px 14px">${reg}
+      <div class="sc-note" style="margin:6px 0 4px">Trending = EMR has moved in a straighter line than its 3-year median, so trend indicators are used. Ranging = choppier than usual, so mean-reversion indicators are used.</div></div>
+    <h2>Technical indicators <span class="muted">(faded = not counted on that timeframe)</span></h2>
+    <div class="tabs" id="taTabs">${TF.map(([k, n]) => `<button data-k="${k}" class="${k === TA_TF ? "on" : ""}">Values: ${n}</button>`).join("")}</div>
+    <div class="card"><table><thead><tr><th>Indicator</th>${TF.map(([k]) => `<th class="s">${TF_SHORT[k]}</th>`).join("")}</tr></thead>
+    <tbody>${rows}${tot}</tbody></table></div>`;
+  document.querySelectorAll("#taTabs button").forEach(b => b.onclick = () => { TA_TF = b.dataset.k; renderTA(); });
+  document.querySelectorAll("#taWrap tr.x").forEach(r => r.onclick = () => r.classList.toggle("open"));
+}
+function renderChart() {
+  const C = D.chart, tf = HIST_TF;
+  document.getElementById("histTabs").innerHTML = TF.map(([k, n]) => `<button data-k="${k}" class="${k === tf ? "on" : ""}">${n}</button>`).join("");
+  document.querySelectorAll("#histTabs button").forEach(b => b.onclick = () => { HIST_TF = b.dataset.k; renderChart(); });
+  const n = C.dates.length, W = 900, H = 300, P = 30, split = 150;
+  const xs = i => P + (W - 2 * P) * i / (n - 1);
+  const lo = Math.min(...C.close), hi = Math.max(...C.close);
+  const py = v => 12 + (split - 30) * (1 - (v - lo) / ((hi - lo) || 1));
+  const sy = v => H - 22 - (H - 22 - split) * v / 10;
+  const path = (arr, f) => { let d = "", pen = false; arr.forEach((v, i) => { if (v == null) { pen = false; return; } d += `${pen ? "L" : "M"}${xs(i).toFixed(1)},${f(v).toFixed(1)}`; pen = true; }); return d; };
+  const ta = C.ta[tf] || [], fa = C.fa_mkt[tf] || [];
+  const grid = [0, 5, 10].map(v => `<line x1="${P}" x2="${W - P}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)" ${v === 5 ? 'stroke-dasharray="4 4"' : ""}/><text x="4" y="${sy(v) + 4}">${v}</text>`).join("");
+  const yrTicks = [];
+  C.dates.forEach((d, i) => { if (i && d.slice(0, 4) !== C.dates[i - 1].slice(0, 4)) yrTicks.push([i, d.slice(0, 4)]); });
+  document.getElementById("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%">
+    <rect x="${P}" y="${sy(10)}" width="${W - 2 * P}" height="${sy(6) - sy(10)}" fill="rgba(47,179,109,.07)"/>
+    <rect x="${P}" y="${sy(4)}" width="${W - 2 * P}" height="${sy(0) - sy(4)}" fill="rgba(224,86,79,.07)"/>
+    ${grid}
+    <text x="4" y="${py(hi) + 4}">${hi.toFixed(2)}</text><text x="4" y="${py(lo) + 4}">${lo.toFixed(2)}</text>
+    ${yrTicks.map(([i, y]) => `<line x1="${xs(i)}" x2="${xs(i)}" y1="8" y2="${H - 20}" stroke="var(--line)"/><text x="${xs(i) + 3}" y="${H - 6}">${y}</text>`).join("")}
+    <path d="${path(C.close, py)}" stroke="var(--emerald)" stroke-width="1.8" fill="none"/>
+    <path d="${path(fa, sy)}" stroke="var(--gold)" stroke-width="1.4" fill="none" opacity=".9"/>
+    <path d="${path(ta, sy)}" stroke="var(--text)" stroke-width="1.4" fill="none" opacity=".75"/>
+  </svg>`;
+  document.getElementById("chartLegend").innerHTML = `<span style="color:var(--emerald)">━</span> EMR (A$) &nbsp; <span style="color:var(--text)">━</span> Technical score &nbsp; <span style="color:var(--gold)">━</span> Fundamental score, market factors only*
+    <div style="margin-top:4px">*The Gold Desk reading and the company scorecard have no long history, so this line leaves them out. Today it reads ${D.fa.market_now[tf] == null ? "–" : D.fa.market_now[tf].toFixed(1)} vs ${D.fa.totals[tf] == null ? "–" : D.fa.totals[tf].toFixed(1)} with them included.</div>`;
+}
+
+// ---------------------------------------------------------------- company tab
+function renderCompany() {
+  const C = D.company, el = document.getElementById("companyWrap");
+  if (!C || !C.card) { el.innerHTML = `<div class="warn">No company data. Check company.json.</div>`; return; }
+  const card = C.card, v = C.valuation || {}, g = C.guidance || {};
+  const stale = card.days_since_quarter_end > 125 ? `<div class="warn">The latest quarter in company.json is ${esc(card.latest)}. A newer quarterly report should be out, so update company.json.</div>` : "";
+  const items = card.items.map(i => `<tr class="x"><td><span class="fname">${esc(i.name)}</span><div class="muted">${esc(i.detail)}</div>
+      <div class="more"><div class="why">${esc(i.why)}</div></div></td><td class="s">${pill(i.score)}</td></tr>`).join("");
+  const q = C.quarters.slice(-6), maxP = Math.max(...q.map(x => x.produced));
+  const bars = q.map((x, i) => `<div class="bar${i === q.length - 1 ? " last" : ""}" title="${esc(x.note || "")}"><b>${(x.produced / 1000).toFixed(1)}k</b><i style="height:${(70 * x.produced / maxP).toFixed(0)}%"></i><span>${esc(x.q.replace(" 20", " '"))}</span></div>`).join("");
+  const qrows = C.quarters.slice().reverse().map(x => `<tr><td>${esc(x.q)}${x.note ? `<div class="muted">${esc(x.note)}</div>` : ""}</td><td class="r">${fmtN(x.produced)}</td><td class="r">${fmtN(x.aisc)}</td><td class="r">${fmtN(x.cash_total, 1)}</td></tr>`).join("");
+  const kpi = (k, val, d) => `<div class="card kpi"><div class="k">${k}</div><div class="v">${val}</div><div class="d">${d || ""}</div></div>`;
+  el.innerHTML = `${stale}
+    <h2>Company scorecard <span class="muted">(from the ${esc(card.latest)} quarter · tap for details)</span></h2>
+    <div class="card"><table><tbody>${items}<tr class="total"><td>Scorecard total <span class="muted" style="font-weight:400">(feeds the fundamentals)</span></td><td class="s">${pill(card.score)}</td></tr></tbody></table></div>
+    <h2>Valuation <span class="muted">(at the last close)</span></h2>
+    <div class="kpis">
+      ${kpi("Market cap", `A$${fmtN(v.mcap_m / 1000, 2)}B`, `${C.debt_free ? "Debt-free" : ""}${C.hedged === false ? " · unhedged" : ""}`)}
+      ${kpi("Cash & bullion", `A$${fmtN(v.cash_m)}M`, `EV A$${fmtN(v.ev_m / 1000, 2)}B`)}
+      ${kpi("EV per oz", v.ev_per_oz ? `A$${fmtN(v.ev_per_oz)}` : "–", "per oz of guided annual output")}
+      ${kpi("P/E · P/NTA", `${v.pe ?? "–"}× · ${v.p_nta ?? "–"}×`, "last full-year EPS · net tangible assets")}
+    </div>
+    <div class="two">
+      <div><h2>Okvau production <span class="muted">(oz per quarter)</span></h2><div class="card"><div class="bars">${bars}</div></div></div>
+      <div><h2>Guidance</h2><div class="card" style="padding:8px 14px">
+        <div class="lv-row"><span class="lv-name">Period</span><span class="lv-val">${esc(g.fy || "–")}</span></div>
+        <div class="lv-row"><span class="lv-name">Production</span><span class="lv-val">${fmtN(g.prod_low / 1000)}–${fmtN(g.prod_high / 1000)}koz</span></div>
+        <div class="lv-row"><span class="lv-name">AISC</span><span class="lv-val">US$${fmtN(g.aisc_low)}–${fmtN(g.aisc_high)}/oz</span></div>
+        <div class="lv-row"><span class="lv-name">Margin at guidance AISC</span><span class="lv-val">${D.gold ? `US$${fmtN(D.gold.usd - (g.aisc_low + g.aisc_high) / 2)}/oz` : "–"} <span class="lv-dist">today's gold</span></span></div>
+      </div></div>
+    </div>
+    <h2>Quarterly figures</h2>
+    <div class="card"><table><thead><tr><th>Quarter</th><th class="r">Produced (oz)</th><th class="r">AISC (US$/oz)</th><th class="r">Cash+ (A$M)</th></tr></thead><tbody>${qrows}</tbody></table>
+      <div class="sc-note">Cash+ = cash, bullion and listed investments. Source: Emerald's ASX quarterly reports.</div></div>
+    <div id="catFull"></div>`;
+  document.querySelectorAll("#companyWrap tr.x").forEach(r => r.onclick = () => r.classList.toggle("open"));
+  renderCatalysts("catFull");
+}
+
+// ---------------------------------------------------------------- backtest tab
+let BT_TF = "monthly";
+function renderBacktest() {
+  const B = D.backtest, el = document.getElementById("btWrap");
+  const b = B[BT_TF];
+  const cell = g => g && g.avg != null ? `<b style="color:${g.avg >= 0 ? "var(--bull)" : "var(--bear)"}">${sgn(g.avg, 1)}</b><div class="muted">${g.up}% up · ${fmtN(g.n)} days</div>` : `<span class="muted">${g ? g.n + " days" : "–"}</span>`;
+  const row = (name, s) => s ? `<tr><td class="fname">${name}</td><td>${cell(s.bull)}</td><td>${cell(s.neutral)}</td><td>${cell(s.bear)}</td><td>${cell(s.all)}</td></tr>` : "";
+  const s = b.combined || b.ta;
+  let verdict = "";
+  if (s && s.bull.avg != null && s.bear.avg != null) {
+    const edge = s.bull.avg - s.bear.avg;
+    verdict = edge > 0.5 ? `Bullish readings were followed by better returns than bearish ones (${sgn(edge, 1)} difference on average).`
+      : edge < -0.5 ? `Bullish readings were followed by <b>worse</b> returns than bearish ones on this timeframe. Treat it as context, not a signal.`
+      : `Little difference between bullish and bearish readings on this timeframe. Treat it as context, not a signal.`;
+  }
+  el.innerHTML = `<h2>What happened next <span class="muted">(${esc((s && s.from || "").slice(0, 4))}–${esc((s && s.to || "").slice(0, 4))})</span></h2>
+    <div class="tabs" id="btTabs">${TF.map(([k, n]) => `<button data-k="${k}" class="${k === BT_TF ? "on" : ""}">${n}</button>`).join("")}</div>
+    <div class="card"><table><thead><tr><th></th><th>Score ≥ 6</th><th>4 – 6</th><th>Score ≤ 4</th><th>All days</th></tr></thead>
+      <tbody>${row("Overall", b.combined)}${row("Fundamental*", b.fa)}${row("Technical", b.ta)}</tbody></table>
+      <div class="sc-note">Average EMR return over the ${TF_H_TXT[BT_TF]} (${b.h} trading day${b.h > 1 ? "s" : ""}) after each reading, and how often it was up.</div></div>
+    <div class="card bt-explain" style="margin-top:12px">
+      ${verdict ? `<p style="margin-top:0">${verdict}</p>` : ""}
+      <p>Nothing here was fitted to the past: the weights and rules are fixed, so this is an honest check rather than a tuned result. Two caveats: the windows overlap (a monthly reading taken every day counts the same month many times), and EMR only became a producer in mid-2021, so earlier years are a developer story.</p>
+      <p style="margin-bottom:0">*Fundamentals here use the market factors only. The Gold Desk reading and the company scorecard don't have enough history to test.</p>
+    </div>`;
+  document.querySelectorAll("#btTabs button").forEach(b => b.onclick = () => { BT_TF = b.dataset.k; renderBacktest(); });
+}
+
+// ---------------------------------------------------------------- warnings & boot
+function renderWarn() {
+  const w = [];
+  if (D.mock) w.push("Sample data: this is a layout preview with made-up market numbers. Run the “Update EMR data” workflow to load real prices.");
+  if (D.errors && D.errors.length) w.push("Some inputs didn't update this run: " + D.errors.map(esc).join(", ") + ". Scores use what was available.");
+  const age = (Date.now() - new Date(D.emr.date + "T06:00:00Z")) / 864e5;
+  if (!D.mock && age > 4) w.push(`Price data is from ${esc(D.emr.date)}. Check the Actions tab in case the daily update failed.`);
+  document.getElementById("warn").innerHTML = w.map(x => `<div class="warn">${x}</div>`).join("");
+}
+function render() {
+  renderHero(); renderWarn(); renderScorecard(); renderDrivers(); renderLevels(); renderCatalysts("catWrap", 4);
+  renderFund(); renderTA(); renderChart(); renderCompany(); renderBacktest();
+  const start = (location.hash || "#overview").slice(1);
+  showTab(TABS.some(t => t[0] === start) ? start : "overview");
+}
+(window.EMR_DATA ? Promise.resolve(window.EMR_DATA) : fetch("data.json?" + Date.now()).then(r => r.json()))
+  .then(d => { D = d; render(); })
+  .catch(e => { document.getElementById("warn").innerHTML = `<div class="warn">Couldn't load data.json (${esc(e.message)}).</div>`; });
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+ "_how_to_update": "After each quarterly report (late Jan, Apr, Jul, Oct) add a new entry at the END of 'quarters'. Update 'guidance', 'fy_quarters_reported', 'shares_on_issue' and 'catalysts' if they changed. Figures: production in ounces, AISC in US$/oz, cash_total = cash + bullion + listed investments in A$ millions.",
+ "name": "Emerald Resources NL",
+ "ticker": "EMR.AX",
+ "shares_on_issue": 663443701,
+ "debt_free": true,
+ "hedged": false,
+ "eps_last_fy_aud": 0.3932,
+ "nta_per_share_aud": 0.8983,
+ "guidance": {
+  "fy": "FY27 (Jul 2026 - Jun 2027)",
+  "prod_low": 100000,
+  "prod_high": 115000,
+  "aisc_low": 980,
+  "aisc_high": 1080
+ },
+ "fy_quarters_reported": 1,
+ "quarters": [
+  {"q": "Sep 2025", "produced": 22035, "aisc": 1186, "cash_total": 303.6, "note": "Heavy rain delayed access to high-grade ore"},
+  {"q": "Dec 2025", "produced": 25030, "aisc": 1032, "cash_total": 372.7, "note": ""},
+  {"q": "Mar 2026", "produced": 26269, "aisc": 897, "cash_total": 399.3, "note": "Record cash flow; after US$49.8M Cambodian tax payment"},
+  {"q": "Jun 2026", "produced": 27072, "aisc": 818, "cash_total": 481.1, "note": ""},
+  {"q": "Sep 2026", "produced": 20280, "aisc": 1210, "cash_total": 540.9, "note": "Stage 6 cutback sequencing, lower head grade (1.23 g/t); guidance kept"}
+ ],
+ "catalysts": [
+  {"when": "2026-12", "title": "Dingo Range fleet mobilisation (MACA)", "detail": "Mining contractor mobilising in WA; contract worth about A$562.5M.", "status": "due"},
+  {"when": "near term", "title": "Dingo Range maiden Ore Reserve + DFS", "detail": "Reserve, feasibility study and updated development timeline.", "status": "pending"},
+  {"when": "near term", "title": "Memot maiden Ore Reserve", "detail": "Second Cambodian mine; development update after final infill assays.", "status": "pending"},
+  {"when": "2026-11-18", "title": "Manda Resources IPO", "detail": "Prospectus lodged 18 Nov 2026; Emerald holds 49%.", "status": "pending"},
+  {"when": "2027-01", "title": "December quarter report", "detail": "Expected late January. Production needs to recover after the soft Sep quarter to stay on FY27 guidance.", "status": "due"},
+  {"when": "2027-02", "title": "Half-year results", "detail": "Expected late February.", "status": "due"}
+ ]
+}

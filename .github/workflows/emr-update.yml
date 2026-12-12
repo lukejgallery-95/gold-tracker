@@ -1,0 +1,34 @@
+name: Update EMR data
+
+on:
+  schedule:
+    - cron: "40 7 * * 1-5"    # 07:40 UTC weekdays, after the ASX close (16:10 Sydney)
+  workflow_dispatch: {}        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-commits
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas numpy requests
+      - name: Fetch EMR data and score
+        run: python emr/scripts/update.py
+      - name: Commit results
+        run: |
+          git config user.name "emr-bot"
+          git config user.email "emr-bot@users.noreply.github.com"
+          git add emr/data.json
+          [ -f emr/history.json ] && git add emr/history.json; true
+          git diff --cached --quiet || git commit -m "EMR data update $(date -u +%F)"
+          git pull --rebase
+          git push
