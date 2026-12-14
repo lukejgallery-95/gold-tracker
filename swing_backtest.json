@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11",
+ "generated": "2026-12-14",
  "cost_pct": 0.03,
  "robust_count": 14,
  "robust": [
@@ -656,23 +656,23 @@
  ],
  "all_tested": 72,
  "today": {
-  "date": "2026-12-11",
-  "close": 3753.4,
-  "rsi2": 31.2,
-  "rsi5": 51.3,
-  "ibs": 0.9,
-  "sma200": 4348.68,
+  "date": "2026-12-14",
+  "close": 3676.9,
+  "rsi2": 3.1,
+  "rsi5": 30.9,
+  "ibs": 0.25,
+  "sma200": 4340.77,
   "filters": {
    "above 200MA": false,
    "above 200MA & 50>200": false,
    "200MA rising": false
   },
   "triggers": {
-   "RSI(2) < 10": false,
-   "RSI(2) < 5": false,
+   "RSI(2) < 10": true,
+   "RSI(2) < 5": true,
    "IBS < 0.2 (close near low)": false,
-   "close at 5-day low": false,
-   "3 down closes": false,
+   "close at 5-day low": true,
+   "3 down closes": true,
    "RSI(5) < 30": false
   }
  },
