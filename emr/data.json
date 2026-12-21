@@ -1,22 +1,21 @@
 {
- "updated": "2026-12-18 08:28 UTC",
+ "updated": "2026-12-21 08:42 UTC",
  "mock": false,
  "emr": {
-  "price": 7.03,
-  "date": "2026-12-18",
-  "prev": 7.16,
-  "chg_pct": -1.82,
-  "ma50": 6.65,
-  "ma200": 6.225,
+  "price": 7.07,
+  "date": "2026-12-21",
+  "prev": 7.03,
+  "chg_pct": 0.57,
+  "ma50": 6.656,
+  "ma200": 6.23,
   "hi52": 8.0,
   "lo52": 4.57,
-  "atr": 0.132,
-  "atr_pct": 1.87,
-  "atr_pctile": 20,
-  "chg_1m": 15.8,
-  "chg_1y": 8.8,
+  "atr": 0.119,
+  "atr_pct": 1.69,
+  "atr_pctile": 13,
+  "chg_1m": 21.5,
+  "chg_1y": 9.4,
   "spark": [
-   7.07,
    7.02,
    7.03,
    7.12,
@@ -81,23 +80,24 @@
    7.21,
    7.19,
    7.16,
-   7.03
+   7.03,
+   7.07
   ]
  },
  "gold": {
-  "usd": 3734.6,
-  "aud": 5842.5,
-  "audusd": 0.6392
+  "usd": 3677.9,
+  "aud": 5705.7,
+  "audusd": 0.6446
  },
  "fa": {
   "totals": {
-   "weekly": 4.6,
-   "monthly": 5.3,
-   "yearly": 4.0,
+   "weekly": 3.8,
+   "monthly": 5.4,
+   "yearly": 3.8,
    "long": 4.8
   },
   "labels": {
-   "weekly": "Neutral",
+   "weekly": "Bearish",
    "monthly": "Neutral",
    "yearly": "Bearish",
    "long": "Neutral"
@@ -116,20 +116,20 @@
      "long": 1.5
     },
     "scores": {
-     "weekly": 7.1,
-     "monthly": 7.1,
-     "yearly": 3.7,
+     "weekly": 4.3,
+     "monthly": 6.5,
+     "yearly": 3.3,
      "long": 10.0
     },
     "changes": {
-     "weekly": 3.0,
-     "monthly": 5.2,
-     "yearly": -11.9,
-     "long": 116.1
+     "weekly": -1.0,
+     "monthly": 3.9,
+     "yearly": -15.6,
+     "long": 111.5
     },
-    "value": 5842.524,
-    "date": "2026-12-18",
-    "note": "US$3,735 \u00f7 AUD/USD 0.6392"
+    "value": 5705.71,
+    "date": "2026-12-21",
+    "note": "US$3,678 \u00f7 AUD/USD 0.6446"
    },
    {
     "id": "gold_desk",
@@ -144,15 +144,15 @@
      "long": 1.0
     },
     "scores": {
-     "weekly": 5.3,
+     "weekly": 4.2,
      "monthly": 5.8,
      "yearly": 5.5,
      "long": 5.5
     },
     "changes": {},
-    "value": 3714.2,
-    "date": "2026-12-17",
-    "note": "Gold Desk updated 2026-12-17 22:55 UTC"
+    "value": 3675.1,
+    "date": "2026-12-18",
+    "note": "Gold Desk updated 2026-12-18 22:57 UTC"
    },
    {
     "id": "miners",
@@ -167,19 +167,19 @@
      "long": 0.5
     },
     "scores": {
-     "weekly": 4.3,
-     "monthly": 6.1,
+     "weekly": 4.7,
+     "monthly": 7.3,
      "yearly": 5.4,
-     "long": 7.0
+     "long": 7.3
     },
     "changes": {
-     "weekly": -1.3,
-     "monthly": 3.5,
-     "yearly": 3.4,
-     "long": 27.4
+     "weekly": -0.5,
+     "monthly": 7.3,
+     "yearly": 3.9,
+     "long": 32.7
     },
-    "value": 2.069,
-    "date": "2026-12-18",
+    "value": 2.095,
+    "date": "2026-12-21",
     "note": ""
    },
    {
@@ -195,10 +195,10 @@
      "long": 2.0
     },
     "scores": {
-     "weekly": 0.9,
-     "monthly": 0.9,
-     "yearly": 0.9,
-     "long": 0.9
+     "weekly": 0.5,
+     "monthly": 0.5,
+     "yearly": 0.5,
+     "long": 0.5
     },
     "changes": {
      "weekly": null,
@@ -206,9 +206,9 @@
      "yearly": null,
      "long": null
     },
-    "value": 2.06,
-    "date": "2026-12-18",
-    "note": "+2.06 standard deviations vs its 3-year fair value against A$ gold (rich)"
+    "value": 2.255,
+    "date": "2026-12-21",
+    "note": "+2.25 standard deviations vs its 3-year fair value against A$ gold (rich)"
    },
    {
     "id": "flows",
@@ -223,19 +223,19 @@
      "long": 0.0
     },
     "scores": {
-     "weekly": 3.3,
-     "monthly": 5.7,
+     "weekly": 3.8,
+     "monthly": 6.3,
      "yearly": 4.1,
      "long": null
     },
     "changes": {
-     "weekly": -6.3,
-     "monthly": 6.2,
-     "yearly": -21.3,
+     "weekly": -4.6,
+     "monthly": 11.2,
+     "yearly": -20.4,
      "long": null
     },
-    "value": 295.226,
-    "date": "2026-12-18",
+    "value": 296.057,
+    "date": "2026-12-21",
     "note": ""
    },
    {
@@ -251,19 +251,19 @@
      "long": 0.0
     },
     "scores": {
-     "weekly": 3.8,
-     "monthly": 5.5,
-     "yearly": 5.4,
+     "weekly": 5.1,
+     "monthly": 7.3,
+     "yearly": 5.3,
      "long": null
     },
     "changes": {
-     "weekly": -1.0,
-     "monthly": 0.7,
-     "yearly": 1.0,
+     "weekly": 0.1,
+     "monthly": 3.3,
+     "yearly": 0.9,
      "long": null
     },
-    "value": 8788.3,
-    "date": "2026-12-18",
+    "value": 8875.3,
+    "date": "2026-12-21",
     "note": ""
    },
    {
@@ -291,17 +291,17 @@
    }
   ],
   "market_now": {
-   "weekly": 4.5,
-   "monthly": 5.4,
-   "yearly": 3.5,
-   "long": 5.1
+   "weekly": 3.7,
+   "monthly": 5.6,
+   "yearly": 3.3,
+   "long": 4.9
   }
  },
  "ta": {
   "totals": {
-   "weekly": 4.3,
-   "monthly": 7.1,
-   "yearly": 4.4,
+   "weekly": 4.8,
+   "monthly": 7.2,
+   "yearly": 4.3,
    "long": 3.9
   },
   "labels": {
@@ -357,16 +357,16 @@
     "name": "Range position (Donchian)",
     "why": "Where price sits in its recent high-low range. Near the top = breakout.",
     "scores": {
-     "weekly": 6.3,
-     "monthly": 6.7,
-     "yearly": 7.2,
+     "weekly": 6.6,
+     "monthly": 6.9,
+     "yearly": 7.3,
      "long": 8.0
     },
     "values": {
-     "weekly": 63.47,
-     "monthly": 67.2,
-     "yearly": 71.72,
-     "long": 79.58
+     "weekly": 65.87,
+     "monthly": 69.35,
+     "yearly": 72.89,
+     "long": 80.42
     },
     "active": {
      "weekly": false,
@@ -380,14 +380,14 @@
     "name": "MACD histogram",
     "why": "Momentum accelerating or fading.",
     "scores": {
-     "weekly": 4.4,
-     "monthly": 7.1,
+     "weekly": 3.9,
+     "monthly": 6.8,
      "yearly": 6.3,
-     "long": 5.6
+     "long": 5.7
     },
     "values": {
-     "weekly": -0.02,
-     "monthly": 0.08,
+     "weekly": -0.03,
+     "monthly": 0.06,
      "yearly": 0.05,
      "long": 0.03
     },
@@ -403,16 +403,16 @@
     "name": "RSI as momentum",
     "why": "High RSI read as strength (trend-following).",
     "scores": {
-     "weekly": 5.2,
+     "weekly": 5.3,
      "monthly": 5.3,
      "yearly": 5.3,
      "long": 5.2
     },
     "values": {
-     "weekly": 51.81,
-     "monthly": 52.83,
-     "yearly": 52.52,
-     "long": 52.28
+     "weekly": 52.76,
+     "monthly": 53.23,
+     "yearly": 52.72,
+     "long": 52.38
     },
     "active": {
      "weekly": false,
@@ -426,16 +426,16 @@
     "name": "RSI as mean reversion",
     "why": "High RSI read as overbought (fade it).",
     "scores": {
-     "weekly": 4.8,
+     "weekly": 4.7,
      "monthly": 4.7,
      "yearly": 4.7,
      "long": 4.8
     },
     "values": {
-     "weekly": 51.81,
-     "monthly": 52.83,
-     "yearly": 52.52,
-     "long": 52.28
+     "weekly": 52.76,
+     "monthly": 53.23,
+     "yearly": 52.72,
+     "long": 52.38
     },
     "active": {
      "weekly": true,
@@ -450,15 +450,15 @@
     "why": "Stretched above the upper band = due a pullback.",
     "scores": {
      "weekly": 4.6,
-     "monthly": 3.1,
-     "yearly": 3.3,
-     "long": 2.0
+     "monthly": 3.0,
+     "yearly": 3.1,
+     "long": 1.9
     },
     "values": {
-     "weekly": 54.21,
-     "monthly": 68.66,
-     "yearly": 67.11,
-     "long": 80.2
+     "weekly": 54.01,
+     "monthly": 70.19,
+     "yearly": 69.09,
+     "long": 81.4
     },
     "active": {
      "weekly": true,
@@ -472,16 +472,16 @@
     "name": "Relative strength vs gold miners",
     "why": "EMR vs GDX (in A$). Rising = EMR is outperforming its sector. Always counted (20%).",
     "scores": {
-     "weekly": 2.5,
-     "monthly": 6.5,
-     "yearly": 5.8,
+     "weekly": 5.1,
+     "monthly": 7.1,
+     "yearly": 6.1,
      "long": 6.1
     },
     "values": {
-     "weekly": -5.5,
-     "monthly": 6.4,
-     "yearly": 19.5,
-     "long": 112.7
+     "weekly": 0.3,
+     "monthly": 9.0,
+     "yearly": 24.9,
+     "long": 113.6
     },
     "active": {
      "weekly": true,
@@ -556,15 +556,15 @@
   "rs_weight": 0.2
  },
  "combined": {
-  "weekly": 4.4,
-  "monthly": 6.2,
-  "yearly": 4.2,
+  "weekly": 4.3,
+  "monthly": 6.3,
+  "yearly": 4.0,
   "long": 4.3
  },
  "combined_labels": {
   "weekly": "Neutral",
   "monthly": "Bullish",
-  "yearly": "Neutral",
+  "yearly": "Bearish",
   "long": "Neutral"
  },
  "company": {
@@ -595,8 +595,8 @@
     {
      "id": "margin",
      "name": "Margin at today's gold price",
-     "score": 7.5,
-     "detail": "Gold US$3,735 \u2212 AISC US$1,210 = US$2,525/oz (68% margin)",
+     "score": 7.4,
+     "detail": "Gold US$3,678 \u2212 AISC US$1,210 = US$2,468/oz (67% margin)",
      "why": "How much of each ounce's price is left after sustaining costs. Moves with gold daily."
     },
     {
@@ -615,7 +615,7 @@
     }
    ],
    "latest": "Sep 2026",
-   "days_since_quarter_end": 79,
+   "days_since_quarter_end": 82,
    "milestones": [
     {
      "project": "Dingo Range",
@@ -693,12 +693,12 @@
    ]
   },
   "valuation": {
-   "mcap_m": 4664,
+   "mcap_m": 4691,
    "cash_m": 540.9,
-   "ev_m": 4123,
-   "ev_per_oz": 38355,
-   "pe": 17.9,
-   "p_nta": 7.8
+   "ev_m": 4150,
+   "ev_per_oz": 38601,
+   "pe": 18.0,
+   "p_nta": 7.9
   },
   "guidance": {
    "fy": "FY27 (Jul 2026 - Jun 2027)",
@@ -763,24 +763,24 @@
   "hedged": false
  },
  "gold_desk": {
-  "updated": "2026-12-17 22:55 UTC",
+  "updated": "2026-12-18 22:57 UTC",
   "labels": {
-   "daily": "Neutral",
-   "weekly": "Neutral",
+   "daily": "Bearish",
+   "weekly": "Bearish",
    "monthly": "Neutral",
    "yearly": "Bearish"
   },
   "combined": {
-   "daily": 5.7,
-   "weekly": 5.3,
+   "daily": 5.0,
+   "weekly": 4.2,
    "monthly": 5.8,
    "yearly": 5.5
   },
   "totals": {
-   "daily": 5.6,
-   "weekly": 5.2,
-   "monthly": 5.1,
-   "yearly": 3.9
+   "daily": 3.3,
+   "weekly": 4.0,
+   "monthly": 4.9,
+   "yearly": 3.7
   }
  },
  "backtest": {
@@ -798,17 +798,17 @@
      "up": 51
     },
     "bear": {
-     "n": 425,
+     "n": 426,
      "avg": 0.59,
      "up": 49
     },
     "all": {
-     "n": 2014,
+     "n": 2015,
      "avg": 0.99,
      "up": 51
     },
     "from": "2019-01-02",
-    "to": "2026-12-11"
+    "to": "2026-12-14"
    },
    "ta": {
     "bull": {
@@ -817,8 +817,8 @@
      "up": 47
     },
     "neutral": {
-     "n": 640,
-     "avg": 1.0,
+     "n": 641,
+     "avg": 0.99,
      "up": 50
     },
     "bear": {
@@ -827,12 +827,12 @@
      "up": 57
     },
     "all": {
-     "n": 2014,
+     "n": 2015,
      "avg": 0.99,
      "up": 51
     },
     "from": "2019-01-02",
-    "to": "2026-12-11"
+    "to": "2026-12-14"
    },
    "combined": {
     "bull": {
@@ -846,17 +846,17 @@
      "up": 50
     },
     "bear": {
-     "n": 269,
-     "avg": 2.31,
+     "n": 270,
+     "avg": 2.3,
      "up": 61
     },
     "all": {
-     "n": 2014,
+     "n": 2015,
      "avg": 0.99,
      "up": 51
     },
     "from": "2019-01-02",
-    "to": "2026-12-11"
+    "to": "2026-12-14"
    }
   },
   "monthly": {
@@ -873,22 +873,22 @@
      "up": 57
     },
     "bear": {
-     "n": 346,
-     "avg": 5.39,
+     "n": 347,
+     "avg": 5.43,
      "up": 59
     },
     "all": {
-     "n": 1998,
-     "avg": 3.98,
+     "n": 1999,
+     "avg": 3.99,
      "up": 59
     },
     "from": "2019-01-02",
-    "to": "2026-11-19"
+    "to": "2026-11-20"
    },
    "ta": {
     "bull": {
-     "n": 877,
-     "avg": 2.84,
+     "n": 878,
+     "avg": 2.86,
      "up": 57
     },
     "neutral": {
@@ -902,12 +902,12 @@
      "up": 62
     },
     "all": {
-     "n": 1998,
-     "avg": 3.98,
+     "n": 1999,
+     "avg": 3.99,
      "up": 59
     },
     "from": "2019-01-02",
-    "to": "2026-11-19"
+    "to": "2026-11-20"
    },
    "combined": {
     "bull": {
@@ -916,8 +916,8 @@
      "up": 55
     },
     "neutral": {
-     "n": 1336,
-     "avg": 3.5,
+     "n": 1337,
+     "avg": 3.51,
      "up": 59
     },
     "bear": {
@@ -926,20 +926,20 @@
      "up": 71
     },
     "all": {
-     "n": 1998,
-     "avg": 3.98,
+     "n": 1999,
+     "avg": 3.99,
      "up": 59
     },
     "from": "2019-01-02",
-    "to": "2026-11-19"
+    "to": "2026-11-20"
    }
   },
   "yearly": {
    "h": 252,
    "fa": {
     "bull": {
-     "n": 971,
-     "avg": 47.61,
+     "n": 972,
+     "avg": 47.57,
      "up": 94
     },
     "neutral": {
@@ -953,17 +953,17 @@
      "up": 98
     },
     "all": {
-     "n": 1767,
-     "avg": 53.17,
+     "n": 1768,
+     "avg": 53.15,
      "up": 96
     },
     "from": "2019-01-02",
-    "to": "2025-12-22"
+    "to": "2025-12-23"
    },
    "ta": {
     "bull": {
-     "n": 983,
-     "avg": 50.59,
+     "n": 984,
+     "avg": 50.55,
      "up": 98
     },
     "neutral": {
@@ -977,17 +977,17 @@
      "up": 92
     },
     "all": {
-     "n": 1767,
-     "avg": 53.17,
+     "n": 1768,
+     "avg": 53.15,
      "up": 96
     },
     "from": "2019-01-02",
-    "to": "2025-12-22"
+    "to": "2025-12-23"
    },
    "combined": {
     "bull": {
-     "n": 1120,
-     "avg": 50.14,
+     "n": 1121,
+     "avg": 50.11,
      "up": 97
     },
     "neutral": {
@@ -1001,12 +1001,12 @@
      "up": null
     },
     "all": {
-     "n": 1767,
-     "avg": 53.17,
+     "n": 1768,
+     "avg": 53.15,
      "up": 96
     },
     "from": "2019-01-02",
-    "to": "2025-12-22"
+    "to": "2025-12-23"
    }
   },
   "long": {
@@ -1018,8 +1018,8 @@
      "up": 100
     },
     "neutral": {
-     "n": 756,
-     "avg": 455.64,
+     "n": 757,
+     "avg": 455.7,
      "up": 100
     },
     "bear": {
@@ -1028,12 +1028,12 @@
      "up": 100
     },
     "all": {
-     "n": 1011,
-     "avg": 462.85,
+     "n": 1012,
+     "avg": 462.88,
      "up": 100
     },
     "from": "2019-01-02",
-    "to": "2022-12-28"
+    "to": "2022-12-29"
    },
    "ta": {
     "bull": {
@@ -1042,8 +1042,8 @@
      "up": 100
     },
     "neutral": {
-     "n": 288,
-     "avg": 465.35,
+     "n": 289,
+     "avg": 465.46,
      "up": 100
     },
     "bear": {
@@ -1052,12 +1052,12 @@
      "up": 100
     },
     "all": {
-     "n": 1011,
-     "avg": 462.85,
+     "n": 1012,
+     "avg": 462.88,
      "up": 100
     },
     "from": "2019-01-02",
-    "to": "2022-12-28"
+    "to": "2022-12-29"
    },
    "combined": {
     "bull": {
@@ -1066,8 +1066,8 @@
      "up": 100
     },
     "neutral": {
-     "n": 666,
-     "avg": 444.03,
+     "n": 667,
+     "avg": 444.11,
      "up": 100
     },
     "bear": {
@@ -1076,18 +1076,17 @@
      "up": 100
     },
     "all": {
-     "n": 1011,
-     "avg": 462.85,
+     "n": 1012,
+     "avg": 462.88,
      "up": 100
     },
     "from": "2019-01-02",
-    "to": "2022-12-28"
+    "to": "2022-12-29"
    }
   }
  },
  "chart": {
   "dates": [
-   "2024-12-24",
    "2024-12-27",
    "2024-12-30",
    "2024-12-31",
@@ -1590,10 +1589,10 @@
    "2026-12-15",
    "2026-12-16",
    "2026-12-17",
-   "2026-12-18"
+   "2026-12-18",
+   "2026-12-21"
   ],
   "close": [
-   3.3,
    3.37,
    3.33,
    3.25,
@@ -2096,11 +2095,11 @@
    7.21,
    7.19,
    7.16,
-   7.03
+   7.03,
+   7.07
   ],
   "fa_mkt": {
    "weekly": [
-    4.9,
     5.7,
     6.2,
     5.8,
@@ -2603,10 +2602,10 @@
     2.7,
     3.3,
     2.3,
-    4.5
+    4.4,
+    3.7
    ],
    "monthly": [
-    5.3,
     6.4,
     6.0,
     5.6,
@@ -3109,10 +3108,10 @@
     3.9,
     4.4,
     4.0,
-    5.4
+    5.3,
+    5.6
    ],
    "yearly": [
-    7.3,
     7.4,
     7.4,
     7.4,
@@ -3615,10 +3614,10 @@
     3.5,
     3.4,
     3.3,
-    3.5
+    3.3,
+    3.3
    ],
    "long": [
-    9.1,
     9.1,
     9.1,
     9.1,
@@ -4121,12 +4120,12 @@
     4.8,
     4.8,
     4.8,
-    5.1
+    4.8,
+    4.9
    ]
   },
   "ta": {
    "weekly": [
-    1.6,
     2.3,
     1.9,
     1.9,
@@ -4629,10 +4628,10 @@
     4.2,
     4.1,
     4.5,
-    4.3
+    4.3,
+    4.8
    ],
    "monthly": [
-    6.9,
     6.6,
     6.7,
     6.9,
@@ -5135,10 +5134,10 @@
     4.0,
     7.4,
     7.5,
-    7.1
+    7.1,
+    7.2
    ],
    "yearly": [
-    7.1,
     7.0,
     7.1,
     7.1,
@@ -5641,10 +5640,10 @@
     4.0,
     4.1,
     4.1,
-    4.4
+    4.4,
+    4.3
    ],
    "long": [
-    6.7,
     6.4,
     6.6,
     7.0,
@@ -6147,40 +6146,41 @@
     3.6,
     3.6,
     3.7,
+    3.9,
     3.9
    ]
   }
  },
  "errors": [],
  "previous": {
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "combined": {
-   "weekly": 3.8,
-   "monthly": 6.0,
-   "yearly": 3.9,
-   "long": 4.2
+   "weekly": 4.4,
+   "monthly": 6.2,
+   "yearly": 4.2,
+   "long": 4.3
   }
  },
  "what_changed": [
   {
-   "name": "ASX 200 risk appetite",
-   "from": 0.0,
-   "to": 3.8
-  },
-  {
    "name": "Gold price in A$",
-   "from": 3.5,
-   "to": 7.1
-  },
-  {
-   "name": "Gold miners vs gold (GDX \u00f7 gold)",
-   "from": 1.7,
+   "from": 7.1,
    "to": 4.3
   },
   {
-   "name": "EMR valuation vs A$ gold",
-   "from": 0.1,
-   "to": 0.9
+   "name": "ASX 200 risk appetite",
+   "from": 3.8,
+   "to": 5.1
+  },
+  {
+   "name": "Gold Desk outlook",
+   "from": 5.3,
+   "to": 4.2
+  },
+  {
+   "name": "EMR money flow (OBV, m shares)",
+   "from": 3.3,
+   "to": 3.8
   }
  ]
 }
