@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-22 22:56 UTC",
+ "updated": "2026-12-23 23:00 UTC",
  "mock": false,
  "gold": {
-  "price": 3615.8,
-  "date": "2026-12-22",
-  "ma50": 3870.41,
-  "ma200": 4296.49,
-  "spot_close": 3599.6
+  "price": 3641.4,
+  "date": "2026-12-23",
+  "ma50": 3859.52,
+  "ma200": 4288.44,
+  "spot_close": 3625.79
  },
  "totals": {
-  "daily": 4.3,
-  "weekly": 3.6,
-  "monthly": 4.9,
+  "daily": 5.4,
+  "weekly": 4.0,
+  "monthly": 4.6,
   "yearly": 3.6
  },
  "labels": {
@@ -29,19 +29,19 @@
    "direction": -1,
    "change_type": "diff",
    "note": "",
-   "value": 2.87,
-   "date": "2026-12-21",
+   "value": 2.86,
+   "date": "2026-12-22",
    "scores": {
-    "daily": 3.6,
+    "daily": 5.5,
     "weekly": 3.1,
-    "monthly": 5.1,
+    "monthly": 4.0,
     "yearly": 0.5
    },
    "changes": {
-    "daily": 0.03,
+    "daily": -0.01,
     "weekly": 0.09,
-    "monthly": -0.01,
-    "yearly": 0.95
+    "monthly": 0.09,
+    "yearly": 0.98
    },
    "weights": {
     "daily": 2.0,
@@ -64,19 +64,19 @@
    "direction": -1,
    "change_type": "pct",
    "note": "",
-   "value": 106.125,
-   "date": "2026-12-22",
+   "value": 106.341,
+   "date": "2026-12-23",
    "scores": {
-    "daily": 5.2,
-    "weekly": 4.1,
-    "monthly": 2.5,
-    "yearly": 1.2
+    "daily": 4.1,
+    "weekly": 3.6,
+    "monthly": 2.2,
+    "yearly": 1.0
    },
    "changes": {
-    "daily": -0.033,
-    "weekly": 0.383,
-    "monthly": 2.23,
-    "yearly": 7.632
+    "daily": 0.17,
+    "weekly": 0.587,
+    "monthly": 2.438,
+    "yearly": 7.851
    },
    "weights": {
     "daily": 2.0,
@@ -99,19 +99,19 @@
    "direction": -1,
    "change_type": "diff",
    "note": "",
-   "value": 4.86,
-   "date": "2026-12-21",
+   "value": 4.85,
+   "date": "2026-12-22",
    "scores": {
-    "daily": 3.2,
-    "weekly": 2.6,
-    "monthly": 4.2,
+    "daily": 5.4,
+    "weekly": 1.9,
+    "monthly": 3.2,
     "yearly": 1.3
    },
    "changes": {
-    "daily": 0.05,
-    "weekly": 0.14,
-    "monthly": 0.1,
-    "yearly": 1.37
+    "daily": -0.01,
+    "weekly": 0.18,
+    "monthly": 0.22,
+    "yearly": 1.39
    },
    "weights": {
     "daily": 1.5,
@@ -134,19 +134,19 @@
    "direction": 1,
    "change_type": "diff",
    "note": "",
-   "value": 2.16,
-   "date": "2026-12-22",
+   "value": 2.17,
+   "date": "2026-12-23",
    "scores": {
     "daily": 5.9,
-    "weekly": 8.0,
-    "monthly": 4.8,
-    "yearly": 2.5
+    "weekly": 8.8,
+    "monthly": 5.2,
+    "yearly": 2.7
    },
    "changes": {
     "daily": 0.01,
-    "weekly": 0.09,
-    "monthly": 0.01,
-    "yearly": -0.08
+    "weekly": 0.08,
+    "monthly": 0.04,
+    "yearly": -0.07
    },
    "weights": {
     "daily": 1.0,
@@ -169,19 +169,19 @@
    "direction": 1,
    "change_type": "diff",
    "note": "",
-   "value": 3.57,
-   "date": "2026-12-21",
+   "value": 3.58,
+   "date": "2026-12-22",
    "scores": {
-    "daily": 2.7,
-    "weekly": 1.6,
-    "monthly": 3.8,
+    "daily": 5.3,
+    "weekly": 1.0,
+    "monthly": 4.7,
     "yearly": 8.5
    },
    "changes": {
-    "daily": -0.08,
-    "weekly": -0.28,
-    "monthly": -0.19,
-    "yearly": 0.78
+    "daily": 0.01,
+    "weekly": -0.33,
+    "monthly": -0.05,
+    "yearly": 0.79
    },
    "weights": {
     "daily": 0.5,
@@ -204,19 +204,19 @@
    "direction": 1,
    "change_type": "diff",
    "note": "",
-   "value": 17.0,
-   "date": "2026-12-21",
+   "value": 17.35,
+   "date": "2026-12-22",
    "scores": {
-    "daily": 4.6,
-    "weekly": 1.0,
-    "monthly": 0.0,
+    "daily": 5.3,
+    "weekly": 0.8,
+    "monthly": 1.4,
     "yearly": 5.1
    },
    "changes": {
-    "daily": -0.39,
-    "weekly": -7.61,
-    "monthly": -18.89,
-    "yearly": 2.67
+    "daily": 0.35,
+    "weekly": -8.05,
+    "monthly": -9.27,
+    "yearly": 2.4
    },
    "weights": {
     "daily": 0.5,
@@ -239,19 +239,19 @@
    "direction": 1,
    "change_type": "pct",
    "note": "",
-   "value": 3377.88,
-   "date": "2026-12-22",
+   "value": 3409.807,
+   "date": "2026-12-23",
    "scores": {
-    "daily": 3.9,
-    "weekly": 3.0,
-    "monthly": 7.1,
+    "daily": 6.7,
+    "weekly": 5.6,
+    "monthly": 5.9,
     "yearly": 3.4
    },
    "changes": {
-    "daily": -0.774,
-    "weekly": -2.92,
-    "monthly": 5.406,
-    "yearly": -5.16
+    "daily": 1.205,
+    "weekly": 0.825,
+    "monthly": 2.456,
+    "yearly": -6.23
    },
    "weights": {
     "daily": 0.75,
@@ -274,19 +274,19 @@
    "direction": 1,
    "change_type": "diff",
    "note": "",
-   "value": 945.45,
-   "date": "2026-12-22",
+   "value": 952.201,
+   "date": "2026-12-23",
    "scores": {
-    "daily": 4.0,
-    "weekly": 3.2,
-    "monthly": 5.5,
-    "yearly": 5.2
+    "daily": 5.9,
+    "weekly": 4.1,
+    "monthly": 5.9,
+    "yearly": 5.4
    },
    "changes": {
-    "daily": -6.348,
-    "weekly": -23.813,
-    "monthly": 14.89,
-    "yearly": 100.394
+    "daily": 5.163,
+    "weekly": -12.301,
+    "monthly": 26.401,
+    "yearly": 111.905
    },
    "weights": {
     "daily": 1.0,
@@ -308,9 +308,9 @@
    "weight": 1.0,
    "direction": 1,
    "change_type": "diff",
-   "note": "Net long 46.1% of OI, 43th percentile (3y)",
-   "value": 46.139,
-   "date": "2026-12-16",
+   "note": "Net long 45.8% of OI, 42th percentile (3y)",
+   "value": 45.807,
+   "date": "2026-12-21",
    "scores": {
     "daily": 5.1,
     "weekly": 5.1,
@@ -318,10 +318,10 @@
     "yearly": 4.6
    },
    "changes": {
-    "daily": 0.168,
-    "weekly": 0.168,
-    "monthly": 4.018,
-    "yearly": -2.773
+    "daily": -0.333,
+    "weekly": -0.333,
+    "monthly": 2.563,
+    "yearly": -2.168
    },
    "weights": {
     "daily": 1.0,
@@ -344,19 +344,19 @@
    "direction": 1,
    "change_type": "pct",
    "note": "",
-   "value": 3615.8,
-   "date": "2026-12-22",
+   "value": 3641.4,
+   "date": "2026-12-23",
    "scores": {
-    "daily": 4.2,
-    "weekly": 2.8,
-    "monthly": 6.0,
-    "yearly": 3.2
+    "daily": 6.3,
+    "weekly": 5.0,
+    "monthly": 4.9,
+    "yearly": 3.1
    },
    "changes": {
-    "daily": -0.553,
-    "weekly": -3.272,
-    "monthly": 2.856,
-    "yearly": -17.585
+    "daily": 0.945,
+    "weekly": 0.071,
+    "monthly": -0.274,
+    "yearly": -18.526
    },
    "weights": {
     "daily": 1.0,
@@ -382,10 +382,10 @@
    "value": 158.391,
    "date": "2026-12-21",
    "scores": {
-    "daily": 4.5,
-    "weekly": 4.1,
-    "monthly": 5.1,
-    "yearly": 2.5
+    "daily": 7.8,
+    "weekly": 4.7,
+    "monthly": 5.7,
+    "yearly": 2.8
    },
    "changes": {
     "daily": 13.125,
@@ -414,19 +414,19 @@
    "direction": 1,
    "change_type": "diff",
    "note": "",
-   "value": 522.961,
-   "date": "2026-12-21",
+   "value": 510.666,
+   "date": "2026-12-22",
    "scores": {
-    "daily": 6.8,
-    "weekly": 7.2,
-    "monthly": 7.8,
-    "yearly": 7.2
+    "daily": 4.9,
+    "weekly": 6.5,
+    "monthly": 6.6,
+    "yearly": 6.9
    },
    "changes": {
-    "daily": 23.523,
-    "weekly": 80.95,
-    "monthly": 153.963,
-    "yearly": 150.471
+    "daily": -1.289,
+    "weekly": 55.231,
+    "monthly": 85.427,
+    "yearly": 113.999
    },
    "weights": {
     "daily": 0.0,
@@ -484,19 +484,19 @@
    "direction": 1,
    "change_type": "level",
    "note": "",
-   "value": -12.117,
-   "date": "2026-12-22",
+   "value": -11.424,
+   "date": "2026-12-23",
    "scores": {
-    "daily": 2.2,
-    "weekly": 2.2,
-    "monthly": 2.2,
-    "yearly": 2.2
+    "daily": 2.3,
+    "weekly": 2.3,
+    "monthly": 2.3,
+    "yearly": 2.3
    },
    "changes": {
-    "daily": -12.117,
-    "weekly": -12.117,
-    "monthly": -12.117,
-    "yearly": -12.117
+    "daily": -11.424,
+    "weekly": -11.424,
+    "monthly": -11.424,
+    "yearly": -11.424
    },
    "weights": {
     "daily": 0.0,
@@ -518,13 +518,13 @@
    "weight": 1.0,
    "direction": 1,
    "change_type": "seasonal",
-   "note": "Next month from this date: avg +3.63%, up in 19 of 26 years",
-   "value": 3615.8,
-   "date": "2026-12-22",
+   "note": "Next month from this date: avg +3.73%, up in 19 of 26 years",
+   "value": 3641.4,
+   "date": "2026-12-23",
    "scores": {
-    "daily": 9.2,
-    "weekly": 8.3,
-    "monthly": 9.1,
+    "daily": 8.1,
+    "weekly": 8.0,
+    "monthly": 9.0,
     "yearly": null
    },
    "changes": {
@@ -584,10 +584,10 @@
  ],
  "ta": {
   "totals": {
-   "daily": 7.6,
-   "weekly": 3.6,
-   "monthly": 7.0,
-   "yearly": 7.4
+   "daily": 6.4,
+   "weekly": 3.3,
+   "monthly": 6.8,
+   "yearly": 7.2
   },
   "labels": {
    "daily": "Bullish",
@@ -598,11 +598,11 @@
   "regime": {
    "daily": {
     "mode": "ranging",
-    "er": 0.09
+    "er": 0.01
    },
    "weekly": {
     "mode": "trending",
-    "er": 0.23
+    "er": 0.21
    },
    "monthly": {
     "mode": "ranging",
@@ -619,14 +619,14 @@
     "name": "MA stack",
     "why": "Price vs three moving averages and how they're stacked. Trend-following.",
     "scores": {
-     "daily": 2.0,
-     "weekly": 2.0,
+     "daily": 0.0,
+     "weekly": 0.0,
      "monthly": 0.0,
      "yearly": 0.0
     },
     "values": {
-     "daily": -3.0,
-     "weekly": -3.0,
+     "daily": -5.0,
+     "weekly": -5.0,
      "monthly": -5.0,
      "yearly": -5.0
     },
@@ -642,16 +642,16 @@
     "name": "Range position (Donchian)",
     "why": "Where price sits in its recent high-low range. Near the top = breakout.",
     "scores": {
-     "daily": 0.0,
-     "weekly": 3.0,
-     "monthly": 1.4,
-     "yearly": 0.6
+     "daily": 2.5,
+     "weekly": 4.0,
+     "monthly": 1.8,
+     "yearly": 0.7
     },
     "values": {
-     "daily": 0.0,
-     "weekly": 30.08,
-     "monthly": 14.32,
-     "yearly": 5.57
+     "daily": 24.62,
+     "weekly": 39.7,
+     "monthly": 17.98,
+     "yearly": 6.99
     },
     "active": {
      "daily": false,
@@ -665,16 +665,16 @@
     "name": "MACD histogram",
     "why": "Momentum accelerating or fading.",
     "scores": {
-     "daily": 3.4,
-     "weekly": 5.3,
+     "daily": 4.0,
+     "weekly": 5.2,
      "monthly": 5.4,
      "yearly": 3.0
     },
     "values": {
-     "daily": -10.06,
-     "weekly": 2.34,
-     "monthly": 5.28,
-     "yearly": -32.94
+     "daily": -6.43,
+     "weekly": 1.61,
+     "monthly": 5.12,
+     "yearly": -32.18
     },
     "active": {
      "daily": false,
@@ -688,16 +688,16 @@
     "name": "RSI as momentum",
     "why": "High RSI read as strength (trend-following).",
     "scores": {
-     "daily": 3.3,
-     "weekly": 4.0,
-     "monthly": 4.1,
+     "daily": 4.2,
+     "weekly": 4.2,
+     "monthly": 4.2,
      "yearly": 4.3
     },
     "values": {
-     "daily": 33.19,
-     "weekly": 39.82,
-     "monthly": 40.65,
-     "yearly": 42.6
+     "daily": 41.96,
+     "weekly": 42.29,
+     "monthly": 41.76,
+     "yearly": 43.13
     },
     "active": {
      "daily": false,
@@ -711,16 +711,16 @@
     "name": "RSI as mean reversion",
     "why": "High RSI read as overbought (fade it).",
     "scores": {
-     "daily": 6.7,
-     "weekly": 6.0,
-     "monthly": 5.9,
+     "daily": 5.8,
+     "weekly": 5.8,
+     "monthly": 5.8,
      "yearly": 5.7
     },
     "values": {
-     "daily": 33.19,
-     "weekly": 39.82,
-     "monthly": 40.65,
-     "yearly": 42.6
+     "daily": 41.96,
+     "weekly": 42.29,
+     "monthly": 41.76,
+     "yearly": 43.13
     },
     "active": {
      "daily": true,
@@ -734,16 +734,16 @@
     "name": "Bollinger %B reversion",
     "why": "Stretched above the upper band = due a pullback.",
     "scores": {
-     "daily": 8.6,
-     "weekly": 7.5,
-     "monthly": 8.2,
-     "yearly": 9.1
+     "daily": 7.1,
+     "weekly": 6.9,
+     "monthly": 7.7,
+     "yearly": 8.8
     },
     "values": {
-     "daily": 14.06,
-     "weekly": 25.25,
-     "monthly": 18.38,
-     "yearly": 9.34
+     "daily": 29.16,
+     "weekly": 31.16,
+     "monthly": 22.61,
+     "yearly": 12.22
     },
     "active": {
      "daily": true,
@@ -754,9 +754,9 @@
    }
   ],
   "vol": {
-   "atr_usd": 49.2,
-   "atr_pct": 1.36,
-   "percentile_1y": 63
+   "atr_usd": 48.2,
+   "atr_pct": 1.32,
+   "percentile_1y": 60
   },
   "params": {
    "daily": {
@@ -825,8 +825,8 @@
  "combined": {
   "daily": 5.9,
   "weekly": 3.6,
-  "monthly": 6.0,
-  "yearly": 5.5
+  "monthly": 5.7,
+  "yearly": 5.4
  },
  "model": {
   "daily": {
@@ -852,34 +852,34 @@
  },
  "errors": [],
  "previous": {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "totals": {
-   "daily": 4.8,
-   "weekly": 4.4,
-   "monthly": 4.8,
-   "yearly": 3.7
+   "daily": 4.3,
+   "weekly": 3.6,
+   "monthly": 4.9,
+   "yearly": 3.6
   }
  },
  "what_changed": [
   {
-   "name": "10Y term premium",
-   "from": 3.1,
-   "to": 5.8
+   "name": "Geopolitical risk (7-day avg)",
+   "from": 4.5,
+   "to": 7.8
   },
   {
-   "name": "VIX (equity fear)",
-   "from": 2.0,
-   "to": 4.6
+   "name": "Gold in euros",
+   "from": 3.9,
+   "to": 6.7
   },
   {
-   "name": "10Y real yield (TIPS)",
-   "from": 5.9,
-   "to": 3.6
+   "name": "High-yield credit spreads",
+   "from": 2.7,
+   "to": 5.3
   },
   {
-   "name": "Seasonality",
-   "from": 7.0,
-   "to": 9.2
+   "name": "2Y Treasury yield (Fed path)",
+   "from": 3.2,
+   "to": 5.4
   }
  ]
 }
