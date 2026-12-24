@@ -1039,7 +1039,7 @@ function renderSignup() {
   if (!SIGNUP.action) return;
   document.getElementById("signupWrap").innerHTML = `<div class="card signup">
     <div><div class="signup-title">Get the gold score in your inbox every week</div>
-      <div class="meta">Free. Plus occasional Gold Desk news. Unsubscribe any time. <a href="about.html#privacy">Privacy</a></div></div>
+      <div class="meta">Free. Plus occasional Gold Read news. Unsubscribe any time. <a href="about.html#privacy">Privacy</a></div></div>
     <form action="${esc(SIGNUP.action)}" method="post" target="_blank" rel="noopener">
       <input type="email" name="${esc(SIGNUP.field)}" required autocomplete="email" placeholder="you@email.com" aria-label="Your email address">
       <button type="submit">Sign up</button>
