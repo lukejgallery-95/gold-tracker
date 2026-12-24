@@ -1,11 +1,11 @@
 """EMR Desk - daily data update for Emerald Resources (ASX: EMR).
 
-Pulls free data (Yahoo Finance, the Gold Desk site) plus the hand-updated
+Pulls free data (Yahoo Finance, The Gold Read site) plus the hand-updated
 company.json, scores fundamentals and technicals 0-10 (0 = very bearish,
 5 = neutral, 10 = very bullish) on weekly, monthly, yearly and 3-5 year
 timeframes, then writes data.json and appends to history.json.
 
-Scoring is the same as the Gold Desk: the change over each timeframe is
+Scoring is the same as The Gold Read: the change over each timeframe is
 compared with how big that change normally is (z-score vs the last ~3 years),
 score = 5 + 2 * z * direction, clipped to 0-10.
 
@@ -24,7 +24,7 @@ import requests
 from urllib.parse import quote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import model as M  # noqa: E402  (shared scoring helpers, same file as the Gold Desk)
+import model as M  # noqa: E402  (shared scoring helpers, same file as The Gold Read)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = {"User-Agent": "Mozilla/5.0 (emr-desk)"}
@@ -32,7 +32,7 @@ YEARS = int(os.environ.get("HISTORY_YEARS", "20"))
 START = (datetime.now(timezone.utc) - timedelta(days=365 * YEARS)).strftime("%Y-%m-%d")
 TIMEFRAMES = {"weekly": 5, "monthly": 21, "yearly": 252, "long": 1008}   # trading days; long = 3-5 years (~4)
 LONG = "long"
-# technical settings per timeframe (weekly/monthly/yearly match the Gold Desk)
+# technical settings per timeframe (weekly/monthly/yearly match The Gold Read)
 TA_PARAMS = {k: M.TA_PARAMS[k] for k in ("weekly", "monthly", "yearly")}
 TA_PARAMS[LONG] = {"ma": (100, 200, 400), "don": 504, "rsi": 120, "macd": (100, 200, 72), "bb": 200}
 ER_N = {"weekly": 63, "monthly": 126, "yearly": 252, LONG: 504}
@@ -46,8 +46,8 @@ GOLD_DESK_URLS = [
 FACTORS = [
     ("gold_aud", "Gold price in A$", "pct", 1, {"weekly": 2.0, "monthly": 2.0, "yearly": 2.0, LONG: 1.5},
      "Emerald sells gold in US$ and reports in A$. A higher A$ gold price feeds straight into margins and cash flow."),
-    ("gold_desk", "Gold Desk outlook", "external", 1, {"weekly": 1.5, "monthly": 1.5, "yearly": 1.5, LONG: 1.0},
-     "The Gold Desk's combined bias for gold (fundamentals + technicals) on the same timeframe. The 3-5 year view uses its yearly reading."),
+    ("gold_desk", "The Gold Read outlook", "external", 1, {"weekly": 1.5, "monthly": 1.5, "yearly": 1.5, LONG: 1.0},
+     "The Gold Read's combined bias for gold (fundamentals + technicals) on the same timeframe. The 3-5 year view uses its yearly reading."),
     ("miners", "Gold miners vs gold (GDX ÷ gold)", "pct", 1, {"weekly": 1.0, "monthly": 1.0, "yearly": 1.0, LONG: 0.5},
      "When miners beat the metal, investors are paying up for gold equities. When they lag, money is leaving the sector."),
     ("valuation", "EMR valuation vs A$ gold", "zscore", -1, {"weekly": 1.0, "monthly": 1.0, "yearly": 1.5, LONG: 2.0},
@@ -91,7 +91,7 @@ def fetch_gold_desk():
             return r.json()
         except Exception as e:
             last = e
-            print("Gold Desk fetch failed:", url, e)
+            print("The Gold Read fetch failed:", url, e)
     raise last
 
 
@@ -131,7 +131,7 @@ def live_inputs():
         out["desk"] = fetch_gold_desk()
     except Exception as e:
         out["desk"] = None
-        errors.append(f"Gold Desk: {type(e).__name__}")
+        errors.append(f"The Gold Read: {type(e).__name__}")
     return out, errors
 
 
@@ -185,7 +185,7 @@ def valuation_z(emr, gold_aud, window=756, step=5):
 
 
 def change_score_tf(s, direction, kind, h, tf):
-    """Gold Desk scoring; the 3-5 year view compares with all history (3 years of 4-year moves is too few)."""
+    """The Gold Read scoring; the 3-5 year view compares with all history (3 years of 4-year moves is too few)."""
     if tf != LONG:
         return M.change_score(s, direction, kind, h)
     ch = s.pct_change(h, fill_method=None) * 100 if kind == "pct" else s.diff(h)
@@ -378,7 +378,7 @@ def main():
             scores, changes, note, value, date = {}, {}, "", None, None
             if fid == "gold_desk":
                 if not desk:
-                    raise RuntimeError("no Gold Desk data")
+                    raise RuntimeError("no data from The Gold Read")
                 src = desk.get("combined") or desk.get("totals") or {}
                 for tf in TIMEFRAMES:
                     dtf = "yearly" if tf == LONG else tf
@@ -388,7 +388,7 @@ def main():
                     scores[tf] = r1(v)
                 g = desk.get("gold") or {}
                 value, date = g.get("price"), (desk.get("updated") or "")[:10]
-                note = f"Gold Desk updated {desk.get('updated', '?')}"
+                note = f"The Gold Read updated {desk.get('updated', '?')}"
             elif fid == "company":
                 if not card or card["score"] is None:
                     raise RuntimeError("no company data")
@@ -438,7 +438,7 @@ def main():
         w = {f: v for f, v in w.items() if v > 0}
         fa_mkt_hist[tf] = M.weighted_total(hist_scores[tf], w) if w else pd.Series(np.nan, index=idx)
 
-    # ---- technicals on EMR's own chart (Gold Desk regime switch) + relative strength
+    # ---- technicals on EMR's own chart (The Gold Read regime switch) + relative strength
     ta_out, ta_hist = None, {}
     try:
         inds = {k: {"id": k, "name": n, "why": w, "scores": {}, "values": {}, "active": {}}
