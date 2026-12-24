@@ -24,6 +24,9 @@ PERIODS = [("2000-11", "2000-01-01", "2012-01-01"), ("2012-21", "2012-01-01", "2
            ("2022-26", "2022-01-01", "2100-01-01")]
 HOLDS = [1, 3, 5]
 MIN_TRADES = 25
+# The rule the site follows. Fixed on purpose, so it can't swap to another rule when the ranking shifts slightly.
+# It keeps first place while it still beats the baseline in all three periods; otherwise the ranking decides.
+SITE_RULE = ("above 200MA & 50>200", "RSI(5) < 30", "bounce")
 
 
 def load_ohlc():
@@ -160,6 +163,7 @@ def main():
                 results.append(row)
 
     robust = sorted([r for r in results if r["robust"]], key=lambda r: -r["min_edge_pct"])
+    robust.sort(key=lambda r: (r["filter"], r["trigger"], r["exit"].split()[0]) != SITE_RULE)   # stable: only moves SITE_RULE up
     print(f"\n{len(robust)} of {len(results)} setups beat the baseline in all three periods\n")
     for r in robust[:15]:
         a = r["all"]
