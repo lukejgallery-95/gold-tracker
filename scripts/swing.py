@@ -24,6 +24,9 @@ PERIODS = [("2000-11", "2000-01-01", "2012-01-01"), ("2012-21", "2012-01-01", "2
            ("2022-26", "2022-01-01", "2100-01-01")]
 HOLDS = [1, 3, 5]
 MIN_TRADES = 25
+# The rule the site follows. Fixed on purpose, so it can't swap to another rule when the ranking shifts slightly.
+# It keeps first place while it still beats the baseline in all three periods; otherwise the ranking decides.
+SITE_RULE = ("above 200MA & 50>200", "RSI(5) < 30", "bounce")
 
 
 def load_ohlc():
@@ -64,13 +67,14 @@ def signals(df):
     return filters, triggers, info
 
 
-def trades(df, sig, hold):
-    """Non-overlapping trades. hold = int days, or 'bounce' (exit on close > 5d SMA, max 10)."""
+def trades(df, sig, hold, tail=2):
+    """Non-overlapping trades. hold = int days, or 'bounce' (exit on close > 5d SMA, max 10).
+    tail=1 also picks up a trade bought at the latest day's open. open = not sold yet (marked at the last close)."""
     o, c, l = df.o.values, df.c.values, df.l.values
     sma5 = df.c.rolling(5).mean().values
     s = sig.values
     out, i, n = [], 0, len(df)
-    while i < n - 2:
+    while i < n - tail:
         if not s[i]:
             i += 1
             continue
@@ -80,13 +84,15 @@ def trades(df, sig, hold):
             x = e
             while x < min(n - 1, e + 9) and not c[x] > sma5[x]:
                 x += 1
+            is_open = x < e + 9 and not c[x] > sma5[x]
         else:
             x = min(n - 1, e + hold - 1)
+            is_open = x < e + hold - 1
         ret = c[x] / entry - 1 - COST
         mae = l[e:x + 1].min() / entry - 1
-        out.append((df.index[i], ret, mae, x - e + 1))
+        out.append((df.index[i], ret, mae, x - e + 1, df.index[e], entry, df.index[x], c[x], is_open))
         i = x + 1
-    return pd.DataFrame(out, columns=["date", "ret", "mae", "days"]).set_index("date")
+    return pd.DataFrame(out, columns=["date", "ret", "mae", "days", "buy_date", "buy", "sell_date", "sell", "open"]).set_index("date")
 
 
 def stats(t):
@@ -103,10 +109,29 @@ def stats(t):
             "worst_mae_pct": round(float(t.mae.min() * 100), 2)}
 
 
+def last_trades(df, sig, hold, count=10):
+    """The most recent trades of one rule, newest first, for the table on the Backtests tab."""
+    day = lambda d: d.strftime("%Y-%m-%d")
+    t = trades(df, sig, hold, tail=1).tail(count).iloc[::-1]
+    return [{"signal": day(i), "buy_date": day(r.buy_date), "buy": round(float(r.buy), 1),
+             "sell_date": None if r.open else day(r.sell_date), "sell": round(float(r.sell), 1),
+             "days": int(r.days), "ret_pct": round(float(r.ret * 100), 2), "open": bool(r.open)}
+            for i, r in t.iterrows()]
+
+
 def baseline(df, filt, hold):
-    """Average N-day return from entering at the next open on ANY day the filter is on."""
-    h = 3 if hold == "bounce" else hold
-    r = df.c.shift(-h) / df.o.shift(-1) - 1 - COST
+    """Return from entering at the next open on ANY day the filter is on, sold the same way as the rule."""
+    if hold == "bounce":
+        o, c, n = df.o.values, df.c.values, len(df)
+        up = c > df.c.rolling(5).mean().values
+        r = pd.Series(np.nan, index=df.index)
+        for i in np.flatnonzero(filt.values):
+            for x in range(i + 1, min(n, i + 11)):
+                if up[x] or x == i + 10:           # first close above the 5-day average, or day 10
+                    r.iloc[i] = c[x] / o[i + 1] - 1 - COST
+                    break
+        return r[filt]
+    r = df.c.shift(-hold) / df.o.shift(-1) - 1 - COST
     return r[filt]
 
 
@@ -138,6 +163,7 @@ def main():
                 results.append(row)
 
     robust = sorted([r for r in results if r["robust"]], key=lambda r: -r["min_edge_pct"])
+    robust.sort(key=lambda r: (r["filter"], r["trigger"], r["exit"].split()[0]) != SITE_RULE)   # stable: only moves SITE_RULE up
     print(f"\n{len(robust)} of {len(results)} setups beat the baseline in all three periods\n")
     for r in robust[:15]:
         a = r["all"]
@@ -148,6 +174,13 @@ def main():
         for r in sorted(results, key=lambda r: -r["min_edge_pct"])[:8]:
             print("near miss:", r["filter"], "|", r["trigger"], "|", r["exit"], {k: v["edge_pct"] for k, v in r["periods"].items()})
 
+    # the best rule's latest trades (same rule the site shows, robust[0])
+    recent = []
+    if robust:
+        b = robust[0]
+        hold = "bounce" if b["exit"].startswith("bounce") else int(b["exit"].split()[0])
+        recent = last_trades(df, (filters[b["filter"]] & triggers[b["trigger"]]).fillna(False), hold)
+
     # today's status for the site
     last = df.index[-1]
     today = {"date": last.strftime("%Y-%m-%d"), "close": round(float(df.c.iloc[-1]), 2),
@@ -156,7 +189,7 @@ def main():
              "filters": {k: bool(v.iloc[-1]) for k, v in filters.items()},
              "triggers": {k: bool(v.iloc[-1]) for k, v in triggers.items()}}
     out = {"generated": pd.Timestamp.now("UTC").strftime("%Y-%m-%d"), "cost_pct": COST * 100, "robust_count": len(robust),
-           "robust": robust[:10], "all_tested": len(results), "today": today, "results": results}
+           "robust": robust[:10], "all_tested": len(results), "today": today, "last_trades": recent, "results": results}
     with open(os.path.join(U.ROOT, "swing_backtest.json"), "w") as fh:
         json.dump(out, fh, indent=1)
     print("\ntoday:", json.dumps(today))

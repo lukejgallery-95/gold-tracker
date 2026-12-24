@@ -131,6 +131,9 @@
   details.bt-details { margin-top: 12px; }
   details.bt-details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 
+  .lt td, .lt .meta { white-space: nowrap; }
+  .lt-day { font-size: 13px; line-height: 22px; }
+
   /* ---------- dials ---------- */
   .sc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .sc { padding: 8px 6px; text-align: center; }
@@ -985,11 +988,34 @@ async function loadSwing() {
     </div>`;
   document.getElementById("swingWrap").innerHTML = `<h2>Swing rule: buy the dip in an uptrend</h2>
     <div class="card">
-      <div style="font-size:14px">Best tested rule: <b>${esc(best.filter)}</b> + <b>${esc(best.trigger)}</b> → buy next open, sell on the first close above the 5-day average (max 10 days).</div>
+      <div style="font-size:14px">The rule: <b>${esc(best.filter)}</b> + <b>${esc(best.trigger)}</b> → buy next open, sell on the first close above the 5-day average (max 10 days).</div>
       <div class="meta" style="margin-top:4px">Since 2000: ${a.trades} trades · ${a.win_pct}% win · avg ${a.avg_pct.toFixed(2)}% per trade · profit factor ${a.profit_factor} · avg ${a.avg_days} days · typical drawdown during trade ${a.avg_mae_pct}% (worst ${a.worst_mae_pct}%). Includes ${b.cost_pct.toFixed(2)}% costs.</div>
       <table style="margin-top:6px"><thead><tr><th>Period</th><th class="s">Trades</th><th class="s">Win</th><th class="s">Avg</th><th class="s">Any day</th></tr></thead><tbody>${per}</tbody></table>
-      <div class="meta" style="margin-top:8px">"Any day" = buying on any day the trend filter was on, held the same way. The rule beat it in all three periods. ${b.robust_count ?? b.robust.length} of ${b.all_tested} rule variants did; about 1 would by luck. Other robust variants:</div>
+      <div class="meta" style="margin-top:8px">"Any day" = buying on any day the trend filter was on, sold the same way. The rule beat it in all three periods. ${b.robust_count ?? b.robust.length} of ${b.all_tested} rule variants did; about 1 would by luck. Other robust variants:</div>
       <ul class="meta" style="margin:4px 0 0;padding-left:18px">${others}</ul>
+    </div>${lastTradesHTML(b)}`;
+}
+// the rule's most recent trades, saved by scripts/swing.py (nothing shown until the data has them)
+function lastTradesHTML(b) {
+  const ts = b.last_trades || [];
+  if (!ts.length) return "";
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const day = d => { const [y, m, dd] = d.split("-"); return `${+dd} ${MON[m - 1]} ${y.slice(2)}`; };
+  const usd = v => "$" + Math.round(v).toLocaleString("en-US");
+  const pct = v => `${v > 0 ? "+" : ""}${v.toFixed(2)}%`;
+  const days = n => `${n} day${n === 1 ? "" : "s"}`;
+  const rows = ts.map(t => `<tr><td class="lt-day">${day(t.signal)}</td>
+      <td>${usd(t.buy)}<div class="meta">${day(t.buy_date)}</div></td>
+      <td>${t.open ? `<span style="color:var(--gold);font-weight:600">Open</span><div class="meta">not sold yet</div>`
+        : `${usd(t.sell)}<div class="meta">${day(t.sell_date)}</div>`}</td>
+      <td style="text-align:right;font-weight:700;color:${t.ret_pct > 0 ? "var(--bull)" : "var(--bear)"}">${pct(t.ret_pct)}<div class="meta" style="font-weight:400">${days(t.days)}</div></td></tr>`).join("");
+  const closed = ts.filter(t => !t.open), wins = closed.filter(t => t.ret_pct > 0).length;
+  const avg = closed.reduce((s, t) => s + t.ret_pct, 0) / (closed.length || 1);
+  return `<h2>Last ${ts.length} trades <span class="muted">(this rule, newest first)</span></h2>
+    <div class="card">
+      ${closed.length ? `<div style="font-size:14px"><b>${wins} of ${closed.length}</b> closed trades won · average <b>${pct(avg)}</b></div>` : ""}
+      <table class="lt" style="margin-top:6px"><thead><tr><th>Signal</th><th>Buy</th><th>Sell</th><th style="text-align:right">Result</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="meta" style="margin-top:8px">What the rule would have done on gold futures (Yahoo daily prices), not real trades. Signal at the close, buy at the next open, sell at the close. Results are after ${b.cost_pct.toFixed(2)}% costs. ${ts.length} trades is a small sample, so the figures since 2000 are the better guide.</div>
     </div>`;
 }
 // ---------------------------------------------------------------- light / dark
