@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gold Desk</title>
-<meta name="description" content="Daily gold bias from fundamentals and technicals, across four timeframes.">
+<title>The Gold Read: gold scored out of 10, every trading day</title>
+<meta name="description" content="Is gold bullish or bearish? A free 0 to 10 score from fundamentals and technicals, across four timeframes.">
 <meta name="theme-color" content="#0f1115">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Gold Desk">
-<meta property="og:title" content="Gold Desk: daily gold bias">
+<meta property="og:site_name" content="The Gold Read">
+<meta property="og:title" content="The Gold Read: gold scored out of 10, every trading day">
 <meta property="og:description" content="Fundamentals, technicals and the drivers behind them, scored bullish to bearish on daily, weekly, monthly and yearly timeframes.">
 <meta property="og:url" content="https://lukejgallery-95.github.io/gold-tracker/">
 <meta property="og:image" content="https://lukejgallery-95.github.io/gold-tracker/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Gold Desk: daily gold bias">
+<meta name="twitter:title" content="The Gold Read: gold scored out of 10, every trading day">
 <meta name="twitter:description" content="Fundamentals, technicals and the drivers behind them, scored bullish to bearish.">
 <meta name="twitter:image" content="https://lukejgallery-95.github.io/gold-tracker/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 9 L24 9 L30 24 L2 24 Z' fill='%23d4a94a'/%3E%3Cpath d='M8 9 L24 9 L22 13 L10 13 Z' fill='%23f6dc8c'/%3E%3C/svg%3E">
@@ -50,6 +50,7 @@
   header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h1 { font-family: "Fraunces", Georgia, serif; font-size: 24px; margin: 0; letter-spacing: -.2px; font-weight: 600;
     display: flex; align-items: center; gap: 10px; }
+  h1 > span { white-space: nowrap; }
   .logo { width: 30px; height: 30px; flex: 0 0 auto; }
   h2, .sc-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--muted);
     margin: 32px 0 10px; font-weight: 600; }
@@ -63,7 +64,7 @@
 
   /* ---------- header & price ---------- */
   .hdr-right { display: flex; align-items: center; gap: 10px; }
-  #themeBtn { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px;
+  #themeBtn { flex: 0 0 auto; background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px;
     width: 34px; height: 34px; font-size: 16px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
   .hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "price read spark";
     align-items: center; gap: 28px; margin-top: 14px; }
@@ -211,6 +212,8 @@
   /* ---------- phones ---------- */
   @media (max-width: 600px) {
     main { padding: 18px 14px 48px; }
+    h1 { font-size: 21px; gap: 8px; } .logo { width: 26px; height: 26px; }
+    #updated { font-size: 11.5px; line-height: 1.35; text-align: right; }
     .waves { display: none; }
     .card { padding: 10px 8px; }
     td.s, th.s { width: 42px; padding: 11px 1px; } .pill { min-width: 36px; font-size: 12.5px; }
@@ -250,7 +253,7 @@
     </g>
   </svg>
   <header>
-    <h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc8c"/><stop offset=".55" stop-color="#d4a94a"/><stop offset="1" stop-color="#9c7226"/></linearGradient></defs><path d="M8 11 L24 11 L29 23 L3 23 Z" fill="url(#lg)"/><path d="M8 11 L24 11 L22 14 L10 14 Z" fill="#fff" opacity=".28"/><path d="M3 23 L29 23 L28 25 L4 25 Z" fill="#7a5a1e" opacity=".6"/></svg><span><span style="color:var(--gold)">Gold</span> Desk</span></h1>
+    <h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc8c"/><stop offset=".55" stop-color="#d4a94a"/><stop offset="1" stop-color="#9c7226"/></linearGradient></defs><path d="M8 11 L24 11 L29 23 L3 23 Z" fill="url(#lg)"/><path d="M8 11 L24 11 L22 14 L10 14 Z" fill="#fff" opacity=".28"/><path d="M3 23 L29 23 L28 25 L4 25 Z" fill="#7a5a1e" opacity=".6"/></svg><span>The <span style="color:var(--gold)">Gold</span> Read</span></h1>
     <div class="hdr-right">
       <div class="muted" id="updated">Loading…</div>
       <button id="themeBtn" aria-label="Switch light/dark" title="Switch light/dark"></button>

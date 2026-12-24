@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
 <style>
-  /* ---------- theme (same palette as the Gold Desk, plus an emerald brand colour) ---------- */
+  /* ---------- theme (same palette as The Gold Read, plus an emerald brand colour) ---------- */
   :root {
     --bg: #0f1115; --panel: #171a21; --line: #262b35; --text: #e7e9ee; --muted: #8b93a3;
     --gold: #d4a94a; --emerald: #3cc79a; --bull: #2fb36d; --bear: #e0564f; --neutral: #9aa3b2;
@@ -209,7 +209,7 @@
       <div class="sub">Emerald Resources (ASX: EMR) · <span id="updated">Loading…</span></div>
     </div>
     <div class="hdr-right">
-      <a class="desk" href="https://lukejgallery-95.github.io/gold-tracker/">Gold Desk ↗</a>
+      <a class="desk" href="https://lukejgallery-95.github.io/gold-tracker/">The Gold Read ↗</a>
       <button id="themeBtn" aria-label="Switch light/dark" title="Switch light/dark"></button>
     </div>
   </header>
@@ -260,8 +260,8 @@
   <footer>
     <details>
       <summary>How the scores work</summary>
-      <p><b>Fundamentals</b> blend the things that move a gold miner's share price: the gold price in Australian dollars, the Gold Desk's read on gold itself, whether gold miners are beating or lagging the metal, EMR's valuation against A$ gold, money flow into EMR, the ASX 200, and a company scorecard built from Emerald's quarterly reports. Each market factor is scored by how big its move over the timeframe is compared with its normal moves over the last three years (5 = neutral, each standard deviation moves it 2 points). The 3–5 year view looks at ~4-year moves against all available history, and puts most weight on valuation and the company scorecard (results plus the growth pipeline).</p>
-      <p><b>Technicals</b> use the same regime-switching set as the Gold Desk, run on EMR's own chart: trend indicators (MA stack, range breakout, MACD, RSI momentum) when EMR is trending more than usual, mean-reversion indicators (RSI, Bollinger %B) when it's choppy, plus relative strength against the GDX miners ETF (20%). The <b>overall</b> score is the average of the two.</p>
+      <p><b>Fundamentals</b> blend the things that move a gold miner's share price: the gold price in Australian dollars, The Gold Read's score for gold itself, whether gold miners are beating or lagging the metal, EMR's valuation against A$ gold, money flow into EMR, the ASX 200, and a company scorecard built from Emerald's quarterly reports. Each market factor is scored by how big its move over the timeframe is compared with its normal moves over the last three years (5 = neutral, each standard deviation moves it 2 points). The 3–5 year view looks at ~4-year moves against all available history, and puts most weight on valuation and the company scorecard (results plus the growth pipeline).</p>
+      <p><b>Technicals</b> use the same regime-switching set as The Gold Read, run on EMR's own chart: trend indicators (MA stack, range breakout, MACD, RSI momentum) when EMR is trending more than usual, mean-reversion indicators (RSI, Bollinger %B) when it's choppy, plus relative strength against the GDX miners ETF (20%). The <b>overall</b> score is the average of the two.</p>
       <p>US-traded inputs (gold, GDX, AUD/USD) close after the ASX, so each EMR close is compared with the previous US session to avoid using information the market didn't have yet. Data updates every weekday after the ASX close. Company figures come from Emerald's ASX quarterly reports and are updated by hand in <code>company.json</code>.</p>
       <p>This is a research tool, not financial advice.</p>
     </details>
@@ -492,7 +492,7 @@ function renderFund() {
   document.getElementById("faRows").innerHTML = rows + tot;
   document.querySelectorAll("#faRows tr.x").forEach(r => r.onclick = () => r.classList.toggle("open"));
   const gd = D.gold_desk;
-  document.getElementById("faNote").innerHTML = (gd ? `Gold Desk reading taken from its ${esc(gd.updated)} update. ` : "") +
+  document.getElementById("faNote").innerHTML = (gd ? `The Gold Read score taken from its ${esc(gd.updated)} update. ` : "") +
     `Weighted average; weights shown when you tap a row. The company scorecard counts more on longer timeframes because results and the expansion drive the multi-year trend. The 3–5 year view leans on valuation and the company scorecard, and leaves out money flow and the ASX 200 (short-term inputs).`;
   const ch = D.what_changed || [];
   document.getElementById("changedWrap").innerHTML = ch.length ? `<h2>What moved the weekly score <span class="muted">(since ${esc(D.previous.date)})</span></h2>
@@ -560,7 +560,7 @@ function renderChart() {
     <path d="${path(ta, sy)}" stroke="var(--text)" stroke-width="1.4" fill="none" opacity=".75"/>
   </svg>`;
   document.getElementById("chartLegend").innerHTML = `<span style="color:var(--emerald)">━</span> EMR (A$) &nbsp; <span style="color:var(--text)">━</span> Technical score &nbsp; <span style="color:var(--gold)">━</span> Fundamental score, market factors only*
-    <div style="margin-top:4px">*The Gold Desk reading and the company scorecard have no long history, so this line leaves them out. Today it reads ${D.fa.market_now[tf] == null ? "–" : D.fa.market_now[tf].toFixed(1)} vs ${D.fa.totals[tf] == null ? "–" : D.fa.totals[tf].toFixed(1)} with them included.</div>`;
+    <div style="margin-top:4px">*The Gold Read score and the company scorecard have no long history, so this line leaves them out. Today it reads ${D.fa.market_now[tf] == null ? "–" : D.fa.market_now[tf].toFixed(1)} vs ${D.fa.totals[tf] == null ? "–" : D.fa.totals[tf].toFixed(1)} with them included.</div>`;
 }
 
 // ---------------------------------------------------------------- company tab
@@ -627,7 +627,7 @@ function renderBacktest() {
       ${verdict ? `<p style="margin-top:0">${verdict}</p>` : ""}
       ${BT_TF === "long" ? `<p><b>3–5 year view:</b> only readings from ${esc(s.from.slice(0, 4))} to ${esc(s.to.slice(0, 4))} have four years of results after them, and every one of those windows overlaps EMR's run from developer to producer. Treat it as a rough check, not proof.</p>` : ""}
       <p>Nothing here was fitted to the past: the weights and rules are fixed, so this is an honest check rather than a tuned result. Two caveats: the windows overlap (a monthly reading taken every day counts the same month many times), and EMR only became a producer in mid-2021, so earlier years are a developer story.</p>
-      <p style="margin-bottom:0">*Fundamentals here use the market factors only. The Gold Desk reading and the company scorecard don't have enough history to test.</p>
+      <p style="margin-bottom:0">*Fundamentals here use the market factors only. The Gold Read score and the company scorecard don't have enough history to test.</p>
     </div>`;
   document.querySelectorAll("#btTabs button").forEach(b => b.onclick = () => { BT_TF = b.dataset.k; renderBacktest(); });
 }
