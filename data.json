@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24 20:24 UTC",
+ "updated": "2026-12-24 23:03 UTC",
  "mock": false,
  "gold": {
   "price": 3646.7,
@@ -9,7 +9,7 @@
   "spot_close": 3636.99
  },
  "totals": {
-  "daily": 5.5,
+  "daily": 5.6,
   "weekly": 3.8,
   "monthly": 4.7,
   "yearly": 3.6
@@ -135,7 +135,7 @@
    "change_type": "diff",
    "note": "",
    "value": 2.17,
-   "date": "2026-12-23",
+   "date": "2026-12-24",
    "scores": {
     "daily": 5.9,
     "weekly": 8.4,
@@ -143,10 +143,10 @@
     "yearly": 2.9
    },
    "changes": {
-    "daily": 0.01,
-    "weekly": 0.08,
-    "monthly": 0.04,
-    "yearly": -0.07
+    "daily": 0.0,
+    "weekly": 0.04,
+    "monthly": 0.05,
+    "yearly": -0.06
    },
    "weights": {
     "daily": 1.0,
@@ -239,19 +239,19 @@
    "direction": 1,
    "change_type": "pct",
    "note": "",
-   "value": 3405.653,
+   "value": 3408.206,
    "date": "2026-12-24",
    "scores": {
-    "daily": 6.1,
+    "daily": 6.2,
     "weekly": 3.2,
-    "monthly": 6.6,
+    "monthly": 6.7,
     "yearly": 3.4
    },
    "changes": {
-    "daily": 0.731,
-    "weekly": -2.683,
-    "monthly": 4.296,
-    "yearly": -5.879
+    "daily": 0.807,
+    "weekly": -2.61,
+    "monthly": 4.374,
+    "yearly": -5.809
    },
    "weights": {
     "daily": 0.75,
@@ -274,7 +274,7 @@
    "direction": 1,
    "change_type": "diff",
    "note": "",
-   "value": 948.724,
+   "value": 948.79,
    "date": "2026-12-24",
    "scores": {
     "daily": 5.5,
@@ -283,10 +283,10 @@
     "yearly": 5.2
    },
    "changes": {
-    "daily": 2.867,
-    "weekly": -15.3,
-    "monthly": 20.13,
-    "yearly": 81.032
+    "daily": 2.933,
+    "weekly": -15.234,
+    "monthly": 20.196,
+    "yearly": 81.098
    },
    "weights": {
     "daily": 1.0,
@@ -823,7 +823,7 @@
  },
  "sentiment": null,
  "combined": {
-  "daily": 5.7,
+  "daily": 5.8,
   "weekly": 3.3,
   "monthly": 5.7,
   "yearly": 5.4
