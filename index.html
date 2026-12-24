@@ -149,7 +149,7 @@
   .signup button { background: #d4a94a; color: #1a1407; border: 0; border-radius: 9px; padding: 10px 16px;
     font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
   .signup input:focus-visible, .signup button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  @media (max-width: 600px) { .signup { grid-template-columns: 1fr; gap: 10px; padding: 14px 12px; } }
+  @media (max-width: 600px) { .card.signup { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 12px; } }
 
   /* ---------- drivers grid ---------- */
   .heat-tall table { border-collapse: separate; border-spacing: 3px; width: 100%; }
