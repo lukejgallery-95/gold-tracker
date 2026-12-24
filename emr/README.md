@@ -1,6 +1,6 @@
 # EMR Desk
 
-Daily bias dashboard for Emerald Resources (ASX: EMR), built the same way as the Gold Desk. Scores fundamentals and technicals from 0 (bearish) to 10 (bullish) on daily, weekly, monthly and yearly timeframes, plus an overall score. Updates itself every weekday at 07:40 UTC (after the ASX close) via GitHub Actions and is hosted free on GitHub Pages.
+Daily bias dashboard for Emerald Resources (ASX: EMR), built the same way as The Gold Read. Scores fundamentals and technicals from 0 (bearish) to 10 (bullish) on daily, weekly, monthly and yearly timeframes, plus an overall score. Updates itself every weekday at 07:40 UTC (after the ASX close) via GitHub Actions and is hosted free on GitHub Pages.
 
 ## Where it lives
 This folder sits inside the gold-tracker repo, so GitHub Pages serves it at
@@ -15,7 +15,7 @@ Weekly, monthly, yearly and 3-5 year (scored on ~4-year moves, 1008 trading days
 | Factor | Bullish when | Weight (week · month · year · 3-5y) |
 |---|---|---|
 | Gold price in A$ (gold ÷ AUD/USD) | rising | 2 · 2 · 2 · 1.5 |
-| Gold Desk outlook (its combined score; 3-5y uses its yearly) | high | 1.5 · 1.5 · 1.5 · 1 |
+| The Gold Read outlook (its combined score; 3-5y uses its yearly) | high | 1.5 · 1.5 · 1.5 · 1 |
 | Gold miners vs gold (GDX ÷ gold) | rising | 1 · 1 · 1 · 0.5 |
 | EMR valuation vs A$ gold (3-year fit) | cheap | 1 · 1 · 1.5 · 2 |
 | EMR money flow (on-balance volume) | rising | 1 · 1 · 1 · 0 |
@@ -23,7 +23,7 @@ Weekly, monthly, yearly and 3-5 year (scored on ~4-year moves, 1008 trading days
 | Company scorecard incl. growth pipeline (company.json) | strong | 1 · 1.5 · 2 · 3 |
 
 ## Technicals
-Same regime-switching set as the Gold Desk (`scripts/model.py` is the same file), run on EMR's own chart, plus relative strength vs GDX in A$ (20% of the technical total).
+Same regime-switching set as The Gold Read (`scripts/model.py` is the same file), run on EMR's own chart, plus relative strength vs GDX in A$ (20% of the technical total).
 
 ## Updating company.json each quarter
 Emerald reports quarterly in late January, April, July and October. After each report, add a line at the end of `quarters`:

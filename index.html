@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gold Desk</title>
-<meta name="description" content="Daily gold bias from fundamentals and technicals, across four timeframes.">
+<title>The Gold Read: gold scored out of 10, every trading day</title>
+<meta name="description" content="Is gold bullish or bearish? A free 0 to 10 score from fundamentals and technicals, across four timeframes.">
 <meta name="theme-color" content="#0f1115">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Gold Desk">
-<meta property="og:title" content="Gold Desk: daily gold bias">
+<meta property="og:site_name" content="The Gold Read">
+<meta property="og:title" content="The Gold Read: gold scored out of 10, every trading day">
 <meta property="og:description" content="Fundamentals, technicals and the drivers behind them, scored bullish to bearish on daily, weekly, monthly and yearly timeframes.">
 <meta property="og:url" content="https://lukejgallery-95.github.io/gold-tracker/">
 <meta property="og:image" content="https://lukejgallery-95.github.io/gold-tracker/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Gold Desk: daily gold bias">
+<meta name="twitter:title" content="The Gold Read: gold scored out of 10, every trading day">
 <meta name="twitter:description" content="Fundamentals, technicals and the drivers behind them, scored bullish to bearish.">
 <meta name="twitter:image" content="https://lukejgallery-95.github.io/gold-tracker/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 9 L24 9 L30 24 L2 24 Z' fill='%23d4a94a'/%3E%3Cpath d='M8 9 L24 9 L22 13 L10 13 Z' fill='%23f6dc8c'/%3E%3C/svg%3E">
@@ -50,6 +50,7 @@
   header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h1 { font-family: "Fraunces", Georgia, serif; font-size: 24px; margin: 0; letter-spacing: -.2px; font-weight: 600;
     display: flex; align-items: center; gap: 10px; }
+  h1 > span { white-space: nowrap; }
   .logo { width: 30px; height: 30px; flex: 0 0 auto; }
   h2, .sc-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--muted);
     margin: 32px 0 10px; font-weight: 600; }
@@ -142,6 +143,18 @@
   .sc svg { width: 70% !important; }
   .sc-num { font-size: 18px; font-weight: 700; margin-top: -2px; }
 
+  /* ---------- weekly email signup ---------- */
+  .signup { margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 6px 24px; align-items: center; }
+  .signup-title { font-weight: 600; font-size: 15.5px; line-height: 1.35; }
+  .signup form { display: flex; gap: 8px; margin: 0; }
+  .signup input { flex: 1; min-width: 0; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+    border-radius: 9px; padding: 10px 12px; font: inherit; font-size: 16px; }
+  .signup input::placeholder { color: var(--muted); }
+  .signup button { background: #d4a94a; color: #1a1407; border: 0; border-radius: 9px; padding: 10px 16px;
+    font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .signup input:focus-visible, .signup button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (max-width: 600px) { .card.signup { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 12px; } }
+
   /* ---------- drivers grid ---------- */
   .heat-tall table { border-collapse: separate; border-spacing: 3px; width: 100%; }
   .heat-tall th, .heat-tall td { border: 0; padding: 6px 2px; text-align: center; vertical-align: middle; }
@@ -211,6 +224,8 @@
   /* ---------- phones ---------- */
   @media (max-width: 600px) {
     main { padding: 18px 14px 48px; }
+    h1 { font-size: 21px; gap: 8px; } .logo { width: 26px; height: 26px; }
+    #updated { font-size: 11.5px; line-height: 1.35; text-align: right; }
     .waves { display: none; }
     .card { padding: 10px 8px; }
     td.s, th.s { width: 42px; padding: 11px 1px; } .pill { min-width: 36px; font-size: 12.5px; }
@@ -250,7 +265,7 @@
     </g>
   </svg>
   <header>
-    <h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc8c"/><stop offset=".55" stop-color="#d4a94a"/><stop offset="1" stop-color="#9c7226"/></linearGradient></defs><path d="M8 11 L24 11 L29 23 L3 23 Z" fill="url(#lg)"/><path d="M8 11 L24 11 L22 14 L10 14 Z" fill="#fff" opacity=".28"/><path d="M3 23 L29 23 L28 25 L4 25 Z" fill="#7a5a1e" opacity=".6"/></svg><span><span style="color:var(--gold)">Gold</span> Desk</span></h1>
+    <h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc8c"/><stop offset=".55" stop-color="#d4a94a"/><stop offset="1" stop-color="#9c7226"/></linearGradient></defs><path d="M8 11 L24 11 L29 23 L3 23 Z" fill="url(#lg)"/><path d="M8 11 L24 11 L22 14 L10 14 Z" fill="#fff" opacity=".28"/><path d="M3 23 L29 23 L28 25 L4 25 Z" fill="#7a5a1e" opacity=".6"/></svg><span>The <span style="color:var(--gold)">Gold</span> Read</span></h1>
     <div class="hdr-right">
       <div class="muted" id="updated">Loading…</div>
       <button id="themeBtn" aria-label="Switch light/dark" title="Switch light/dark"></button>
@@ -268,6 +283,7 @@
 
   <section data-tab="overview">
     <div id="scoreCard"></div>
+    <div id="signupWrap"></div>
     <div id="intraWrap"></div>
     <div id="heatWrap"></div>
     <div id="swingStatus"></div>
@@ -1018,6 +1034,22 @@ function lastTradesHTML(b) {
       <div class="meta" style="margin-top:8px">What the rule would have done on gold futures (Yahoo daily prices), not real trades. Signal at the close, buy at the next open, sell at the close. Results are after ${b.cost_pct.toFixed(2)}% costs. ${ts.length} trades is a small sample, so the figures since 2000 are the better guide.</div>
     </div>`;
 }
+// ---------------------------------------------------------------- weekly email signup
+// A plain form that posts straight to the newsletter service: no scripts or cookies from them on this site.
+// Kit: put the form's number in the address below. The box stays hidden while action is empty.
+const SIGNUP = {action: "", field: "email_address"};   // e.g. "https://app.kit.com/forms/1234567/subscriptions"
+function renderSignup() {
+  if (!SIGNUP.action) return;
+  document.getElementById("signupWrap").innerHTML = `<div class="card signup">
+    <div><div class="signup-title">Get the gold score in your inbox every week</div>
+      <div class="meta">Free. Plus occasional Gold Read news. Unsubscribe any time. <a href="about.html#privacy">Privacy</a></div></div>
+    <form action="${esc(SIGNUP.action)}" method="post" target="_blank" rel="noopener">
+      <input type="email" name="${esc(SIGNUP.field)}" required autocomplete="email" placeholder="you@email.com" aria-label="Your email address">
+      <button type="submit">Sign up</button>
+    </form></div>`;
+}
+renderSignup();
+
 // ---------------------------------------------------------------- light / dark
 function paintThemeBtn() {
   document.getElementById("themeBtn").textContent = document.documentElement.dataset.theme === "light" ? "☾" : "☀";
