@@ -1016,7 +1016,7 @@ function lastTradesHTML(b) {
     <div class="card">
       ${closed.length ? `<div style="font-size:14px"><b>${wins} of ${closed.length}</b> closed trades won · average <b>${pct(avg)}</b></div>` : ""}
       <table style="margin-top:6px"><thead><tr><th>Signal</th><th>Buy</th><th>Sell</th><th style="text-align:right">Result</th></tr></thead><tbody>${rows}</tbody></table>
-      <div class="meta" style="margin-top:8px">What the rule would have done on gold futures (Yahoo daily prices), not real trades. Signal at the close, buy at the next open, sell at the close. Results are after ${b.cost_pct.toFixed(2)}% costs.</div>
+      <div class="meta" style="margin-top:8px">What the rule would have done on gold futures (Yahoo daily prices), not real trades. Signal at the close, buy at the next open, sell at the close. Results are after ${b.cost_pct.toFixed(2)}% costs. ${ts.length} trades is a small sample, so the figures since 2000 are the better guide.</div>
     </div>`;
 }
 // ---------------------------------------------------------------- light / dark
