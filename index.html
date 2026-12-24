@@ -139,6 +139,18 @@
   .sc svg { width: 70% !important; }
   .sc-num { font-size: 18px; font-weight: 700; margin-top: -2px; }
 
+  /* ---------- weekly email signup ---------- */
+  .signup { margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 6px 24px; align-items: center; }
+  .signup-title { font-weight: 600; font-size: 15.5px; line-height: 1.35; }
+  .signup form { display: flex; gap: 8px; margin: 0; }
+  .signup input { flex: 1; min-width: 0; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+    border-radius: 9px; padding: 10px 12px; font: inherit; font-size: 16px; }
+  .signup input::placeholder { color: var(--muted); }
+  .signup button { background: #d4a94a; color: #1a1407; border: 0; border-radius: 9px; padding: 10px 16px;
+    font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .signup input:focus-visible, .signup button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (max-width: 600px) { .signup { grid-template-columns: 1fr; gap: 10px; padding: 14px 12px; } }
+
   /* ---------- drivers grid ---------- */
   .heat-tall table { border-collapse: separate; border-spacing: 3px; width: 100%; }
   .heat-tall th, .heat-tall td { border: 0; padding: 6px 2px; text-align: center; vertical-align: middle; }
@@ -265,6 +277,7 @@
 
   <section data-tab="overview">
     <div id="scoreCard"></div>
+    <div id="signupWrap"></div>
     <div id="intraWrap"></div>
     <div id="heatWrap"></div>
     <div id="swingStatus"></div>
@@ -992,6 +1005,22 @@ async function loadSwing() {
       <ul class="meta" style="margin:4px 0 0;padding-left:18px">${others}</ul>
     </div>`;
 }
+// ---------------------------------------------------------------- weekly email signup
+// A plain form that posts straight to the newsletter service: no scripts or cookies from them on this site.
+// Kit: put the form's number in the address below. The box stays hidden while action is empty.
+const SIGNUP = {action: "", field: "email_address"};   // e.g. "https://app.kit.com/forms/1234567/subscriptions"
+function renderSignup() {
+  if (!SIGNUP.action) return;
+  document.getElementById("signupWrap").innerHTML = `<div class="card signup">
+    <div><div class="signup-title">Get the gold score in your inbox every week</div>
+      <div class="meta">Free. Plus occasional Gold Desk news. Unsubscribe any time. <a href="about.html#privacy">Privacy</a></div></div>
+    <form action="${esc(SIGNUP.action)}" method="post" target="_blank" rel="noopener">
+      <input type="email" name="${esc(SIGNUP.field)}" required autocomplete="email" placeholder="you@email.com" aria-label="Your email address">
+      <button type="submit">Sign up</button>
+    </form></div>`;
+}
+renderSignup();
+
 // ---------------------------------------------------------------- light / dark
 function paintThemeBtn() {
   document.getElementById("themeBtn").textContent = document.documentElement.dataset.theme === "light" ? "☾" : "☀";
