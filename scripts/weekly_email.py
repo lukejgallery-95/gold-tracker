@@ -93,7 +93,7 @@ def build(data, history, events, today):
     # history.json keeps each night's price before Yahoo settles it, so use the settled 5-day change instead
     chg = next((f["changes"]["weekly"] for f in data["factors"] if f["id"] == "momentum"), None)
     w = fa["weekly"]
-    subject = f"Gold score this week: {w:.1f}/10, {label(w).lower()}"
+    subject = f"The Gold Read: {w:.1f}/10, {label(w).lower()} this week"
     moved = ""
     if prev:
         was = prev["totals"]["weekly"]
@@ -116,7 +116,7 @@ def build(data, history, events, today):
     th = B + "font-size:12px;color:#5f6878;padding:6px 0;border-bottom:1px solid #e2e5ea;"
     note = "Weekly and daily scores are context only: they've shown no reliable edge in testing. The monthly score has had a small one."
     html = f"""<div style="max-width:560px;margin:0 auto;padding:20px 16px;background:#ffffff">
-{p('<b style="font-size:18px;color:#8a6215">Gold Desk</b>')}
+{p('<b style="font-size:18px;color:#8a6215">The Gold Read</b>')}
 <p style="{B}margin:18px 0 0;font-size:15px;color:#5f6878">This week's gold score</p>
 <p style="{B}margin:2px 0 6px;font-size:40px;line-height:46px;font-weight:bold;color:{colour(w)}">{w:.1f}<span style="font-size:18px;color:#5f6878">/10</span> <span style="font-size:20px">{label(w)}</span></p>
 {p(f"That's the weekly fundamental score{moved}. {price_line}")}
@@ -132,7 +132,7 @@ def build(data, history, events, today):
 </div>
 """
     text = "\n".join(
-        [f"GOLD DESK: {w:.1f}/10, {label(w).lower()}", "", f"That's the weekly fundamental score{moved}. {price_line}", "",
+        [f"THE GOLD READ: {w:.1f}/10, {label(w).lower()}", "", f"That's the weekly fundamental score{moved}. {price_line}", "",
          "Fundamental / technical:"] + [f"- {n}: {fa[k]:.1f} / {ta[k]:.1f}" for k, n in TFS] + [note] +
         (["", "Weighing on gold this week:"] + ["- " + driver_line(f) for f in drags] if drags else []) +
         (["", "Supporting gold this week:"] + ["- " + driver_line(f) for f in helps] if helps else []) +
