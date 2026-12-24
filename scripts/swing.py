@@ -117,9 +117,18 @@ def last_trades(df, sig, hold, count=10):
 
 
 def baseline(df, filt, hold):
-    """Average N-day return from entering at the next open on ANY day the filter is on."""
-    h = 3 if hold == "bounce" else hold
-    r = df.c.shift(-h) / df.o.shift(-1) - 1 - COST
+    """Return from entering at the next open on ANY day the filter is on, sold the same way as the rule."""
+    if hold == "bounce":
+        o, c, n = df.o.values, df.c.values, len(df)
+        up = c > df.c.rolling(5).mean().values
+        r = pd.Series(np.nan, index=df.index)
+        for i in np.flatnonzero(filt.values):
+            for x in range(i + 1, min(n, i + 11)):
+                if up[x] or x == i + 10:           # first close above the 5-day average, or day 10
+                    r.iloc[i] = c[x] / o[i + 1] - 1 - COST
+                    break
+        return r[filt]
+    r = df.c.shift(-hold) / df.o.shift(-1) - 1 - COST
     return r[filt]
 
 
