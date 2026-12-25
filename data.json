@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24 23:03 UTC",
+ "updated": "2026-12-25 22:57 UTC",
  "mock": false,
  "gold": {
   "price": 3646.7,
@@ -64,7 +64,7 @@
    "direction": -1,
    "change_type": "pct",
    "note": "",
-   "value": 106.064,
+   "value": 106.06,
    "date": "2026-12-24",
    "scores": {
     "daily": 6.5,
@@ -73,10 +73,10 @@
     "yearly": 1.1
    },
    "changes": {
-    "daily": -0.288,
-    "weekly": 0.013,
-    "monthly": 2.171,
-    "yearly": 8.295
+    "daily": -0.291,
+    "weekly": 0.009,
+    "monthly": 2.167,
+    "yearly": 8.291
    },
    "weights": {
     "daily": 2.0,
@@ -239,19 +239,19 @@
    "direction": 1,
    "change_type": "pct",
    "note": "",
-   "value": 3408.206,
+   "value": 3416.228,
    "date": "2026-12-24",
    "scores": {
-    "daily": 6.2,
-    "weekly": 3.2,
-    "monthly": 6.7,
-    "yearly": 3.4
+    "daily": 6.5,
+    "weekly": 3.4,
+    "monthly": 6.8,
+    "yearly": 3.5
    },
    "changes": {
-    "daily": 0.807,
-    "weekly": -2.61,
-    "monthly": 4.374,
-    "yearly": -5.809
+    "daily": 1.044,
+    "weekly": -2.381,
+    "monthly": 4.62,
+    "yearly": -5.587
    },
    "weights": {
     "daily": 0.75,
@@ -414,19 +414,19 @@
    "direction": 1,
    "change_type": "diff",
    "note": "",
-   "value": 552.213,
-   "date": "2026-12-23",
+   "value": 504.077,
+   "date": "2026-12-24",
    "scores": {
-    "daily": 8.7,
-    "weekly": 7.4,
-    "monthly": 7.4,
-    "yearly": 7.5
+    "daily": 7.4,
+    "weekly": 7.0,
+    "monthly": 7.1,
+    "yearly": 7.2
    },
    "changes": {
-    "daily": 46.871,
-    "weekly": 88.884,
-    "monthly": 132.453,
-    "yearly": 151.146
+    "daily": -32.224,
+    "weekly": 2.89,
+    "monthly": 122.31,
+    "yearly": 107.4
    },
    "weights": {
     "daily": 0.0,
@@ -852,34 +852,19 @@
  },
  "errors": [],
  "previous": {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "totals": {
-   "daily": 5.4,
-   "weekly": 4.0,
-   "monthly": 4.6,
+   "daily": 5.6,
+   "weekly": 3.8,
+   "monthly": 4.7,
    "yearly": 3.6
   }
  },
  "what_changed": [
   {
    "name": "US policy uncertainty (7-day avg)",
-   "from": 4.9,
-   "to": 8.7
-  },
-  {
-   "name": "US dollar index (DXY)",
-   "from": 4.1,
-   "to": 6.5
-  },
-  {
-   "name": "VIX (equity fear)",
-   "from": 5.3,
-   "to": 3.3
-  },
-  {
-   "name": "High-yield credit spreads",
-   "from": 5.3,
-   "to": 4.1
+   "from": 8.7,
+   "to": 7.4
   }
  ]
 }
