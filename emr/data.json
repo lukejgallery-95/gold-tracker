@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25 08:31 UTC",
+ "updated": "2026-12-28 08:47 UTC",
  "mock": false,
  "emr": {
   "price": 7.33,
@@ -151,8 +151,8 @@
     },
     "changes": {},
     "value": 3646.7,
-    "date": "2026-12-24",
-    "note": "The Gold Read updated 2026-12-24 23:03 UTC"
+    "date": "2026-12-25",
+    "note": "The Gold Read updated 2026-12-25 22:57 UTC"
    },
    {
     "id": "miners",
@@ -615,7 +615,7 @@
     }
    ],
    "latest": "Sep 2026",
-   "days_since_quarter_end": 86,
+   "days_since_quarter_end": 89,
    "milestones": [
     {
      "project": "Dingo Range",
@@ -763,7 +763,7 @@
   "hedged": false
  },
  "gold_desk": {
-  "updated": "2026-12-24 23:03 UTC",
+  "updated": "2026-12-25 22:57 UTC",
   "labels": {
    "daily": "Neutral",
    "weekly": "Bearish",
@@ -6153,7 +6153,7 @@
  },
  "errors": [],
  "previous": {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "combined": {
    "weekly": 4.2,
    "monthly": 6.4,
