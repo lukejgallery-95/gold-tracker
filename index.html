@@ -394,7 +394,9 @@ function renderScorecard(data) {
   const k = HL_TF, v = data.totals[k], t = trendNow();
   // change since the previous trading day (repeated holiday rows are skipped when the history loads)
   const prev = HIST.length > 1 ? HIST[HIST.length - 2].totals[k] : null, d = prev == null || v == null ? null : +(v - prev).toFixed(1);
-  const chg = d == null ? "" : d === 0 ? "No change on the day" : `${d > 0 ? "Up" : "Down"} ${Math.abs(d).toFixed(1)} on the day`;
+  // dated, because the score is from the last US close while the price above it is live
+  const ld = HIST.length ? HIST[HIST.length - 1].date.split("-") : null, on = ld ? ` on ${+ld[2]} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][ld[1] - 1]}` : "";
+  const chg = d == null ? "" : d === 0 ? `No change${on}` : `${d > 0 ? "Up" : "Down"} ${Math.abs(d).toFixed(1)}${on}`;
   const dist = (n, ma) => { const x = (t.p / ma - 1) * 100; return `${Math.abs(x).toFixed(1)}% ${x < 0 ? "below" : "above"} ${n}-day`; };
   document.getElementById("scoreCard").innerHTML = `
     <div class="seg" id="hlTabs">${TF.map(([q, n]) => `<button data-k="${q}" class="${q === k ? "on" : ""}">${{daily: "Day", weekly: "Week", monthly: "Month", yearly: "Year"}[q]}</button>`).join("")}</div>
@@ -1013,7 +1015,7 @@ async function renderIntraday() {
   const open = new Set([...el.querySelectorAll("tr.x.open .fname")].map(n => n.firstChild.textContent.trim()));
   el.innerHTML = `<h2>Live intraday <span class="muted" style="text-transform:none;letter-spacing:0">(${new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})})</span></h2>
     <div class="card" style="padding:4px 10px"><table><tbody>${rows}</tbody></table>
-    <div class="meta" style="padding:8px 0">Quick technical score on closed PAXG candles (gold-backed token, trades 24/7, so weekends can differ from futures). Refreshes every minute. The daily row here is a simpler score than the Daily Technical reading above, which uses the full model on the last gold close, so the two can differ.</div></div>`;
+    <div class="meta" style="padding:8px 0">Quick technical score on closed PAXG candles (gold-backed token, trades 24/7, so weekends can differ from futures). Refreshes every minute. The daily row here is a simpler score than the daily score on the Technicals tab, which uses the full model on the last gold close, so the two can differ.</div></div>`;
   el.querySelectorAll("tr.x").forEach(tr => { if (open.has(tr.querySelector(".fname").firstChild.textContent.trim())) tr.classList.add("open"); });
 }
 function label_(s) {
