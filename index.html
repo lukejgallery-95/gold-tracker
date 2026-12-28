@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Gold Read: gold scored out of 10, every trading day</title>
+<title>The Gold Read: gold's bias and trend, every trading day</title>
 <meta name="description" content="Is gold bullish or bearish? A free 0 to 10 score from fundamentals and technicals, across four timeframes.">
 <meta name="theme-color" content="#0f1115">
 <meta property="og:type" content="website">
@@ -142,6 +142,29 @@
   .sc-band { border-radius: 6px; font-weight: 700; font-size: 12px; padding: 3px 2px; margin: 4px 0 2px; white-space: nowrap; }
   .sc svg { width: 70% !important; }
   .sc-num { font-size: 18px; font-weight: 700; margin-top: -2px; }
+
+  /* ---------- headline: conditions + trend ---------- */
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 3px; margin: 18px 0 10px; }
+  .seg button { background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; font-weight: 500; padding: 7px 0; border-radius: 7px; cursor: pointer; }
+  .seg button.on { background: var(--chip); color: var(--text); font-weight: 600; }
+  .hl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hl .card { padding: 14px 12px; text-align: center; display: flex; flex-direction: column; }
+  .hl .cap { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+  .hl .vis { height: 92px; display: grid; place-items: center; }
+  .hl .word { font-size: 21px; font-weight: 700; line-height: 1.2; margin-top: 6px; }
+  .hl .num { font-size: 14px; font-weight: 600; margin-top: 2px; }
+  .hl .sub { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 6px; }
+  .now-note { color: var(--muted); font-size: 12.5px; margin: 10px 2px 0; }
+  .ch-cap { font-size: 12px; color: var(--muted); font-weight: 600; margin: 2px 0 2px; }
+  /* ---------- track record ---------- */
+  .stat3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 8px; }
+  .stat3 div { background: var(--info); border-radius: 10px; padding: 10px 4px; text-align: center; font-size: 12px; color: var(--muted); }
+  .stat3 b { display: block; font-size: 20px; color: var(--text); line-height: 1.25; }
+  .tr-t th, .tr-t td { padding: 9px 4px; white-space: nowrap; font-size: 13.5px; }
+  .tr-t th { font-size: 11.5px; text-transform: none; letter-spacing: 0; }
+  .tr-t .rt { text-align: right; }
+  .tr-p { font-size: 14px; line-height: 1.5; margin: 0; }
 
   /* ---------- drivers grid ---------- */
   .heat-tall table { border-collapse: separate; border-spacing: 3px; width: 100%; }
@@ -300,8 +323,8 @@
   </section>
 
   <section data-tab="bt">
-    <div id="btWrap"></div>
     <div id="swingWrap"></div>
+    <div id="btWrap"></div>
   </section>
 
   <footer>
@@ -309,10 +332,10 @@
       <summary>How it works</summary>
       <p>Each factor's move over the timeframe is compared with its normal move size over the last ~3 years and scored 0 (bearish) to 10 (bullish).
       Technical scores use trend indicators when gold is trending and reversion indicators when it's choppy.
-      Daily and weekly readings are context only; monthly has a small tested edge; yearly has few data points.</p>
+      The score sums up conditions now. It hasn't reliably predicted what gold does next on any timeframe.</p>
       <p>Data: FRED (St. Louis Fed), Yahoo Finance, CFTC, Binance (PAXG). Updates once a day after the US close.</p>
     </details>
-    <div class="links">A bias tool, not trade signals or financial advice. · <a href="about.html">About and disclaimer</a></div>
+    <div class="links">A bias tool, not trade signals or financial advice. · <a href="about.html">About and disclaimer</a> · <a href="https://www.tradingview.com/u/NizzTrades95/" target="_blank" rel="noopener" style="white-space:nowrap">My gold charts on TradingView</a></div>
   </footer>
 </main>
 <aside class="side" id="sideR"></aside>
@@ -358,31 +381,60 @@ function dialSVG(score) {
     <text x="${pt(9.4, r + 2)[0] - 8}" y="114" style="font-size:11px">Bull</text>
     ${needle}<circle cx="${cx}" cy="${cy}" r="7" fill="var(--gold)"/></svg>`;
 }
+const word_ = s => s == null ? "–" : s >= 6 ? "Supportive" : s <= 4 ? "Against" : "Mixed";
+let HL_TF = "monthly", HIST = [];
+function trendNow() {
+  if (!GOLD || !(GOLD.ma50 > 0) || !(GOLD.ma200 > 0)) return null;
+  const p = LAST_PRICE != null ? LAST_PRICE : GOLD.price, a = p >= GOLD.ma50, b = p >= GOLD.ma200;
+  return {p, word: a && b ? "Up" : !a && !b ? "Down" : "Sideways", col: a && b ? "var(--bull)" : !a && !b ? "var(--bear)" : "var(--neutral)",
+    rot: a && b ? -35 : !a && !b ? 35 : 0};
+}
 function renderScorecard(data) {
-  const band = s => chipStyle(s);
-  const row = (title, vals) => `<div class="sc-title">${title}</div><div class="sc-grid">${TF.map(([k, n]) => {
-    const s = vals[k];
-    return `<div class="card sc">
-      <div class="tf">${n}</div>
-      <div class="sc-band" style="${band(s)}">${esc(label_(s))}</div>
-      ${dialSVG(s)}
-      <div class="sc-num" data-v="${s == null ? "" : s}" style="color:${color(s)}">${s == null ? "–" : s.toFixed(1)}</div>
-    </div>`;
-  }).join("")}</div>`;
-  let note = "";
-  const g = data.gold, ta = data.ta && data.ta.totals;
-  if (g && ta && g.ma50 > 0 && g.ma200 > 0) {
-    const shortTA = [ta.daily, ta.weekly].filter(v => v != null);
-    const below = g.price < g.ma50 && g.price < g.ma200, above = g.price > g.ma50 && g.price > g.ma200;
-    if (below && shortTA.some(v => v >= 6))
-      note = "Daily and weekly technicals measure short-term momentum, so they can read bullish while gold is still below its 50- and 200-day averages (the longer trend is down).";
-    else if (above && shortTA.some(v => v <= 4))
-      note = "Daily and weekly technicals measure short-term momentum, so they can read bearish while gold is still above its 50- and 200-day averages (the longer trend is up).";
-  }
-  document.getElementById("scoreCard").innerHTML =
-    row("Fundamental", data.totals) + (data.ta ? row("Technical", data.ta.totals) : "") +
-    (note ? `<div class="sc-note">${note}</div>` : "");
-  animateDials();
+  if (!data) return;
+  const k = HL_TF, v = data.totals[k], t = trendNow();
+  // change since the previous trading day (repeated holiday rows are skipped when the history loads)
+  const prev = HIST.length > 1 ? HIST[HIST.length - 2].totals[k] : null, d = prev == null || v == null ? null : +(v - prev).toFixed(1);
+  const chg = d == null ? "" : d === 0 ? "No change on the day" : `${d > 0 ? "Up" : "Down"} ${Math.abs(d).toFixed(1)} on the day`;
+  const dist = (n, ma) => { const x = (t.p / ma - 1) * 100; return `${Math.abs(x).toFixed(1)}% ${x < 0 ? "below" : "above"} ${n}-day`; };
+  document.getElementById("scoreCard").innerHTML = `
+    <div class="seg" id="hlTabs">${TF.map(([q, n]) => `<button data-k="${q}" class="${q === k ? "on" : ""}">${{daily: "Day", weekly: "Week", monthly: "Month", yearly: "Year"}[q]}</button>`).join("")}</div>
+    <div class="hl">
+      <div class="card"><div class="cap">Conditions for gold</div><div class="vis"><div style="width:132px">${dialSVG(v).replace(/<text[\s\S]*?<\/text>/g, "")}</div></div>
+        <div class="word" style="color:${color(v)}">${word_(v)}</div><div class="num">${v == null ? "–" : v.toFixed(1)} out of 10</div><div class="sub">${chg}</div></div>
+      <div class="card"><div class="cap">Trend (50 and 200-day)</div><div class="vis">${t ? `<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><g transform="rotate(${t.rot} 38 38)" stroke="${t.col}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10 38 H64 M46 20 L64 38 L46 56"/></g></svg>` : ""}</div>
+        ${t ? `<div class="word" style="color:${t.col}">${t.word}</div><div class="sub">${dist(50, GOLD.ma50)}<br>${dist(200, GOLD.ma200)}</div>` : ""}</div>
+    </div>
+    <div class="now-note">Where gold stands now, not a forecast.</div>
+    <h2>Score and gold price</h2>
+    <div class="card" style="padding:12px 10px 8px" id="hlChart"></div>`;
+  document.querySelectorAll("#hlTabs button").forEach(b => b.onclick = () => { HL_TF = b.dataset.k; renderScorecard(DATA); });
+  document.querySelectorAll("#scoreCard .needle").forEach(n => n.style.transform = `rotate(${n.dataset.rot}deg)`);
+  headlineChart(k);
+}
+// gold price on top, score underneath, dashed line on each day the score changed zone
+function headlineChart(k) {
+  const el = document.getElementById("hlChart"), pts = HIST.filter(h => h.totals[k] != null && h.gold != null);
+  if (pts.length < 3) { el.innerHTML = `<div class="muted" style="padding:14px 0">History builds up one point per trading day.</div>`; return; }
+  const W = Math.max(280, el.clientWidth - 22), R = 46, n = pts.length, x = i => 4 + (W - R - 8) * i / (n - 1);
+  const pH = 96, sT = 128, sH = 86, H = 236, g = pts.map(p => p.gold), lo = Math.min(...g), hi = Math.max(...g);
+  const gy = v => 8 + (pH - 16) * (1 - (v - lo) / (hi - lo || 1)), sy = v => sT + sH * (1 - v / 10);
+  const path = f => pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${f(p).toFixed(1)}`).join("");
+  const day = s => { const [, m, d] = s.split("-"); return `${+d} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m - 1]}`; };
+  const flips = pts.map((p, i) => i && word_(p.totals[k]) !== word_(pts[i - 1].totals[k]) ? i : 0).filter(Boolean);
+  const last = pts[n - 1], v = last.totals[k];
+  const fl = flips.map(i => `<line x1="${x(i)}" x2="${x(i)}" y1="4" y2="${sT + sH}" stroke="var(--muted)" stroke-dasharray="3 4"/>`).join("");
+  const lastFlip = flips[flips.length - 1];
+  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gold price above the score, by trading day">
+    <rect x="4" y="${sy(10)}" width="${W - R - 8}" height="${sy(6) - sy(10)}" fill="rgba(47,179,109,.12)"/>
+    <rect x="4" y="${sy(4)}" width="${W - R - 8}" height="${sy(0) - sy(4)}" fill="rgba(224,86,79,.12)"/>
+    <text x="9" y="${sy(10) + 14}">Supportive</text><text x="9" y="${sy(0) - 6}">Against</text>${fl}
+    <path d="${path(p => gy(p.gold))}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="${path(p => sy(p.totals[k]))}" fill="none" stroke="var(--text)" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="${x(n - 1)}" cy="${gy(last.gold)}" r="3.5" fill="var(--gold)"/><circle cx="${x(n - 1)}" cy="${sy(v)}" r="3.5" fill="var(--text)"/>
+    <text x="${x(n - 1) + 9}" y="${gy(last.gold) + 4}" style="fill:var(--gold);font-weight:600">$${Math.round(last.gold).toLocaleString("en-US")}</text>
+    <text x="${x(n - 1) + 9}" y="${sy(v) + 4}" style="fill:var(--text);font-weight:600">${v.toFixed(1)}</text>
+    <text x="4" y="${H - 6}">${day(pts[0].date)}</text><text x="${W - R - 4}" y="${H - 6}" text-anchor="end">${day(last.date)}</text></svg>
+    <div class="meta" style="margin-top:4px"><span style="color:var(--gold)">━</span> Gold &nbsp; <span style="color:var(--text)">━</span> Score &nbsp; ┊ Score changed zone${lastFlip ? `, last to ${word_(pts[lastFlip].totals[k]).toLowerCase()} on ${day(pts[lastFlip].date)}` : ""}</div>`;
 }
 // 4. needles sweep in from "bear", numbers count up to their value
 function animateDials() {
@@ -559,7 +611,8 @@ function renderPrice(price, live) {
   const chg = DAY_CHG == null ? "" : `<span class="chg" style="color:${DAY_CHG >= 0 ? "var(--bull)" : "var(--bear)"}">${DAY_CHG >= 0 ? "+" : ""}${DAY_CHG.toFixed(2)}%</span>`;
   document.getElementById("price").innerHTML =
     `<div>Gold · ${tag}</div><div><b>$${price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</b>${chg}</div>` +
-    `${vs(price, g.ma50)} 50D MA ($${Math.round(g.ma50).toLocaleString()}) · ${vs(price, g.ma200)} 200D MA ($${Math.round(g.ma200).toLocaleString()})`;
+    "";
+  if (DATA) renderScorecard(DATA);
 }
 
 // free, no-key feeds tried in order; the first that answers is reused
@@ -665,6 +718,8 @@ async function load() {
     }).join("")}
   </tr>`).join("");
 
+  HIST = history.filter((h, i) => h.totals && !(i && h.gold === history[i - 1].gold && JSON.stringify(h.totals) === JSON.stringify(history[i - 1].totals)));
+  DATA = data;
   renderTA(data);
   renderHeatmap(data);
   renderScorecard(data);
@@ -709,7 +764,8 @@ function renderRead() {
   // technicals "mixed" when the four timeframes point both ways
   const taAll = DATA.ta ? TF.map(([t]) => DATA.ta.totals[t]).filter(v => v != null) : [];
   const taMixed = taAll.some(v => v >= 6) && taAll.some(v => v <= 4);
-  let line = `Fundamentals ${lab(fa)}, technicals ${taMixed ? "mixed" : lab(ta)}.`;
+  const tw = trendNow();
+  let line = `${{Supportive: "Conditions are supportive", Mixed: "Conditions are mixed", Against: "Conditions are against gold"}[word_(fa)] || "Conditions unavailable"}${tw ? `, and the trend is ${tw.word.toLowerCase()}` : ""}.`;
   if (DRIVER_SCORES) {
     const ranked = DRIVER_SCORES.map(([g, v]) => [g, v[k]]).filter(([, v]) => v != null)
       .sort((a, b) => Math.abs(b[1] - 5) - Math.abs(a[1] - 5));
@@ -730,7 +786,7 @@ function renderRead() {
   const chips = [chip("FA", "monthly", fa), chip("TA", "monthly", ta)];
   if (SWING) chips.push(`<span class="chip" style="${SWING[1]}">Swing: <span class="long">${SWING[0]}</span><span class="short">${SWING[2]}</span></span>`);
   const weekly = [chip("FA", "weekly", faW), chip("TA", "weekly", taW)];
-  el.innerHTML = `<div class="line">${esc(line)}</div><div class="chips">${chips.join("")}</div><div class="chips">${weekly.join("")}</div>`;
+  el.innerHTML = `<div class="line" style="margin:0">${esc(line)}</div>`;
 }
 
 // ---------------------------------------------------------------- group heatmap
@@ -747,7 +803,7 @@ const DRIVER_INFO = {
   Risk: "Stress and fear drive safe-haven buying. Wider credit spreads, a higher VIX, conflict and policy chaos are bullish, though panics can cause forced selling at first.",
   Positioning: "What big money is doing: speculator futures positions (CFTC COT) and flows into the biggest gold ETF. Buying is bullish, but extreme crowding is a warning.",
   Price: "Gold's own behaviour: momentum, distance from its 6-month average, how it usually does at this time of year, and whether it looks cheap or expensive vs real yields and the dollar.",
-  Fundamental: "Weighted total of the five groups above, using the weights each timeframe was backtested with.",
+  "Total score": "Weighted total of the five groups above, using the weights each timeframe was backtested with.",
   Technical: "Chart-based score. Uses trend indicators when gold is trending and reversion indicators when it's choppy. Breakdown in the Technicals tab.",
 };
 function renderHeatmap(data) {
@@ -775,10 +831,8 @@ function renderHeatmap(data) {
       <div class="heat-tall"><table>
         <thead><tr><th></th>${TF.map(([, n]) => `<th>${n[0]}</th>`).join("")}</tr></thead>
         <tbody>${rows.map(([g, v]) => drow(g, v, (HEAT_GROUPS.find(x => x[0] === g) || [])[1])).join("")}
-          <tr class="gap"><td colspan="5"></td></tr>${drow("Fundamental", data.totals, null, true)}
-          ${ta ? drow("Technical", ta.totals, null, true) : ""}
+          <tr class="gap"><td colspan="5"></td></tr>${drow("Total score", data.totals, null, true)}
         </tbody></table></div>
-      <div class="meta" style="padding:8px 4px 2px">Technical mode: ${esc(modes)}.</div>
     </div>`;
 }
 
@@ -859,9 +913,14 @@ async function loadBacktest() {
     }).join("");
   }).join("");
 
-  document.getElementById("btWrap").innerHTML = `<h2>What the backtests say <span class="muted">(${esc(b.oos_from.slice(0, 4))}–${esc(b.period[1].slice(0, 4))})</span></h2>
-    <div class="card">${sumRows}
-      <div class="meta" style="padding-top:10px">In short: the monthly score has had a small, inconsistent edge; daily and weekly are context, not signals. Past results don't guarantee future ones.</div>
+  // stricter than before: a score has to beat "always say up" by 2 points or more to count as an edge
+  const strict = z => { const d = z.hit_rate_pct - z.base_up_rate_pct; return d >= 2 ? ["Edge", "var(--bull)"] : d > -2 ? ["About even", "var(--muted)"] : ["No edge", "var(--bear)"]; };
+  const tr = TF.map(([k, n]) => { const t = b.timeframes[k], z = t.variants[t.chosen].zones, [w, c] = strict(z);
+    return `<tr><td class="fname">${{daily: "Day", weekly: "Week", monthly: "Month", yearly: "Year"}[k]}</td><td class="rt">${z.hit_rate_pct}%</td><td class="rt">${z.base_up_rate_pct}%</td><td class="rt" style="color:${c};font-weight:600">${w}</td></tr>`; }).join("");
+  document.getElementById("btWrap").innerHTML = `<h2>The score, ${esc(b.oos_from.slice(0, 4))} to ${esc(b.period[1].slice(0, 4))}</h2>
+    <div class="card">
+      <p class="tr-p">The score sums up conditions now. It doesn't predict the next move. Here's how it has done:</p>
+      <table class="tr-t" style="margin-top:6px"><thead><tr><th>Looking ahead</th><th class="rt">Score right</th><th class="rt">Always "up"</th><th class="rt">Result</th></tr></thead><tbody>${tr}</tbody></table>
     </div>
     <details class="bt-details card">
       <summary>Full stats: fundamental vs technical vs combined</summary>
@@ -989,13 +1048,16 @@ async function loadSwing() {
       <div style="font-weight:700;color:${status[1]}">${status[0]}</div>
       <div class="meta" style="margin-top:4px">${tick(fOn)} ${esc(best.filter)} (200MA $${Math.round(t.sma200).toLocaleString()}) &nbsp; ${tick(gOn)} ${esc(best.trigger)} (now ${t.rsi5}) · close ${esc(t.date)}</div>
     </div>`;
-  document.getElementById("swingWrap").innerHTML = `<h2>Swing rule: buy the dip in an uptrend</h2>
+  const weak = Object.entries(best.periods).sort((x, y) => x[1].stats.avg_pct - y[1].stats.avg_pct)[0];
+  const yr = q => q.replace("-", " to ").replace(/to (\d\d)$/, "to 20$1");
+  const per2 = Object.entries(best.periods).map(([k, v]) => `<tr><td>${esc(yr(k))}</td><td class="rt">${v.stats.trades}</td><td class="rt">${v.stats.win_pct}%</td><td class="rt" style="font-weight:600">${v.stats.avg_pct > 0 ? "+" : ""}${v.stats.avg_pct.toFixed(2)}%</td></tr>`).join("");
+  document.getElementById("swingWrap").innerHTML = `<h2>Swing rule: buy the dip in an uptrend <span class="muted">(since 2000)</span></h2>
     <div class="card">
-      <div style="font-size:14px">The rule: <b>${esc(best.filter)}</b> + <b>${esc(best.trigger)}</b> → buy next open, sell on the first close above the 5-day average (max 10 days).</div>
-      <div class="meta" style="margin-top:4px">Since 2000: ${a.trades} trades · ${a.win_pct}% win · avg ${a.avg_pct.toFixed(2)}% per trade · profit factor ${a.profit_factor} · avg ${a.avg_days} days · typical drawdown during trade ${a.avg_mae_pct}% (worst ${a.worst_mae_pct}%). Includes ${b.cost_pct.toFixed(2)}% costs.</div>
-      <table style="margin-top:6px"><thead><tr><th>Period</th><th class="s">Trades</th><th class="s">Win</th><th class="s">Avg</th><th class="s">Any day</th></tr></thead><tbody>${per}</tbody></table>
-      <div class="meta" style="margin-top:8px">"Any day" = buying on any day the trend filter was on, sold the same way. The rule beat it in all three periods. ${b.robust_count ?? b.robust.length} of ${b.all_tested} rule variants did; about 1 would by luck. Other robust variants:</div>
-      <ul class="meta" style="margin:4px 0 0;padding-left:18px">${others}</ul>
+      <p class="tr-p">Buys gold when it dips (RSI(5) under 30) while the longer trend is up. Sells on the first close above its 5-day average, or after 10 days.</p>
+      <div class="stat3"><div><b>${a.trades}</b>trades</div><div><b>${a.win_pct}%</b>won</div><div><b>${a.avg_pct > 0 ? "+" : ""}${a.avg_pct.toFixed(2)}%</b>average trade</div></div>
+      <table class="tr-t"><thead><tr><th>Period</th><th class="rt">Trades</th><th class="rt">Won</th><th class="rt">Average</th></tr></thead><tbody>${per2}</tbody></table>
+      <p class="tr-p" style="margin-top:10px;font-size:13px;color:var(--muted)"><b style="color:var(--text)">Weak spots:</b> only ${weak[1].stats.avg_pct > 0 ? "+" : ""}${weak[1].stats.avg_pct.toFixed(2)}% a trade in ${esc(yr(weak[0]))}, and one trade was down ${Math.abs(a.worst_mae_pct).toFixed(0)}% at its worst point. We tested ${b.all_tested} versions, and ${b.robust_count} beat buying on any uptrend day in all three periods. Some of those will be luck, so treat it as promising, not proven.</p>
+      <details class="bt-details" style="margin-top:8px"><summary style="font-size:13px">Other versions that held up</summary><ul class="meta" style="margin:6px 0 0;padding-left:18px">${others}</ul></details>
     </div>${lastTradesHTML(b)}`;
 }
 // the rule's most recent trades, saved by scripts/swing.py (nothing shown until the data has them)
@@ -1034,7 +1096,7 @@ document.getElementById("themeBtn").addEventListener("click", () => {
 paintThemeBtn();
 
 // ---------------------------------------------------------------- tabs
-const TABS = [["overview", "Overview"], ["fund", "Fundamentals"], ["tech", "Technicals"], ["bt", "Backtests"]];
+const TABS = [["overview", "Overview"], ["fund", "Fundamentals"], ["tech", "Technicals"], ["bt", "Track record"]];
 function showTab(k) {
   if (!TABS.some(([t]) => t === k)) k = "overview";
   document.querySelectorAll("section[data-tab]").forEach(s => s.classList.toggle("on", s.dataset.tab === k));
