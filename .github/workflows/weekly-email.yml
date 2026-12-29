@@ -1,0 +1,22 @@
+name: Weekly email draft
+
+on:
+  schedule:
+    - cron: "17 7 * * 6"      # Saturday 07:17 UTC, after Friday night's scores
+  workflow_dispatch: {}        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Save this week's email in Kit as a draft
+        env:
+          KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
+        run: python scripts/kit_draft.py
