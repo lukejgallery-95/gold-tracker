@@ -915,17 +915,8 @@ async function loadBacktest() {
     }).join("");
   }).join("");
 
-  // stricter than before: a score has to beat "always say up" by 2 points or more to count as an edge
-  const strict = z => { const d = z.hit_rate_pct - z.base_up_rate_pct; return d >= 2 ? ["Edge", "var(--bull)"] : d > -2 ? ["About even", "var(--muted)"] : ["No edge", "var(--bear)"]; };
-  const tr = TF.map(([k, n]) => { const t = b.timeframes[k], z = t.variants[t.chosen].zones, [w, c] = strict(z);
-    return `<tr><td class="fname">${{daily: "Day", weekly: "Week", monthly: "Month", yearly: "Year"}[k]}</td><td class="rt">${z.hit_rate_pct}%</td><td class="rt">${z.base_up_rate_pct}%</td><td class="rt" style="color:${c};font-weight:600">${w}</td></tr>`; }).join("");
-  document.getElementById("btWrap").innerHTML = `<h2>The score, ${esc(b.oos_from.slice(0, 4))} to ${esc(b.period[1].slice(0, 4))}</h2>
-    <div class="card">
-      <p class="tr-p">The score sums up conditions now. It doesn't predict the next move. Here's how it has done:</p>
-      <table class="tr-t" style="margin-top:6px"><thead><tr><th>Looking ahead</th><th class="rt">Score right</th><th class="rt">Always "up"</th><th class="rt">Result</th></tr></thead><tbody>${tr}</tbody></table>
-    </div>
-    <details class="bt-details card">
-      <summary>Full stats: fundamental vs technical vs combined</summary>
+  document.getElementById("btWrap").innerHTML = `<details class="bt-details card">
+      <summary>Score stats: fundamental vs technical vs combined</summary>
       <table>
         <thead><tr><th></th><th class="s">Hit rate</th><th class="s">Avg after bullish</th><th class="s">Avg after bearish</th></tr></thead>
         <tbody>${det}</tbody></table>
