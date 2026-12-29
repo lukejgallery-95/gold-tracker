@@ -166,6 +166,18 @@
   .tr-t .rt { text-align: right; }
   .tr-p { font-size: 14px; line-height: 1.5; margin: 0; }
 
+  /* ---------- weekly email signup ---------- */
+  .signup { margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 6px 24px; align-items: center; }
+  .signup-title { font-weight: 600; font-size: 15.5px; line-height: 1.35; }
+  .signup form { display: flex; gap: 8px; margin: 0; }
+  .signup input { flex: 1; min-width: 0; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+    border-radius: 9px; padding: 10px 12px; font: inherit; font-size: 16px; }
+  .signup input::placeholder { color: var(--muted); }
+  .signup button { background: #d4a94a; color: #1a1407; border: 0; border-radius: 9px; padding: 10px 16px;
+    font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .signup input:focus-visible, .signup button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (max-width: 600px) { .card.signup { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 12px; } }
+
   /* ---------- drivers grid ---------- */
   .heat-tall table { border-collapse: separate; border-spacing: 3px; width: 100%; }
   .heat-tall th, .heat-tall td { border: 0; padding: 6px 2px; text-align: center; vertical-align: middle; }
@@ -294,6 +306,7 @@
 
   <section data-tab="overview">
     <div id="scoreCard"></div>
+    <div id="signupWrap"></div>
     <div id="intraWrap"></div>
     <div id="heatWrap"></div>
     <div id="swingStatus"></div>
@@ -1025,6 +1038,22 @@ function lastTradesHTML(b) {
       <div class="meta" style="margin-top:8px">What the rule would have done on gold futures (Yahoo daily prices), not real trades. Signal at the close, buy at the next open, sell at the close. Results are after ${b.cost_pct.toFixed(2)}% costs. ${ts.length} trades is a small sample, so the figures since 2000 are the better guide.</div>
     </div>`;
 }
+// ---------------------------------------------------------------- weekly email signup
+// A plain form that posts straight to the newsletter service: no scripts or cookies from them on this site.
+// The number is the "Website signup" form in Kit. Empty the address to hide the box.
+const SIGNUP = {action: "https://app.kit.com/forms/10401864/subscriptions", field: "email_address"};
+function renderSignup() {
+  if (!SIGNUP.action) return;
+  document.getElementById("signupWrap").innerHTML = `<div class="card signup">
+    <div><div class="signup-title">Get the gold score in your inbox every week</div>
+      <div class="meta">Free. Plus occasional Gold Read news. Unsubscribe any time. <a href="about.html#privacy">Privacy</a></div></div>
+    <form action="${esc(SIGNUP.action)}" method="post" target="_blank" rel="noopener">
+      <input type="email" name="${esc(SIGNUP.field)}" required autocomplete="email" placeholder="you@email.com" aria-label="Your email address">
+      <button type="submit">Sign up</button>
+    </form></div>`;
+}
+renderSignup();
+
 // ---------------------------------------------------------------- light / dark
 function paintThemeBtn() {
   document.getElementById("themeBtn").textContent = document.documentElement.dataset.theme === "light" ? "☾" : "☀";
