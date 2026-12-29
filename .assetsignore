@@ -1,0 +1,11 @@
+# Files Cloudflare should not publish on thegoldread.com
+.git
+.github
+.gitignore
+.assetsignore
+.wrangler
+node_modules
+wrangler.jsonc
+README.md
+scripts
+emr
