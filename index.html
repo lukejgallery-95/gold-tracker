@@ -324,7 +324,6 @@
 
   <section data-tab="bt">
     <div id="swingWrap"></div>
-    <div id="btWrap"></div>
   </section>
 
   <footer>
@@ -874,56 +873,6 @@ function renderTA(data) {
       </tbody></table></div>`;
 }
 
-async function loadBacktest() {
-  const b = await fetch("backtest.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
-  if (!b || !b.timeframes) return;
-  const pct = v => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(2) + "%";
-  const NEXT = {daily: "next day", weekly: "next week", monthly: "next month", yearly: "next year"};
-  // verdict: does a bullish reading lead to a clearly better move than a bearish one?
-  const verdict = (k, z) => {
-    const bu = z.bullish ? z.bullish.avg_return_pct : null, be = z.bearish ? z.bearish.avg_return_pct : null;
-    if (bu == null || be == null) return ["Not enough data", "var(--chip)", "var(--muted)"];
-    const rel = (bu - be) / Math.max(Math.abs(bu), Math.abs(be), 1e-9);
-    if (bu <= be || rel < 0.3) return ["No clear edge", "var(--chip)", "var(--muted)"];
-    if (k === "yearly") return ["Edge, few data points", "rgba(212,169,74,.18)", "var(--gold)"];
-    return ["Small edge", "rgba(47,179,109,.18)", "var(--bull)"];
-  };
-  const sumRows = TF.map(([k, n]) => {
-    const t = b.timeframes[k], v = t.variants[t.chosen], z = v.zones, [lab, bg, fg] = verdict(k, z);
-    return `<div class="bt-row">
-      <div class="bt-head"><span class="fname">${n} fundamental score</span>
-        <span class="chip" style="background:${bg};color:${fg}">${lab}</span></div>
-      <div class="bt-text">After bullish readings gold moved <b>${pct(z.bullish && z.bullish.avg_return_pct)}</b> on average over the ${NEXT[k]},
-        after bearish readings <b>${pct(z.bearish && z.bearish.avg_return_pct)}</b>.
-        Called direction right ${z.hit_rate_pct ?? "–"}% of the time, vs ${z.base_up_rate_pct}% for simply assuming gold goes up. Positive in ${esc(v.years_positive)} years.</div>
-    </div>`;
-  }).join("");
-
-  // details: fundamental / technical / combined per timeframe, with the stats people ask about
-  const H = [["Fundamental", "Fundamental"], ["Technical: regime switch (trend vs range)", "Technical"],
-             ["Combined (fundamental + regime switch)", "Combined"]];
-  const det = TF.map(([k, n]) => {
-    const t = b.timeframes[k], c = t.ta && t.ta.compare, base = t.variants[t.chosen].zones.base_up_rate_pct;
-    if (!c) return "";
-    return `<tr><td colspan="4" class="fname" style="padding-top:14px">${n} <span class="meta" style="font-weight:400">· gold rose ${base}% of the time</span></td></tr>` + H.map(([key, lab]) => {
-      const r = c[key]; if (!r) return "";
-      const z = r.zones;
-      return `<tr><td><div>${lab}</div><div class="meta">IC ${r.ic ?? "–"} · 2012–21 ${r.ic_2012_21 ?? "–"} · 2022–26 ${r.ic_2022_26 ?? "–"}</div></td>
-        <td class="s">${z.hit_rate_pct ?? "–"}%</td>
-        <td class="s" style="color:var(--bull)">${pct(z.bullish && z.bullish.avg_return_pct)}</td>
-        <td class="s" style="color:var(--bear)">${pct(z.bearish && z.bearish.avg_return_pct)}</td></tr>`;
-    }).join("");
-  }).join("");
-
-  document.getElementById("btWrap").innerHTML = `<details class="bt-details card">
-      <summary>Score stats: fundamental vs technical vs combined</summary>
-      <table>
-        <thead><tr><th></th><th class="s">Hit rate</th><th class="s">Avg after bullish</th><th class="s">Avg after bearish</th></tr></thead>
-        <tbody>${det}</tbody></table>
-      <div class="meta" style="padding:8px 0">Hit rate = bullish readings followed by a rise plus bearish readings followed by a fall. IC = rank correlation between the score and the next move (0 = none); positive in both 2012–21 and 2022–26 means it held up in both a rangebound and a trending market. Each year is tested with settings fitted only on earlier years.</div>
-    </details>`;
-}
-
 // ---------------------------------------------------------------- live intraday TA
 // Mirrors scripts/model.py intraday_score() on Binance PAXG/USDT candles.
 const IP = {ma: [10, 20, 50], don: 20, rsi: 14, macd: [12, 26, 9], bb: 20, er: 63, med: 500, z: 500};
@@ -1105,7 +1054,6 @@ document.addEventListener("click", e => { const tr = e.target.closest("tr.x, tr.
 showTab(location.hash.slice(1));
 
 loadSwing();
-loadBacktest();
 load().catch(e => {
   document.getElementById("updated").textContent = "";
   document.getElementById("warn").innerHTML = `<div class="warn">Something went wrong showing today's data. Refresh to try again.</div>`;
