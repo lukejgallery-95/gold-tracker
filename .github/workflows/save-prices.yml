@@ -1,0 +1,40 @@
+name: Save gold price
+
+on:
+  schedule:
+    - cron: "20 5 * * 2-6"     # 05:20 UTC Tue-Sat, once the day before has finished
+  workflow_dispatch: {}        # lets you run it by hand from the Actions tab
+  push:
+    paths: ["scripts/save_prices.py", ".github/workflows/save-prices.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-commits
+  cancel-in-progress: false
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests cryptography
+      - name: Save finished daily prices
+        env:
+          METALCHARTS_KEY: ${{ secrets.METALCHARTS_KEY }}
+          METALCHARTS_KEY_OLD: ${{ secrets.METALCHARTS_KEY_OLD }}
+        run: python scripts/save_prices.py
+      - name: Commit
+        run: |
+          [ -f prices/gold_daily.enc ] || exit 0
+          git config user.name "gold-bot"
+          git config user.email "gold-bot@users.noreply.github.com"
+          git add prices/gold_daily.enc
+          git diff --cached --quiet && exit 0
+          git commit -m "Gold price saved $(date -u +%F)"
+          git pull --rebase
+          git push
